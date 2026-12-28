@@ -14,15 +14,27 @@ function draw(){let s=monday($("week").value),ds=Array.from({length:7},(_,i)=>{l
 function edit(day,b,d,v){day.querySelector(".editor")?.remove();let e=document.createElement("div");e.className="editor";e.innerHTML='<input placeholder="輸入攤商名稱" maxlength="60"><select class="status"><option value="unpaid">未繳費</option><option value="paid">已繳費</option><option value="special">特殊（黃色）</option></select><textarea placeholder="備註內容（選填；特殊狀態建議填寫）"></textarea><div class="row"><button>直接儲存</button><button class="secondary">取消</button></div>'+(b?'<button class="secondary">刪除</button>':'');day.prepend(e);let n=e.querySelector("input"),p=e.querySelector("select"),note=e.querySelector("textarea");n.value=b?.vendor||"";p.value=b?.status||(b?.paid?"paid":"unpaid");note.value=b?.note||"";e.querySelectorAll("button")[1].onclick=()=>e.remove();e.querySelector("button").onclick=()=>{if(!n.value.trim()){alert("請輸入攤商名稱");return}let vendor=n.value.trim(),targetDate=b?.date||d,duplicate=data.filter(x=>x.id!==b?.id&&x.date===targetDate&&x.vendor.trim().toLocaleLowerCase()===vendor.toLocaleLowerCase());if(duplicate.length){let places=[...new Set(duplicate.map(x=>x.venue))].join("、");alert("提醒：同一天「"+vendor+"」已排在："+places+"。仍可繼續排班，請確認是否為同一攤商。")}let item={id:b?.id||("id"+Date.now()+Math.random()),date:targetDate,venue:b?.venue||v,vendor,paid:p.value==="paid",status:p.value,note:note.value.trim(),fee:b?.fee??fee(v,d)};if(!b&&data.filter(x=>x.date===d&&x.venue===v).length>=V.find(x=>x[0]===v)[1])return alert("已滿額");data=b?data.map(x=>x.id===b.id?item:x):[...data,item];if(save())draw()};if(b)e.querySelectorAll("button")[2].onclick=()=>{if(confirm("刪除這筆排班？")){data=data.filter(x=>x.id!==b.id);if(save())draw()}};n.focus()}
 function ratesUI(){$("ratebox").innerHTML=rates.map((r,i)=>'<div class="panel"><b>'+r.name+'</b><div class="row"><label>平日 <input type="number" data-r="'+i+'|weekday" value="'+r.weekday+'"></label><label>假日 <input type="number" data-r="'+i+'|holiday" value="'+r.holiday+'"></label></div></div>').join("");$("ratebox").querySelectorAll("[data-r]").forEach(x=>x.onchange=()=>{let [i,k]=x.dataset.r.split("|");rates[i][k]=+x.value})}
 function renderMarkets(){
- $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><b>'+String(i+1)+'. '+esc(v[0])+'（容量 '+v[1]+'）</b><span><button class="secondary" data-up="'+i+'">上移 ↑</button> <button class="secondary" data-down="'+i+'">下移 ↓</button></span></div>').join("");
+ $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><b>'+String(i+1)+'. '+esc(v[0])+'（容量 '+v[1]+'）</b><span><button class="secondary" data-up="'+i+'" '+(i===0?'disabled':'')+'>上移 ↑</button> <button class="secondary" data-down="'+i+'" '+(i===V.length-1?'disabled':'')+'>下移 ↓</button> <button class="secondary" data-remove="'+i+'">移除</button></span></div>').join("");
  $("marketList").querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>moveMarket(Number(b.dataset.up),-1));
  $("marketList").querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>moveMarket(Number(b.dataset.down),1));
+ $("marketList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removeMarket(Number(b.dataset.remove)));
 }
 function refreshMarketViews(){
  $("av").innerHTML='<option value="all">全部市集</option>'+V.map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+'</option>').join("");
  draw();ratesUI();vacancy();renderMarkets();
 }
 function moveMarket(i,step){let j=i+step;if(j<0||j>=V.length)return;[V[i],V[j]]=[V[j],V[i]];if(save())refreshMarketViews()}
+function removeMarket(i){
+ const venue=V[i];if(!venue)return;
+ const used=data.filter(x=>x.venue===venue[0]);
+ if(used.length){
+  alert("「"+venue[0]+"」目前還有 "+used.length+" 筆排班資料。為避免誤刪紀錄，請先到排班頁逐筆刪除這個市集的排班，再移除市集。");
+  return;
+ }
+ if(!confirm("確定移除「"+venue[0]+"」？移除後將不再出現在排班與租金設定中。"))return;
+ V.splice(i,1);rates=rates.filter(r=>r.name!==venue[0]);
+ if(save())refreshMarketViews();
+}
 function addMarket(){
  let name=$("newMarketName").value.trim(),cap=Number($("newMarketCap").value),weekday=Number($("newMarketWeekday").value)||0,holiday=Number($("newMarketHoliday").value)||0;
  if(!name)return alert("請輸入市集名稱");
