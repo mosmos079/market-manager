@@ -142,7 +142,7 @@ async function loadCloudData(){
   const [{data:markets,error:me},{data:sessions,error:se},{data:bookings,error:be},{data:cloudRates,error:re}]=await Promise.all([
    sb.from("markets").select("id,name,sort_order,is_active").eq("is_active",true).order("sort_order"),
    sb.from("market_sessions").select("id,market_id,name,capacity,sort_order,is_active").eq("is_active",true).order("sort_order"),
-   sb.from("bookings").select("id,booking_date,slot_number,rent_amount,payment_status,notes,vendor_name_snapshot,session_id"),
+   sb.from("bookings").select("id,booking_date,slot_number,rent_amount,payment_status,notes,vendor_name_snapshot,session_id,version"),
    sb.from("rates").select("id,session_id,weekday_price,holiday_price")
   ]);
   if(me)throw me;if(se)throw se;if(be)throw be;if(re)throw re;
@@ -164,7 +164,7 @@ async function loadCloudData(){
    const ses=sessionById.get(remote.session_id);if(!ses)return false;
    return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
   }));
-  cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0)}]));
+  cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0),version:Number(row.version)||1}]));
   const cloudData=(bookings||[]).map(row=>{
    const ses=sessionById.get(row.session_id);
    if(!ses)throw new Error("排班關聯到不存在或停用的場次，ID："+row.id);
@@ -217,10 +217,22 @@ async function syncCloudData(){
    const occupied=usedSlots.get(key);let slot=occupied.get(id);
    if(!slot){const taken=new Set([...occupied.values()]);slot=1;while(taken.has(slot)&&slot<=Number(session.capacity))slot++;if(slot>Number(session.capacity))throw new Error("場次已滿："+item.date+"／"+item.venue);occupied.set(id,slot)}
    rows.push({id,session_id:session.id,booking_date:item.date,slot_number:slot,rent_amount:desired.fee,payment_status:desired.status,notes:desired.note,vendor_name_snapshot:desired.vendor,created_by:cloudUserId,updated_by:cloudUserId});
-   nextBaseline.set(id,desired);
+   nextBaseline.set(id,{...desired,version:before?.version||1});
   }
   for(const r of rates){const session=cloudSessionsByVenue.get(r.name);if(!session)continue;const desired={weekday:Number(r.weekday)||0,holiday:Number(r.holiday)||0},before=cloudRateBaseline.get(session.id);if(!before||before.weekday!==desired.weekday||before.holiday!==desired.holiday)rateRows.push({session_id:session.id,weekday_price:desired.weekday,holiday_price:desired.holiday})}
-  if(rows.length){const {error}=await sb.from("bookings").upsert(rows,{onConflict:"id"});if(error)throw error}
+  for(const row of rows){
+   const before=cloudBookingBaseline.get(row.id);
+   if(before){
+    const {data:updated,error}=await sb.from("bookings").update({session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,updated_by:cloudUserId}).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
+    if(error)throw error;
+    if(!updated)throw new Error("資料衝突：這筆排班已被另一位管理員修改。請重新整理雲端資料，確認後再編輯。");
+    const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(updated.version)||before.version+1;
+   }else{
+    const {data:created,error}=await sb.from("bookings").insert(row).select("id,version").maybeSingle();
+    if(error)throw error;
+    const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(created?.version)||1;
+   }
+  }
   for(const row of rateRows){const existingRateId=cloudRateIdsBySession.get(row.session_id),result=existingRateId?await sb.from("rates").update({weekday_price:row.weekday_price,holiday_price:row.holiday_price}).eq("id",existingRateId):await sb.from("rates").insert(row);if(result.error)throw result.error;cloudRateBaseline.set(row.session_id,{weekday:row.weekday_price,holiday:row.holiday_price})}
   cloudBookingBaseline=nextBaseline;cloudKnownBookingIds=currentIds;
   cloudBookingSlots=new Map([...cloudBookingSlots,...rows.map(x=>[x.id,x.slot_number])]);
