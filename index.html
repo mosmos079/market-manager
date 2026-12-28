@@ -337,10 +337,12 @@ $("board").onpointercancel=clearBookingDrag;
 function edit(day,b,d,v){
  day.querySelector(".editor")?.remove();
  let e=document.createElement("div");e.className="editor";
- e.innerHTML=(b?'<label>移動到其他日期 <input class="move-date" type="date"></label>':'')+'<input placeholder="輸入攤商名稱" maxlength="60"><select class="status"><option value="unpaid">未繳費</option><option value="paid">已繳費</option><option value="special">特殊（黃色）</option></select><textarea placeholder="備註內容（選填；特殊狀態建議填寫）"></textarea><div class="row"><button>直接儲存</button><button class="secondary">取消</button></div>'+(b?'<button class="secondary">刪除</button>':'');
+ e.innerHTML=(b?'<label>移動到其他日期 <input class="move-date" type="date"></label>':'')+'<input placeholder="輸入攤商名稱" maxlength="60"><select class="status"><option value="unpaid">未繳費</option><option value="paid">已繳費</option><option value="special">特殊（黃色）</option></select><div class="note-wrap" style="display:none"><textarea placeholder="特殊狀態備註內容（選填）"></textarea></div><div class="row"><button>直接儲存</button><button class="secondary">取消</button></div>'+(b?'<button class="secondary">刪除</button>':'');
  day.prepend(e);
- let n=e.querySelector('input:not(.move-date)'),p=e.querySelector("select"),note=e.querySelector("textarea"),dateInput=e.querySelector(".move-date");
+ let n=e.querySelector('input:not(.move-date)'),p=e.querySelector("select"),note=e.querySelector("textarea"),noteWrap=e.querySelector(".note-wrap"),dateInput=e.querySelector(".move-date");
  n.value=b?.vendor||"";p.value=b?.status||(b?.paid?"paid":"unpaid");note.value=b?.note||"";
+ const syncNoteVisibility=()=>{noteWrap.style.display=p.value==="special"?"block":"none"};
+ p.addEventListener("change",syncNoteVisibility);syncNoteVisibility();
  if(dateInput)dateInput.value=b.date;
  e.querySelectorAll("button")[1].onclick=()=>e.remove();
  e.querySelector("button").onclick=()=>{
