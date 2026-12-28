@@ -22,7 +22,7 @@ function attendance(){
  const weekday="日一二三四五六";
  const sheet=(title,rows,kind="")=>{
   let html='<div class="month-sheet"><h3>'+title+'</h3><table class="month-table"><thead><tr><th>場次名稱</th>'+dates.map(d=>'<th>'+fmt(d)+'<br>（'+weekday[dt(d).getDay()]+'）</th>').join("")+'</tr></thead><tbody>';
-  rows.forEach(row=>{html+='<tr class="'+kind+'"><td>'+row.label+'</td>'+dates.map(d=>{let x=row.items.find(b=>b.date===d);return '<td class="'+(x?'vendor-cell':'month-empty')+'">'+(x?esc(x.vendor):'—')+'</td>'}).join("")+'</tr>'});
+  rows.forEach(row=>{html+='<tr class="'+(row.kind||kind)+'"><td>'+row.label+'</td>'+dates.map(d=>{let x=row.items.find(b=>b.date===d);return '<td class="'+(x?'vendor-cell':'month-empty')+'">'+(x?esc(x.vendor):'—')+'</td>'}).join("")+'</tr>'});
   return html+'</tbody></table></div>';
  };
  let html="";
@@ -34,7 +34,7 @@ function attendance(){
    for(let i=0;i<3;i++)rows.push({label:"晚餐第"+(i+1)+"攤",items:dates.map(d=>dinner.filter(x=>x.date===d)[i]).filter(Boolean)});
    html+=sheet("天母｜午餐＋晚餐",rows.slice(0,2).map(r=>({...r,kind:"lunch"})),"lunch");
    // Rebuild one combined table so lunch and dinner stay in the same sheet.
-   const combined=rows.map((r,i)=>({...r,label:r.label}));
+   const combined=rows.map((r,i)=>({...r,label:r.label,kind:i<2?"lunch":"dinner"}));
    html=html.slice(0,html.lastIndexOf('<div class="month-sheet">'))+sheet("天母｜午餐＋晚餐",combined);
    continue;
   }
