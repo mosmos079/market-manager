@@ -68,7 +68,7 @@
 <section id="vacancy" class="panel hidden"><b>可排班場次</b><div class="row"><input type="date" id="vs"><input type="date" id="ve"></div><div id="vac"></div></section>
 <section id="search" class="panel hidden"><b>攤商搜尋</b><p><input id="q" placeholder="輸入攤商名稱"></p><div id="results"></div></section>
 <section id="rates" class="panel hidden"><b>租金設定（平日／假日）</b><div id="ratebox"></div><button id="saveRates">儲存租金</button></section>
-<section id="attendance" class="panel hidden"><b>出席名單</b><div class="panel"><b>文字版名單（LINE 使用）</b><p class="muted">依日期分組，只顯示星期幾與攤商名稱，可選日期區間及市集。</p><div class="row"><label>開始日期 <input type="date" id="as"></label><label>結束日期 <input type="date" id="ae"></label><select id="av"><option value="all">全部市集</option></select><button id="makeText">產生文字名單</button><button id="copyText" class="secondary">複製文字</button></div><pre id="textout"></pre></div><div class="panel"><b>月曆式排班圖表</b><p class="muted">橫軸為日期及星期，直列為場次名稱，儲存格顯示攤商名稱。天母午餐與晚餐合併並以顏色區分。</p><div class="row"><label>選擇月份 <input type="month" id="am"></label><label>選擇場地 <select id="calendarVenue"><option value="all">全部場地</option></select></label><button id="make">產生月曆圖表</button><button id="downloadPNG" class="secondary">下載 PNG 圖片</button><button id="print" class="secondary">列印圖表</button><button id="copy" class="secondary">複製表格文字</button></div><div id="out" class="month-output"></div></div></section><section id="market" class="panel hidden"><b>市集管理</b><p class="muted">新增市集並調整順序；順序會同步套用到排班、可排場次、租金設定及出席名單。既有排班資料不會搬動或刪除。</p><div class="row"><input id="newMarketName" placeholder="市集／場次名稱"><label>每日容量 <input id="newMarketCap" type="number" min="1" max="100" value="3" style="width:85px"></label><label>平日租金 <input id="newMarketWeekday" type="number" min="0" value="0" style="width:90px"></label><label>假日租金 <input id="newMarketHoliday" type="number" min="0" value="0" style="width:90px"></label><button id="addMarket">新增市集</button></div><div class="row" style="margin:10px 0"><button id="checkCloudData" class="secondary" type="button">檢查雲端資料</button><span id="cloudCheckResult" class="muted" role="status"></span></div><div id="marketList"></div></section></main>
+<section id="attendance" class="panel hidden"><b>出席名單</b><div class="panel"><b>文字版名單（LINE 使用）</b><p class="muted">依日期分組，只顯示星期幾與攤商名稱，可選日期區間及市集。</p><div class="row"><label>開始日期 <input type="date" id="as"></label><label>結束日期 <input type="date" id="ae"></label><select id="av"><option value="all">全部市集</option></select><button id="makeText">產生文字名單</button><button id="copyText" class="secondary">複製文字</button></div><pre id="textout"></pre></div><div class="panel"><b>月曆式排班圖表</b><p class="muted">橫軸為日期及星期，直列為場次名稱，儲存格顯示攤商名稱。天母午餐與晚餐合併並以顏色區分。</p><div class="row"><label>選擇月份 <input type="month" id="am"></label><label>選擇場地 <select id="calendarVenue"><option value="all">全部場地</option></select></label><button id="make">產生月曆圖表</button><button id="downloadPNG" class="secondary">下載 PNG 圖片</button><button id="print" class="secondary">列印圖表</button><button id="copy" class="secondary">複製表格文字</button></div><div id="out" class="month-output"></div></div></section><section id="market" class="panel hidden"><b>市集管理</b><p class="muted">新增市集並調整順序；順序會同步套用到排班、可排場次、租金設定及出席名單。既有排班資料不會搬動或刪除。</p><div class="row"><input id="newMarketName" placeholder="市集／場次名稱"><label>每日容量 <input id="newMarketCap" type="number" min="1" max="100" value="3" style="width:85px"></label><label>平日租金 <input id="newMarketWeekday" type="number" min="0" value="0" style="width:90px"></label><label>假日租金 <input id="newMarketHoliday" type="number" min="0" value="0" style="width:90px"></label><button id="addMarket">新增市集</button></div><div class="row" style="margin:10px 0"><button id="checkCloudData" class="secondary" type="button">檢查雲端資料</button><span id="cloudCheckResult" class="muted" role="status"></span></div><div class="row" style="margin:10px 0"><button id="migrationPreviewButton" class="secondary" type="button">雲端遷移預覽</button><input id="migrationPreviewFile" type="file" accept="application/json,.json" hidden></div><div id="migrationPreviewResult" class="panel muted" style="display:none;white-space:pre-wrap" role="status"></div><div id="marketList"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script>
 document.body.classList.add("app-locked");
 const SUPABASE_URL="https://shhiioaakebenkzzryse.supabase.co";
@@ -286,6 +286,71 @@ function attendance(){
  $("out").innerHTML=html||'<p class="muted">這個月份尚無排班資料。</p>';
 }
 let today=iso(new Date()),wk=monday(today),end=dt(wk);end.setDate(end.getDate()+6);$("week").value=wk;$("vs").value=wk;$("ve").value=iso(end);$("am").value=today.slice(0,7);$("as").value=today;$("ae").value=iso(end);refreshMarketViews();const calendarOptions=[...new Set(V.map(v=>v[0]==="唭哩岸早餐"||v[0]==="唭哩岸晚餐"?"唭哩岸":v[0]==="天母午餐"||v[0]==="天母晚餐"?"天母":v[0]))];$("calendarVenue").innerHTML='<option value="all">全部場地</option>'+calendarOptions.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");$("addMarket").onclick=addMarket;
+$("migrationPreviewButton").onclick=()=>{$("migrationPreviewFile").value="";$("migrationPreviewFile").click()};
+$("migrationPreviewFile").onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ const btn=$("migrationPreviewButton"),out=$("migrationPreviewResult");
+ btn.disabled=true;btn.textContent="分析中…";out.style.display="block";out.textContent="正在讀取備份並唯讀查詢雲端市集、場次及租金；不會寫入資料。";
+ try{
+  const backup=JSON.parse(await file.text());
+  if(!backup||backup.app!=="市集管家"||backup.formatVersion!==1||!Array.isArray(backup.bookings)||!Array.isArray(backup.markets)||!Array.isArray(backup.rates))throw new Error("備份格式不符。");
+  if(backup.bookings.length!==3||backup.markets.length!==9||backup.rates.length!==9)throw new Error("本次預期備份為 3 筆排班、9 個市集、9 筆租金；實際筆數不同，已停止預覽。");
+  const [{data:markets,error:me},{data:sessions,error:se},{data:cloudRates,error:re},{data:cloudBookings,error:be}]=await Promise.all([
+   sb.from("markets").select("id,name,is_active"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,is_active"),
+   sb.from("rates").select("id,session_id,weekday_price,holiday_price"),
+   sb.from("bookings").select("id")
+  ]);
+  if(me)throw me;if(se)throw se;if(re)throw re;if(be)throw be;
+  const findMarket=name=>(markets||[]).filter(x=>x.name===name);
+  const mapping=[
+   ["奇岩","奇岩","一般場"],
+   ["唭哩岸早餐","唭哩岸","早餐"],
+   ["唭哩岸晚餐","唭哩岸","晚餐"],
+   ["芝山","芝山","一般場"],
+   ["天母午餐","天母","午餐"],
+   ["天母晚餐","天母","晚餐"],
+   ["東新","東新","一般場"],
+   ["直敬","直敬","一般場"]
+  ];
+  const lines=["【只讀預覽｜尚未匯入】","備份時間："+(backup.createdAt||"未提供"),"來源筆數：排班 3、舊市集 9、租金 9","目前雲端：市集 "+markets.length+"、場次 "+sessions.length+"、排班 "+cloudBookings.length+"、租金 "+cloudRates.length,"","【場次對應】"];
+  const resolved=[];
+  for(const [oldName,mName,sName] of mapping){
+   const ms=findMarket(mName),matches=(sessions||[]).filter(x=>ms.some(m=>m.id===x.market_id)&&x.name===sName);
+   if(ms.length!==1||matches.length!==1){lines.push("停止項目："+oldName+" → "+mName+"/"+sName+"（市集匹配 "+ms.length+"、場次匹配 "+matches.length+"）");continue}
+   const item=matches[0];resolved.push({oldName,market:mName,session:sName,id:item.id,capacity:item.capacity});
+   lines.push(oldName+" → "+mName+"/"+sName+"（容量 "+item.capacity+"；"+(item.is_active?"啟用":"停用")+"）");
+  }
+  lines.push("唭哩岸（舊父層）→ 不建立一般場、不把 800/800 套用早餐或晚餐。");
+  lines.push("","【排班預覽】");
+  for(const b of backup.bookings){
+   const target=resolved.find(x=>x.oldName===b.venue);
+   if(!target){lines.push("無法對應："+b.date+"／"+b.venue+"／"+b.vendor);continue}
+   lines.push(b.date+"／"+target.market+"/"+target.session+"／"+b.vendor+"／"+b.status+"／租金 "+b.fee+" 元");
+  }
+  const capIssues=[];
+  for(const target of resolved){
+   const count=backup.bookings.filter(b=>b.venue===target.oldName).length;
+   if(count>target.capacity)capIssues.push(target.market+"/"+target.session+" 超過容量："+count+"/"+target.capacity);
+  }
+  lines.push("排班容量檢查："+(capIssues.length?capIssues.join("；"):"通過"));
+  lines.push("","【租金預覽】");
+  for(const rate of backup.rates){
+   let target=resolved.find(x=>x.oldName===rate.name);
+   if(rate.name==="唭哩岸"){lines.push("唭哩岸舊父層 800/800 → 略過，不建立一般場");continue}
+   if(!target){lines.push(rate.name+" → 找不到場次，停止匯入");continue}
+   const existing=cloudRates.filter(x=>x.session_id===target.id);
+   let weekday=Number(rate.weekday),holiday=Number(rate.holiday);
+   if(rate.name==="唭哩岸早餐"){weekday=500;holiday=500}
+   lines.push(rate.name+" → "+target.market+"/"+target.session+"："+weekday+"/"+holiday+" 元"+(existing.length?"（雲端已有租金 "+existing.length+" 筆；預設不覆蓋）":""));
+  }
+  lines.push("","注意：這是預覽，不會新增或修改雲端資料。正式匯入前仍需建立來源 ID 防重複機制，並再次核對所有對應。");
+  if(resolved.length!==8||capIssues.length)lines.push("","結果：有未通過項目，暫不可匯入。");
+  else lines.push("","結果：場次名稱對應及排班容量檢查通過；目前只完成預覽，尚未匯入。");
+  out.textContent=lines.join("\n");
+ }catch(err){out.textContent="預覽失敗／已停止："+(err.message||"請確認備份與雲端權限。")}
+ finally{btn.disabled=false;btn.textContent="雲端遷移預覽";e.target.value=""}
+};
 $("checkCloudData").onclick=async()=>{
  const btn=$("checkCloudData"),out=$("cloudCheckResult");
  btn.disabled=true;btn.textContent="檢查中…";
