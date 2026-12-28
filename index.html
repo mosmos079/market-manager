@@ -314,7 +314,7 @@ $("migrationPreviewFile").onchange=async e=>{
  try{
   const backup=JSON.parse(await file.text());
   if(!backup||backup.app!=="市集管家"||backup.formatVersion!==1||!Array.isArray(backup.bookings)||!Array.isArray(backup.markets)||!Array.isArray(backup.rates))throw new Error("備份格式不符。");
-  if(backup.bookings.length!==3||backup.markets.length!==9||backup.rates.length!==9)throw new Error("本批預期 3 筆排班、9 個市集、9 筆租金；實際筆數不同，停止。");
+  if(backup.bookings.length===0||backup.markets.length===0||backup.rates.length===0)throw new Error("備份缺少必要資料。實際讀到：排班 "+backup.bookings.length+" 筆、市集 "+backup.markets.length+" 個、租金 "+backup.rates.length+" 筆；請重新選擇完整備份。");
   const [{data:markets,error:me},{data:sessions,error:se},{data:cloudRates,error:re},{data:cloudBookings,error:be}]=await Promise.all([
    sb.from("markets").select("id,name,is_active"),
    sb.from("market_sessions").select("id,market_id,name,capacity,is_active"),
@@ -357,7 +357,7 @@ $("migrationPreviewFile").onchange=async e=>{
   const existingRateSessions=new Set((cloudRates||[]).map(x=>x.session_id));
   const newRates=ratePlan.filter(x=>!existingRateSessions.has(x.session_id));
   pendingMigration={backup,markets,sessions,bookingPlan,ratePlan,newBookings,newRates};
-  const lines=["【唯讀預覽｜尚未匯入】","備份時間："+(backup.createdAt||"未提供"),"雲端市集 "+markets.length+"、場次 "+sessions.length+"、排班 "+cloudBookings.length+"、租金 "+cloudRates.length,"","【排班】"];
+  const lines=["【唯讀預覽｜尚未匯入】","備份時間："+(backup.createdAt||"未提供"),"來源筆數：排班 "+backup.bookings.length+"、市集 "+backup.markets.length+"、租金 "+backup.rates.length,"雲端市集 "+markets.length+"、場次 "+sessions.length+"、排班 "+cloudBookings.length+"、租金 "+cloudRates.length,"","【排班】"];
   bookingPlan.forEach(x=>lines.push(x.booking_date+"／"+x.marketName+"/"+x.sessionName+"／"+x.vendor_name_snapshot+"／"+x.payment_status+"／"+x.rent_amount+" 元"+(existingIds.has(x.id)?"（來源資料已匯入，將略過）":"（待新增）")));
   lines.push("","【租金】");
   ratePlan.forEach(x=>lines.push(x.marketName+"/"+x.sessionName+"："+x.weekday_price+"/"+x.holiday_price+" 元"+(existingRateSessions.has(x.session_id)?"（已有雲端設定，不覆蓋）":"（待新增）")));
