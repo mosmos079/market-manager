@@ -3,12 +3,12 @@
 .month-sheet{overflow:auto;border:1px solid #eadfe4;border-radius:10px;padding:10px;background:#fff}.month-sheet h3{margin:0 0 8px;color:#a94e70}.month-table{min-width:max-content}.month-table th{background:#f8eef2;position:sticky;top:0}.month-table th:first-child,.month-table td:first-child{position:sticky;left:0;z-index:1;background:#fff7fa;min-width:105px;font-weight:600}.month-table .lunch td:first-child,.month-table .lunch td:not(:first-child){background:#e9f6ee}.month-table .dinner td:first-child,.month-table .dinner td:not(:first-child){background:#fff0d9}.month-table .lunch th:first-child,.month-table .dinner th:first-child{background:#f8eef2}.month-table td{min-width:110px;height:48px;white-space:normal}.month-table td:first-child{min-width:105px}.month-table .vendor-cell{font-weight:600}.month-empty{color:#c8bdc2}@media print{header,nav,#schedule,#vacancy,#search,#rates,#attendance>p,#attendance>.row{display:none!important}body{background:white}.panel{border:0}.month-sheet{overflow:visible;break-inside:avoid}.month-table{min-width:0;width:100%;font-size:10px}.month-table td{min-width:0;padding:4px}.month-table th{position:static}.month-table th:first-child,.month-table td:first-child{position:static}}.slot{touch-action:pan-y;user-select:none;-webkit-user-select:none}.slot.dragging{opacity:.28;outline:2px dashed #d66d91}.day.drag-target{outline:3px solid #d66d91;background:#fff0f5!important;box-shadow:inset 0 0 0 2px #f3b5cb}.day{transition:background .12s,outline .12s,box-shadow .12s}.drag-ghost{position:fixed;z-index:9999;pointer-events:none;min-width:150px;max-width:220px;padding:12px 14px;border:2px solid #d66d91;border-radius:12px;background:#fff0f5;color:#30272c;box-shadow:0 12px 30px #30272c38;font-weight:700;transform:translate(-50%,-55%) scale(1.04);opacity:.96}.gridwrap.drag-active{cursor:grabbing;overscroll-behavior:contain}
 @media(max-width:700px){
  body{font-size:14px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
- header{position:sticky;top:0;padding:10px 12px;z-index:20;box-shadow:0 2px 10px #30272c0a}
- header h1{font-size:23px;letter-spacing:1px}
- header>.muted{font-size:11px}
- .auth-user{margin-top:6px;gap:6px;flex-wrap:wrap}
- #signedInUser{font-size:11px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .auth-user button{font-size:12px;padding:6px 9px}
+ header{position:sticky;top:0;padding:7px 10px 8px;z-index:20;box-shadow:0 2px 10px #30272c0a}
+ header h1{font-size:21px;line-height:1.15;letter-spacing:1px}
+ header>.muted{font-size:10px;line-height:1.25;margin-top:2px}
+ .auth-user{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px;align-items:center}
+ #signedInUser{grid-column:1/-1;font-size:10px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+ .auth-user button{width:100%;min-width:0;min-height:30px;height:30px;font-size:11px;line-height:1;padding:4px 3px;border-radius:7px;white-space:nowrap}
  nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));overflow:visible;background:#fff;border-top:1px solid #eadfe4;box-shadow:0 -4px 18px #30272c12}
  nav button{min-width:0;border-radius:9px;padding:10px 2px;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip}
  main{padding:10px 9px 18px;max-width:100%;margin:0}
