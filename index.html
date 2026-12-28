@@ -151,7 +151,34 @@ async function loadAdminUsers(){
 }
 $("refreshAdminUsers").onclick=loadAdminUsers;
 function venueLabel(marketName,sessionName){return sessionName==="一般場"?marketName:marketName+sessionName}
+function hasUnsyncedLocalChanges(){
+ const localIds=new Set(),baselineIds=new Set(cloudBookingBaseline.keys());
+ for(const item of data){
+  const id=String(item.id||"");
+  if(!id)return true;
+  localIds.add(id);
+  const before=cloudBookingBaseline.get(id);
+  if(!before)return true;
+  const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0};
+  if(Object.keys(desired).some(k=>desired[k]!==before[k]))return true;
+ }
+ for(const id of baselineIds)if(!localIds.has(id))return true;
+ for(const rate of rates){
+  const session=cloudSessionsByVenue.get(rate.name);
+  if(!session)continue;
+  const before=cloudRateBaseline.get(session.id);
+  if(!before||before.weekday!==(Number(rate.weekday)||0)||before.holiday!==(Number(rate.holiday)||0))return true;
+ }
+ return false;
+}
 async function loadCloudData(){
+ if(cloudReady&&hasUnsyncedLocalChanges()){
+  const proceed=confirm("偵測到本機有尚未同步的排班或租金變更。重新讀取會以雲端資料覆蓋這些本機變更，確定要繼續嗎？");
+  if(!proceed){
+   $("cloudSyncStatus").textContent="已取消重新讀取；本機未同步資料仍保留。";
+   return;
+  }
+ }
  cloudRefreshPending=false;
  const status=$("cloudSyncStatus");
  status.textContent="正在讀取雲端…";
