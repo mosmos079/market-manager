@@ -341,7 +341,7 @@ $("migrationPreviewFile").onchange=async e=>{
   }
   const bookingPlan=[];
   for(const b of backup.bookings){
-   if(!b||!b.id||typeof b.vendor!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(b.date)||!["paid","unpaid","special"].includes(b.status|| (b.paid?"paid":"unpaid"))||!Number.isFinite(Number(b.fee)))throw new Error("排班資料欄位異常，停止："+(b?.vendor||"未知攤商"));
+   if(!b||!b.id||typeof b.vendor!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||!["paid","unpaid","special"].includes(b.status|| (b.paid?"paid":"unpaid"))||!Number.isFinite(Number(b.fee)))throw new Error("排班資料欄位異常，停止："+(b?.vendor||"未知攤商"));
    const target=resolved.find(x=>x.oldName===b.venue);
    if(!target)throw new Error("排班找不到場次："+b.venue);
    bookingPlan.push({sourceId:String(b.id),id:await migrationUuid(b.id),session_id:target.id,booking_date:b.date,vendor_name_snapshot:b.vendor,payment_status:b.status||(b.paid?"paid":"unpaid"),notes:b.note||"",rent_amount:Number(b.fee),marketName:target.marketName,sessionName:target.sessionName,capacity:target.capacity});
