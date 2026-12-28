@@ -361,26 +361,32 @@ function refreshMarketViews(){
 }
 async function moveMarket(i,step){
  let j=i+step;if(j<0||j>=V.length)return;
- const previous=V.map(v=>v.slice());
- [V[i],V[j]]=[V[j],V[i]];
- if(!save()){V=previous;refreshMarketViews();return}
- refreshMarketViews();
- if(!cloudReady)return;
- if(!navigator.onLine){$("cloudSyncStatus").textContent="場次順序已暫存在本機；目前離線，尚未寫入雲端。";return}
+ const previous=V.map(v=>v.slice()),next=V.map(v=>v.slice());
+ [next[i],next[j]]=[next[j],next[i]];
+ if(!cloudReady){V=next;if(save())refreshMarketViews();return}
+ if(!navigator.onLine){alert("目前離線，場次順序無法寫入雲端，請連線後再調整。");return}
  const ordered=[];
- for(let index=0;index<V.length;index++){
-  const session=cloudSessionsByVenue.get(V[index][0]);
-  if(session)ordered.push({id:session.id,sort_order:index+1,label:V[index][0]});
+ for(let index=0;index<next.length;index++){
+  const session=cloudSessionsByVenue.get(next[index][0]);
+  if(session)ordered.push({id:session.id,sort_order:index+1,label:next[index][0]});
  }
+ if(ordered.length!==next.length){alert("有場次尚未對應到雲端資料，為避免排序不完整，本次沒有變更。");return}
  try{
+  const offset=10000;
+  for(let index=0;index<ordered.length;index++){
+   const {error}=await sb.from("market_sessions").update({sort_order:offset+index+1}).eq("id",ordered[index].id);
+   if(error)throw error;
+  }
   for(const item of ordered){
    const {error}=await sb.from("market_sessions").update({sort_order:item.sort_order}).eq("id",item.id);
    if(error)throw error;
   }
+  V=next;save();refreshMarketViews();
   $("cloudSyncStatus").textContent="場次順序已儲存至雲端。";
  }catch(err){
-  $("cloudSyncStatus").textContent="本機順序已調整，但雲端儲存失敗："+(err.message||"請檢查網路後重試");
-  alert("場次順序目前只保存在這支手機，雲端尚未更新。請確認網路後再調整一次。");
+  V=previous;save();refreshMarketViews();
+  $("cloudSyncStatus").textContent="雲端排序更新失敗："+(err.message||"請稍後重試");
+  alert("雲端排序更新失敗，已還原畫面順序。原因："+(err.message||"請稍後重試"));
  }
 }
 function removeMarket(i){
