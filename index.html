@@ -1,5 +1,17 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d66d91"><link rel="manifest" href="manifest.webmanifest"><title>市集管家</title><style>
-*{box-sizing:border-box}body{margin:0;background:#fff9fb;color:#30272c;font:15px system-ui,"Noto Sans TC",sans-serif}header{padding:16px;background:white;border-bottom:1px solid #eadfe4;position:sticky;top:0;z-index:2}h1{margin:0;color:#d66d91}nav{display:flex;gap:6px;overflow:auto;background:white;padding:8px;position:sticky;top:60px;z-index:2}button{border:0;border-radius:9px;padding:9px 12px;background:#d66d91;color:white;font-weight:600}button.secondary{background:#f1e8ed;color:#59434d}main{padding:12px;max-width:1200px;margin:auto}.panel{background:white;border:1px solid #eadfe4;border-radius:13px;padding:12px;margin-bottom:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}input,select{font:inherit;border:1px solid #dacbd2;border-radius:8px;padding:8px;max-width:100%}.gridwrap{overflow:auto}.grid{display:grid;grid-template-columns:120px repeat(7,minmax(155px,1fr));gap:6px;min-width:1230px}.head,.venue{background:#f8eef2;border:1px solid #eadfe4;border-radius:8px;padding:9px}.head{text-align:center;font-weight:bold}.day{border:1px solid #eadfe4;border-radius:9px;padding:6px;min-height:100px}.empty{width:100%;margin:3px 0;background:#fffafd;color:#826f78;border:1px dashed #d9cbd1}.slot{display:block;width:100%;text-align:left;margin:3px 0;background:#e7f8f1;color:#30272c;font-weight:500}.slot.paid{background:#ffe1e9}.slot.noted{background:#fff0a8;border:1px solid #e2c65d}.slot.paid.noted{background:#fff0a8;border:2px solid #e7a9bb}.editor{border:1px solid #e7a9bb;background:#fff7fa;padding:7px;border-radius:9px;display:grid;gap:6px}.editor input,.editor select,.editor textarea{width:100%}.editor textarea{font:inherit;border:1px solid #dacbd2;border-radius:8px;padding:8px;min-height:64px;resize:vertical}.muted{color:#777;font-size:12px}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #eadfe4;text-align:center}#textout{white-space:pre-wrap;line-height:1.8;margin:10px 0}.month-output{display:grid;gap:18px;margin-top:14px}.month-sheet{overflow:auto;border:1px solid #eadfe4;border-radius:10px;padding:10px;background:#fff}.month-sheet h3{margin:0 0 8px;color:#a94e70}.month-table{min-width:max-content}.month-table th{background:#f8eef2;position:sticky;top:0}.month-table th:first-child,.month-table td:first-child{position:sticky;left:0;z-index:1;background:#fff7fa;min-width:105px;font-weight:600}.month-table .lunch td:first-child,.month-table .lunch td:not(:first-child){background:#e9f6ee}.month-table .dinner td:first-child,.month-table .dinner td:not(:first-child){background:#fff0d9}.month-table .lunch th:first-child,.month-table .dinner th:first-child{background:#f8eef2}.month-table td{min-width:110px;height:48px;white-space:normal}.month-table td:first-child{min-width:105px}.month-table .vendor-cell{font-weight:600}.month-empty{color:#c8bdc2}@media print{header,nav,#schedule,#vacancy,#search,#rates,#attendance>p,#attendance>.row{display:none!important}body{background:white}.panel{border:0}.month-sheet{overflow:visible;break-inside:avoid}.month-table{min-width:0;width:100%;font-size:10px}.month-table td{min-width:0;padding:4px}.month-table th{position:static}.month-table th:first-child,.month-table td:first-child{position:static}}@media(max-width:600px){main{padding:7px}}@page{size:A3 landscape;margin:8mm}
+*{box-sizing:border-box}body{margin:0;background:#fff9fb;color:#30272c;font:15px system-ui,"Noto Sans TC",sans-serif}header{padding:16px;background:white;border-bottom:1px solid #eadfe4;position:sticky;top:0;z-index:2}h1{margin:0;color:#d66d91}nav{display:flex;gap:6px;overflow:auto;background:white;padding:8px;position:sticky;top:60px;z-index:2}button{border:0;border-radius:9px;padding:9px 12px;background:#d66d91;color:white;font-weight:600}button.secondary{background:#f1e8ed;color:#59434d}main{padding:12px;max-width:1200px;margin:auto}.panel{background:white;border:1px solid #eadfe4;border-radius:13px;padding:12px;margin-bottom:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}input,select{font:inherit;border:1px solid #dacbd2;border-radius:8px;padding:8px;max-width:100%}.gridwrap{overflow:auto}.grid{display:grid;grid-template-columns:120px repeat(7,minmax(155px,1fr));gap:6px;min-width:1230px}.head,.venue{background:#f8eef2;border:1px solid #eadfe4;border-radius:8px;padding:9px}.head{text-align:center;font-weight:bold}.day{border:1px solid #eadfe4;border-radius:9px;padding:6px;min-height:100px}.empty{width:100%;margin:3px 0;background:#fffafd;color:#826f78;border:1px dashed #d9cbd1}.slot{display:block;width:100%;text-align:left;margin:3px 0;background:#e7f8f1;color:#30272c;font-weight:500}.slot.paid{background:#ffe1e9}.slot.noted{background:#fff0a8;border:1px solid #e2c65d}.slot.paid.noted{background:#fff0a8;border:2px solid #e7a9bb}.editor{border:1px solid #e7a9bb;background:#fff7fa;padding:7px;border-radius:9px;display:grid;gap:6px}.editor input,.editor select,.editor textarea{width:100%}.editor textarea{font:inherit;border:1px solid #dacbd2;border-radius:8px;padding:8px;min-height:64px;resize:vertical}.muted{color:#777;font-size:12px}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #eadfe4;text-align:center}#textout{white-space:pre-wrap;line-height:1.8;margin:10px 0}.month-output{display:grid;gap:18px;margin-top:14px}
+#pngExportStage{position:absolute;left:-12000px;top:0;width:900px;box-sizing:border-box;padding:34px;background:#fff;color:#342a30;font-family:Arial,"Noto Sans TC",sans-serif}
+#pngExportStage .png-title{font-size:30px;font-weight:800;text-align:center;margin:0 0 8px;color:#a94e70}
+#pngExportStage .png-subtitle{text-align:center;font-size:15px;color:#786b72;margin:0 0 24px}
+#pngExportStage .png-day{border:1px solid #eadfe4;border-radius:14px;margin:0 0 16px;overflow:hidden;break-inside:avoid}
+#pngExportStage .png-day-head{background:#f8eef2;padding:12px 16px;font-size:21px;font-weight:800}
+#pngExportStage .png-venue{padding:10px 16px;border-top:1px solid #f0e7eb;font-size:16px;line-height:1.55}
+#pngExportStage .png-venue b{display:block;margin-bottom:4px}
+#pngExportStage .png-venue.lunch{background:#e9f6ee}
+#pngExportStage .png-venue.dinner{background:#fff0d9}
+#pngExportStage .png-empty{color:#aaa;font-size:14px}
+#pngExportStage .png-footer{text-align:center;color:#999;font-size:13px;margin-top:18px}
+.month-sheet{overflow:auto;border:1px solid #eadfe4;border-radius:10px;padding:10px;background:#fff}.month-sheet h3{margin:0 0 8px;color:#a94e70}.month-table{min-width:max-content}.month-table th{background:#f8eef2;position:sticky;top:0}.month-table th:first-child,.month-table td:first-child{position:sticky;left:0;z-index:1;background:#fff7fa;min-width:105px;font-weight:600}.month-table .lunch td:first-child,.month-table .lunch td:not(:first-child){background:#e9f6ee}.month-table .dinner td:first-child,.month-table .dinner td:not(:first-child){background:#fff0d9}.month-table .lunch th:first-child,.month-table .dinner th:first-child{background:#f8eef2}.month-table td{min-width:110px;height:48px;white-space:normal}.month-table td:first-child{min-width:105px}.month-table .vendor-cell{font-weight:600}.month-empty{color:#c8bdc2}@media print{header,nav,#schedule,#vacancy,#search,#rates,#attendance>p,#attendance>.row{display:none!important}body{background:white}.panel{border:0}.month-sheet{overflow:visible;break-inside:avoid}.month-table{min-width:0;width:100%;font-size:10px}.month-table td{min-width:0;padding:4px}.month-table th{position:static}.month-table th:first-child,.month-table td:first-child{position:static}}@media(max-width:600px){main{padding:7px}}@page{size:A3 landscape;margin:8mm}
 @media print{
  html,body{width:100%!important;margin:0!important;padding:0!important;background:#fff!important}
  body *{visibility:hidden!important}
@@ -21,8 +33,8 @@
 <section id="vacancy" class="panel hidden"><b>可排班場次</b><div class="row"><input type="date" id="vs"><input type="date" id="ve"></div><div id="vac"></div></section>
 <section id="search" class="panel hidden"><b>攤商搜尋</b><p><input id="q" placeholder="輸入攤商名稱"></p><div id="results"></div></section>
 <section id="rates" class="panel hidden"><b>租金設定（平日／假日）</b><div id="ratebox"></div><button id="saveRates">儲存租金</button></section>
-<section id="attendance" class="panel hidden"><b>出席名單</b><div class="panel"><b>文字版名單（LINE 使用）</b><p class="muted">依日期分組，只顯示星期幾與攤商名稱，可選日期區間及市集。</p><div class="row"><label>開始日期 <input type="date" id="as"></label><label>結束日期 <input type="date" id="ae"></label><select id="av"><option value="all">全部市集</option></select><button id="makeText">產生文字名單</button><button id="copyText" class="secondary">複製文字</button></div><pre id="textout"></pre></div><div class="panel"><b>月曆式排班圖表</b><p class="muted">橫軸為日期及星期，直列為場次名稱，儲存格顯示攤商名稱。天母午餐與晚餐合併並以顏色區分。</p><div class="row"><label>選擇月份 <input type="month" id="am"></label><label>選擇場地 <select id="calendarVenue"><option value="all">全部場地</option></select></label><button id="make">產生月曆圖表</button><button id="print" class="secondary">列印圖表</button><button id="copy" class="secondary">複製表格文字</button></div><div id="out" class="month-output"></div></div></section><section id="market" class="panel hidden"><b>市集管理</b><p class="muted">新增市集並調整順序；順序會同步套用到排班、可排場次、租金設定及出席名單。既有排班資料不會搬動或刪除。</p><div class="row"><input id="newMarketName" placeholder="市集／場次名稱"><label>每日容量 <input id="newMarketCap" type="number" min="1" max="100" value="3" style="width:85px"></label><label>平日租金 <input id="newMarketWeekday" type="number" min="0" value="0" style="width:90px"></label><label>假日租金 <input id="newMarketHoliday" type="number" min="0" value="0" style="width:90px"></label><button id="addMarket">新增市集</button></div><div id="marketList"></div></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<section id="attendance" class="panel hidden"><b>出席名單</b><div class="panel"><b>文字版名單（LINE 使用）</b><p class="muted">依日期分組，只顯示星期幾與攤商名稱，可選日期區間及市集。</p><div class="row"><label>開始日期 <input type="date" id="as"></label><label>結束日期 <input type="date" id="ae"></label><select id="av"><option value="all">全部市集</option></select><button id="makeText">產生文字名單</button><button id="copyText" class="secondary">複製文字</button></div><pre id="textout"></pre></div><div class="panel"><b>月曆式排班圖表</b><p class="muted">橫軸為日期及星期，直列為場次名稱，儲存格顯示攤商名稱。天母午餐與晚餐合併並以顏色區分。</p><div class="row"><label>選擇月份 <input type="month" id="am"></label><label>選擇場地 <select id="calendarVenue"><option value="all">全部場地</option></select></label><button id="make">產生月曆圖表</button><button id="downloadPNG" class="secondary">下載 PNG 圖片</button><button id="print" class="secondary">列印圖表</button><button id="copy" class="secondary">複製表格文字</button></div><div id="out" class="month-output"></div></div></section><section id="market" class="panel hidden"><b>市集管理</b><p class="muted">新增市集並調整順序；順序會同步套用到排班、可排場次、租金設定及出席名單。既有排班資料不會搬動或刪除。</p><div class="row"><input id="newMarketName" placeholder="市集／場次名稱"><label>每日容量 <input id="newMarketCap" type="number" min="1" max="100" value="3" style="width:85px"></label><label>平日租金 <input id="newMarketWeekday" type="number" min="0" value="0" style="width:90px"></label><label>假日租金 <input id="newMarketHoliday" type="number" min="0" value="0" style="width:90px"></label><button id="addMarket">新增市集</button></div><div id="marketList"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script>
 document.body.classList.add("app-locked");
 const SUPABASE_URL="https://shhiioaakebenkzzryse.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_X5JTuC_9JuBmCScMjOhvVg__DqvHbJm";
@@ -88,6 +100,64 @@ function addMarket(){
 function vacancy(){let s=$("vs").value,e=$("ve").value,h=[];if(!s||!e)return;for(let d=dt(s);iso(d)<=e;d.setDate(d.getDate()+1))V.forEach(v=>{let n=v[1]-data.filter(x=>x.date===iso(d)&&x.venue===v[0]).length;if(n>0)h.push('<tr><td>'+fmt(iso(d))+'</td><td>'+v[0]+'</td><td>'+n+'</td></tr>')});$("vac").innerHTML='<table>'+h.join("")+'</table>'}
 function search(){let q=$("q").value.trim();let a=data.filter(x=>x.vendor.includes(q));$("results").innerHTML=q?'<table>'+a.map(x=>'<tr><td>'+x.date+'</td><td>'+x.venue+'</td><td>$'+x.fee+'</td><td>'+(x.paid?'已繳':'未繳')+'</td></tr>').join("")+'</table>':''}
 function textAttendance(){let a=data.filter(x=>x.date>=$("as").value&&x.date<=$("ae").value&&($("av").value==="all"||x.venue===$("av").value)).sort((x,y)=>x.date.localeCompare(y.date));let groups={};a.forEach(x=>{(groups[x.date]??=[]).push(x.vendor)});$("textout").textContent=Object.entries(groups).map(([date,names])=>"週"+"日一二三四五六"[dt(date).getDay()]+"\n"+names.join("\n")).join("\n\n")||"這個日期區間沒有排班資料。"}
+
+async function downloadCalendarPNG(){
+ const value=$("am").value;
+ if(!value)return alert("請先選擇月份");
+ if(typeof window.html2canvas!=="function")return alert("圖片匯出元件尚未載入，請重新整理頁面後再試。");
+ const [yy,mm]=value.split("-").map(Number),days=new Date(yy,mm,0).getDate();
+ const selected=$("calendarVenue").value||"all";
+ const venueKey=name=>name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name==="天母午餐"||name==="天母晚餐"?"天母":name;
+ const venues=[],seen=new Set();
+ V.forEach(v=>{const key=venueKey(v[0]);if(selected!=="all"&&key!==selected)return;if(seen.has(key))return;seen.add(key);venues.push(key)});
+ const stage=document.createElement("div");stage.id="pngExportStage";
+ stage.innerHTML='<h1 class="png-title">市集每月排班表</h1><p class="png-subtitle">'+yy+' 年 '+mm+' 月｜'+(selected==="all"?"全部場地":esc(selected))+'</p>';
+ const weekday="日一二三四五六";
+ for(let day=1;day<=days;day++){
+  const date=iso(new Date(yy,mm-1,day,12));
+  const card=document.createElement("section");card.className="png-day";
+  const head=document.createElement("div");head.className="png-day-head";head.textContent=mm+"/"+day+"（"+weekday[dt(date).getDay()]+"）";card.appendChild(head);
+  venues.forEach(name=>{
+   const row=document.createElement("div");row.className="png-venue";
+   let label=name,items=[];
+   if(name==="唭哩岸"){
+    const breakfast=data.filter(x=>x.date===date&&x.venue==="唭哩岸早餐");
+    const dinner=data.filter(x=>x.date===date&&x.venue==="唭哩岸晚餐");
+    const lines=[];
+    for(let i=0;i<3;i++)lines.push({kind:"lunch",text:"早餐第"+(i+1)+"攤："+(breakfast[i]?.vendor||"—")});
+    for(let i=0;i<5;i++)lines.push({kind:"dinner",text:"晚餐第"+(i+1)+"攤："+(dinner[i]?.vendor||"—")});
+    row.innerHTML='<b>'+label+'</b>'+lines.map(x=>'<div class="'+x.kind+'">'+esc(x.text)+'</div>').join("");
+    row.style.background="#f8fbf8";
+   }else if(name==="天母"){
+    const lunch=data.filter(x=>x.date===date&&x.venue==="天母午餐");
+    const dinner=data.filter(x=>x.date===date&&x.venue==="天母晚餐");
+    const lines=[];
+    for(let i=0;i<2;i++)lines.push({kind:"lunch",text:"午餐第"+(i+1)+"攤："+(lunch[i]?.vendor||"—")});
+    for(let i=0;i<3;i++)lines.push({kind:"dinner",text:"晚餐第"+(i+1)+"攤："+(dinner[i]?.vendor||"—")});
+    row.innerHTML='<b>'+label+'</b>'+lines.map(x=>'<div class="'+x.kind+'">'+esc(x.text)+'</div>').join("");
+    row.style.background="#f8fbf8";
+   }else{
+    items=data.filter(x=>x.date===date&&x.venue===name);
+    row.innerHTML='<b>'+esc(label)+'</b>'+(items.length?items.map((x,i)=>'<div>'+(i+1)+'. '+esc(x.vendor)+'</div>').join(""):'<div class="png-empty">尚無排班</div>');
+   }
+   card.appendChild(row);
+  });
+  stage.appendChild(card);
+ }
+ const footer=document.createElement("div");footer.className="png-footer";footer.textContent="市集管家｜排班資訊以系統最新資料為準";stage.appendChild(footer);
+ document.body.appendChild(stage);
+ const btn=$("downloadPNG");btn.disabled=true;const oldText=btn.textContent;btn.textContent="圖片產生中…";
+ try{
+  await document.fonts.ready;
+  const canvas=await window.html2canvas(stage,{backgroundColor:"#ffffff",scale:2,useCORS:true,logging:false,windowWidth:1000});
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("圖片轉檔失敗")), "image/png"));
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="市集排班表_"+value+"_"+(selected==="all"?"全部場地":selected)+".png";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){console.error(err);alert("圖片產生失敗："+(err.message||"請稍後再試"))}
+ finally{stage.remove();btn.disabled=false;btn.textContent=oldText}
+}
+
 function attendance(){
  const value=$("am").value;if(!value)return alert("請先選擇月份");
  const [yy,mm]=value.split("-").map(Number),days=new Date(yy,mm,0).getDate();
@@ -122,6 +192,6 @@ function attendance(){
 }
 let today=iso(new Date()),wk=monday(today),end=dt(wk);end.setDate(end.getDate()+6);$("week").value=wk;$("vs").value=wk;$("ve").value=iso(end);$("am").value=today.slice(0,7);$("as").value=today;$("ae").value=iso(end);refreshMarketViews();const calendarOptions=[...new Set(V.map(v=>v[0]==="唭哩岸早餐"||v[0]==="唭哩岸晚餐"?"唭哩岸":v[0]==="天母午餐"||v[0]==="天母晚餐"?"天母":v[0]))];$("calendarVenue").innerHTML='<option value="all">全部場地</option>'+calendarOptions.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");$("addMarket").onclick=addMarket;
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
-$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve"].forEach(id=>$(id).onchange=vacancy);
+$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve"].forEach(id=>$(id).onchange=vacancy);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 </script></html>
