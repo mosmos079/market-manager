@@ -1,6 +1,51 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d66d91"><link rel="manifest" href="manifest.webmanifest"><title>市集管家</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d66d91"><link rel="manifest" href="manifest.webmanifest"><title>市集管家</title><style>
 *{box-sizing:border-box}body{margin:0;background:#fff9fb;color:#30272c;font:15px system-ui,"Noto Sans TC",sans-serif}header{padding:16px;background:white;border-bottom:1px solid #eadfe4;position:sticky;top:0;z-index:2}h1{margin:0;color:#d66d91}nav{display:flex;gap:6px;overflow:auto;background:white;padding:8px;position:sticky;top:60px;z-index:2}button{border:0;border-radius:9px;padding:9px 12px;background:#d66d91;color:white;font-weight:600}button.secondary{background:#f1e8ed;color:#59434d}main{padding:12px;max-width:1200px;margin:auto}.panel{background:white;border:1px solid #eadfe4;border-radius:13px;padding:12px;margin-bottom:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}input,select{font:inherit;border:1px solid #dacbd2;border-radius:8px;padding:8px;max-width:100%}.gridwrap{overflow:auto}.grid{display:grid;grid-template-columns:120px repeat(7,minmax(155px,1fr));gap:6px;min-width:1230px}.head,.venue{background:#f8eef2;border:1px solid #eadfe4;border-radius:8px;padding:9px}.head{text-align:center;font-weight:bold}.day{border:1px solid #eadfe4;border-radius:9px;padding:6px;min-height:100px}.empty{width:100%;margin:3px 0;background:#fffafd;color:#826f78;border:1px dashed #d9cbd1}.slot{display:block;width:100%;text-align:left;margin:3px 0;background:#e7f8f1;color:#30272c;font-weight:500}.slot.paid{background:#ffe1e9}.slot.noted{background:#fff0a8;border:1px solid #e2c65d}.slot.paid.noted{background:#fff0a8;border:2px solid #e7a9bb}.editor{border:1px solid #e7a9bb;background:#fff7fa;padding:7px;border-radius:9px;display:grid;gap:6px}.editor input,.editor select,.editor textarea{width:100%}.editor textarea{font:inherit;border:1px solid #dacbd2;border-radius:8px;padding:8px;min-height:64px;resize:vertical}.muted{color:#777;font-size:12px}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #eadfe4;text-align:center}#textout{white-space:pre-wrap;line-height:1.8;margin:10px 0}.month-output{display:grid;gap:18px;margin-top:14px}
-.month-sheet{overflow:auto;border:1px solid #eadfe4;border-radius:10px;padding:10px;background:#fff}.month-sheet h3{margin:0 0 8px;color:#a94e70}.month-table{min-width:max-content}.month-table th{background:#f8eef2;position:sticky;top:0}.month-table th:first-child,.month-table td:first-child{position:sticky;left:0;z-index:1;background:#fff7fa;min-width:105px;font-weight:600}.month-table .lunch td:first-child,.month-table .lunch td:not(:first-child){background:#e9f6ee}.month-table .dinner td:first-child,.month-table .dinner td:not(:first-child){background:#fff0d9}.month-table .lunch th:first-child,.month-table .dinner th:first-child{background:#f8eef2}.month-table td{min-width:110px;height:48px;white-space:normal}.month-table td:first-child{min-width:105px}.month-table .vendor-cell{font-weight:600}.month-empty{color:#c8bdc2}@media print{header,nav,#schedule,#vacancy,#search,#rates,#attendance>p,#attendance>.row{display:none!important}body{background:white}.panel{border:0}.month-sheet{overflow:visible;break-inside:avoid}.month-table{min-width:0;width:100%;font-size:10px}.month-table td{min-width:0;padding:4px}.month-table th{position:static}.month-table th:first-child,.month-table td:first-child{position:static}}@media(max-width:600px){main{padding:7px}}@page{size:A3 landscape;margin:8mm}
+.month-sheet{overflow:auto;border:1px solid #eadfe4;border-radius:10px;padding:10px;background:#fff}.month-sheet h3{margin:0 0 8px;color:#a94e70}.month-table{min-width:max-content}.month-table th{background:#f8eef2;position:sticky;top:0}.month-table th:first-child,.month-table td:first-child{position:sticky;left:0;z-index:1;background:#fff7fa;min-width:105px;font-weight:600}.month-table .lunch td:first-child,.month-table .lunch td:not(:first-child){background:#e9f6ee}.month-table .dinner td:first-child,.month-table .dinner td:not(:first-child){background:#fff0d9}.month-table .lunch th:first-child,.month-table .dinner th:first-child{background:#f8eef2}.month-table td{min-width:110px;height:48px;white-space:normal}.month-table td:first-child{min-width:105px}.month-table .vendor-cell{font-weight:600}.month-empty{color:#c8bdc2}@media print{header,nav,#schedule,#vacancy,#search,#rates,#attendance>p,#attendance>.row{display:none!important}body{background:white}.panel{border:0}.month-sheet{overflow:visible;break-inside:avoid}.month-table{min-width:0;width:100%;font-size:10px}.month-table td{min-width:0;padding:4px}.month-table th{position:static}.month-table th:first-child,.month-table td:first-child{position:static}}@media(max-width:700px){
+ body{font-size:14px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ header{position:sticky;top:0;padding:10px 12px;z-index:20;box-shadow:0 2px 10px #30272c0a}
+ header h1{font-size:23px;letter-spacing:1px}
+ header>.muted{font-size:11px}
+ .auth-user{margin-top:6px;gap:6px;flex-wrap:wrap}
+ #signedInUser{font-size:11px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .auth-user button{font-size:12px;padding:6px 9px}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));overflow:visible;background:#fff;border-top:1px solid #eadfe4;box-shadow:0 -4px 18px #30272c12}
+ nav button{min-width:0;border-radius:9px;padding:10px 2px;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip}
+ main{padding:10px 9px 18px;max-width:100%;margin:0}
+ .panel{padding:11px;border-radius:12px;margin-bottom:10px}
+ .row{gap:7px}
+ .row>*{min-width:0}
+ input,select{min-height:40px;font-size:16px}
+ button{min-height:40px;padding:9px 11px}
+ .row label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+ #schedule .panel>.row{display:grid;grid-template-columns:1fr auto auto auto;gap:6px}
+ #schedule .panel>.row b{grid-column:1/-1}
+ #week{width:100%;grid-column:1/-1}
+ .gridwrap{margin:0 -3px;padding-bottom:5px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ .grid{min-width:1120px;grid-template-columns:100px repeat(7,minmax(145px,1fr));gap:5px}
+ .head,.venue{padding:8px 5px;font-size:12px}
+ .day{min-height:110px;padding:5px}
+ .slot,.empty{font-size:12px;padding:8px 6px;min-height:38px}
+ .editor{position:relative;z-index:3;padding:9px}
+ .editor input,.editor select,.editor textarea{font-size:16px;min-height:42px}
+ #vac,#results,#ratebox,#marketList{overflow-x:auto}
+ #attendance>.panel{padding:10px}
+ #attendance .row{align-items:stretch}
+ #attendance .row label{width:100%;justify-content:space-between}
+ #attendance .row label input,#attendance .row select{flex:1;min-width:0}
+ #out{min-width:0;max-width:100%}
+ .month-output{display:block;min-width:0}
+ .month-sheet{margin-bottom:12px;padding:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .month-table{min-width:max-content}
+ #textout{font-size:14px;overflow-wrap:anywhere}
+ .auth-card{padding:20px}
+ .password-card{max-height:90dvh;overflow:auto}
+}
+@media(max-width:380px){
+ nav{gap:2px;padding-left:3px;padding-right:3px}
+ nav button{font-size:10px;padding-left:1px;padding-right:1px}
+ #signedInUser{max-width:38vw}
+}
+@media(max-width:600px){main{padding:7px}}@page{size:A3 landscape;margin:8mm}
 @media print{
  html,body{width:100%!important;margin:0!important;padding:0!important;background:#fff!important}
  body *{visibility:hidden!important}
