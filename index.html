@@ -106,7 +106,7 @@ $("importDataFile").onchange=async e=>{
  try{
   const backup=JSON.parse(await file.text());
   if(!backup||backup.app!=="市集管家"||backup.formatVersion!==1||!Array.isArray(backup.bookings)||!Array.isArray(backup.markets)||!Array.isArray(backup.rates))throw new Error("檔案格式不符，請選擇市集管家匯出的 JSON 備份檔。");
-  const validBookings=backup.bookings.every(x=>x&&typeof x==="object"&&x.id!=null&&typeof x.vendor==="string"&&typeof x.venue==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date));
+  const validBookings=backup.bookings.every(x=>x&&typeof x==="object"&&x.id!=null&&typeof x.vendor==="string"&&typeof x.venue==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date));
   const validMarkets=backup.markets.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&Number.isFinite(Number(x[1]))&&Number(x[1])>0);
   const validRates=backup.rates.every(x=>x&&typeof x.name==="string"&&Number.isFinite(Number(x.weekday))&&Number.isFinite(Number(x.holiday)));
   if(!validBookings||!validMarkets||!validRates)throw new Error("備份內容有缺漏或格式異常，為保護現有資料，本次沒有匯入。");
