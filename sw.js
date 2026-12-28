@@ -20,8 +20,8 @@ self.addEventListener("fetch",e=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin) return;
 
-  const path=url.pathname;
-  const isShell=path.endsWith("/") || path.endsWith("/index.html") || path.endsWith("/manifest.webmanifest");
+  const basePath=new URL(self.registration.scope).pathname;
+  const isShell=path===basePath || path===basePath+"index.html" || path===basePath+"manifest.webmanifest";
   const isStaticAsset=["script","style","image","font"].includes(req.destination);
   if(!isShell && !isStaticAsset) return;
 
