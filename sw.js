@@ -21,7 +21,7 @@ self.addEventListener("fetch",e=>{
   if(url.origin!==self.location.origin) return;
 
   const basePath=new URL(self.registration.scope).pathname;
-  const isShell=path===basePath || path===basePath+"index.html" || path===basePath+"manifest.webmanifest";
+  const isShell=url.pathname===basePath || url.pathname===basePath+"index.html" || url.pathname===basePath+"manifest.webmanifest";
   const isStaticAsset=["script","style","image","font"].includes(req.destination);
   if(!isShell && !isStaticAsset) return;
 
