@@ -86,7 +86,7 @@
 <section id="vacancy" class="panel hidden"><b>可排班場次</b><div class="row"><label>開始日期 <input type="date" id="vs"></label><label>結束日期 <input type="date" id="ve"></label><label>場次分類 <select id="vacancyVenue"><option value="all">全部場次</option></select></label></div><div id="vac"></div></section>
 <section id="search" class="panel hidden"><b>攤商搜尋</b><p><input id="q" placeholder="輸入攤商名稱"></p><div id="results"></div></section>
 <section id="rates" class="panel hidden"><b>租金設定（平日／假日）</b><div id="ratebox"></div><button id="saveRates">儲存租金</button></section>
-<section id="attendance" class="panel hidden"><b>出席名單</b><div class="panel"><b>文字版名單（LINE 使用）</b><p class="muted">依日期分組，只顯示星期幾與攤商名稱，可選日期區間及市集。</p><div class="row"><label>開始日期 <input type="date" id="as"></label><label>結束日期 <input type="date" id="ae"></label><select id="av"><option value="all">全部市集</option></select><button id="makeText">產生文字名單</button><button id="copyText" class="secondary">複製文字</button></div><pre id="textout"></pre></div><div class="panel"><b>月曆式排班圖表</b><p class="muted">橫軸為日期及星期，直列為場次名稱，儲存格顯示攤商名稱。天母午餐與晚餐合併並以顏色區分。</p><div class="row"><label>選擇月份 <input type="month" id="am"></label><label>選擇場地 <select id="calendarVenue"><option value="all">全部場地</option></select></label><button id="make">產生月曆圖表</button><button id="downloadPNG" class="secondary">下載 PNG 圖片</button><button id="print" class="secondary">列印圖表</button><button id="copy" class="secondary">複製表格文字</button></div><div id="out" class="month-output"></div></div></section><section id="market" class="panel hidden"><b>市集管理</b><p class="muted">新增市集並調整順序；順序會同步套用到排班、可排場次、租金設定及出席名單。既有排班資料不會搬動或刪除。</p><div class="row"><input id="newMarketName" placeholder="市集／場次名稱"><label>每日容量 <input id="newMarketCap" type="number" min="1" max="100" value="3" style="width:85px"></label><label>平日租金 <input id="newMarketWeekday" type="number" min="0" value="0" style="width:90px"></label><label>假日租金 <input id="newMarketHoliday" type="number" min="0" value="0" style="width:90px"></label><button id="addMarket">新增市集</button></div><div class="row" style="margin:10px 0"><button id="checkCloudData" class="secondary" type="button">檢查雲端資料</button><span id="cloudCheckResult" class="muted" role="status"></span></div><div class="row" style="margin:10px 0"><button id="migrationPreviewButton" class="secondary" type="button">雲端遷移預覽</button><input id="migrationPreviewFile" type="file" accept="application/json,.json" hidden></div><div id="migrationPreviewResult" class="panel muted" style="display:none;white-space:pre-wrap" role="status"></div><div class="row" style="margin:10px 0"><button id="migrationCommitButton" type="button" disabled>確認匯入雲端</button><span id="migrationCommitStatus" class="muted" role="status">完成預覽後才可匯入</span></div><div id="marketList"></div></section></main>
+<section id="attendance" class="panel hidden"><b>出席名單</b><div class="panel"><b>文字版名單（LINE 使用）</b><p class="muted">依日期分組，只顯示星期幾與攤商名稱，可選日期區間及市集。</p><div class="row"><label>開始日期 <input type="date" id="as"></label><label>結束日期 <input type="date" id="ae"></label><select id="av"><option value="all">全部市集</option></select><button id="makeText">產生文字名單</button><button id="copyText" class="secondary">複製文字</button></div><pre id="textout"></pre></div><div class="panel"><b>未繳租金查詢</b><p class="muted">選擇日期區間，只統計狀態明確為「未繳」的排班；「已繳」及「特殊」不列入。</p><div class="row"><label>開始日期 <input type="date" id="unpaidStart"></label><label>結束日期 <input type="date" id="unpaidEnd"></label><button id="makeUnpaid">查詢未繳租金</button><button id="copyUnpaid" class="secondary">複製名單</button></div><div id="unpaidResults"></div></div><div class="panel"><b>月曆式排班圖表</b><p class="muted">橫軸為日期及星期，直列為場次名稱，儲存格顯示攤商名稱。天母午餐與晚餐合併並以顏色區分。</p><div class="row"><label>選擇月份 <input type="month" id="am"></label><label>選擇場地 <select id="calendarVenue"><option value="all">全部場地</option></select></label><button id="make">產生月曆圖表</button><button id="downloadPNG" class="secondary">下載 PNG 圖片</button><button id="print" class="secondary">列印圖表</button><button id="copy" class="secondary">複製表格文字</button></div><div id="out" class="month-output"></div></div></section><section id="market" class="panel hidden"><b>市集管理</b><p class="muted">新增市集並調整順序；順序會同步套用到排班、可排場次、租金設定及出席名單。既有排班資料不會搬動或刪除。</p><div class="row"><input id="newMarketName" placeholder="市集／場次名稱"><label>每日容量 <input id="newMarketCap" type="number" min="1" max="100" value="3" style="width:85px"></label><label>平日租金 <input id="newMarketWeekday" type="number" min="0" value="0" style="width:90px"></label><label>假日租金 <input id="newMarketHoliday" type="number" min="0" value="0" style="width:90px"></label><button id="addMarket">新增市集</button></div><div class="row" style="margin:10px 0"><button id="checkCloudData" class="secondary" type="button">檢查雲端資料</button><span id="cloudCheckResult" class="muted" role="status"></span></div><div class="row" style="margin:10px 0"><button id="migrationPreviewButton" class="secondary" type="button">雲端遷移預覽</button><input id="migrationPreviewFile" type="file" accept="application/json,.json" hidden></div><div id="migrationPreviewResult" class="panel muted" style="display:none;white-space:pre-wrap" role="status"></div><div class="row" style="margin:10px 0"><button id="migrationCommitButton" type="button" disabled>確認匯入雲端</button><span id="migrationCommitStatus" class="muted" role="status">完成預覽後才可匯入</span></div><div id="marketList"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script>
 document.body.classList.add("app-locked");
 const SUPABASE_URL="https://shhiioaakebenkzzryse.supabase.co";
@@ -869,6 +869,578 @@ async function addMarket(){
 }
 function vacancy(){let s=$("vs").value,e=$("ve").value,h=[],selected=$("vacancyVenue").value;if(!s||!e)return;for(let d=dt(s);iso(d)<=e;d.setDate(d.getDate()+1))V.filter(v=>selected==="all"||v[0]===selected).forEach(v=>{let n=v[1]-data.filter(x=>x.date===iso(d)&&x.venue===v[0]).length;if(n>0)h.push('<tr><td>'+fmt(iso(d))+'</td><td>'+v[0]+'</td><td>'+n+'</td></tr>')});$("vac").innerHTML='<table>'+h.join("")+'</table>'}
 function search(){let q=$("q").value.trim();let a=data.filter(x=>x.vendor.includes(q));$("results").innerHTML=q?'<table><thead><tr><th>日期</th><th>市集／場次</th><th>攤位</th><th>租金</th><th>繳費狀態</th><th>操作</th></tr></thead><tbody>'+a.sort((x,y)=>x.date.localeCompare(y.date)||(Number(x.slot)||999)-(Number(y.slot)||999)).map(x=>'<tr><td>'+x.date+'</td><td>'+esc(x.venue)+'</td><td>#'+(Number(x.slot)||"")+'</td><td>$'+x.fee+'</td><td>'+(x.status==="special"?"特殊":(x.paid?"已繳費":"未繳費"))+'</td><td><button type="button" class="secondary" data-toggle-paid="'+esc(x.id)+'">'+(x.paid?"改為未繳":"改為已繳")+'</button></td></tr>').join("")+'</tbody></table>':'';$("results").querySelectorAll("[data-toggle-paid]").forEach(btn=>btn.onclick=()=>{const item=data.find(x=>x.id===btn.dataset.togglePaid);if(!item)return;if(item.status==="special"){alert("這筆是特殊狀態，請在排班畫面修改。");return}item.paid=!item.paid;item.status=item.paid?"paid":"unpaid";if(save()){search();draw()}})}
+function unpaidRentReport(){
+ const start=$("unpaidStart").value,end=$("unpaidEnd").value,out=$("unpaidResults");
+ if(!start||!end)return alert("請選擇開始及結束日期");
+ if(start>end)return alert("開始日期不可晚於結束日期");
+ const items=data.filter(x=>x.date>=start&&x.date<=end&&x.status==="unpaid").sort((a,b)=>a.vendor.localeCompare(b.vendor,"zh-Hant")||a.date.localeCompare(b.date)||a.venue.localeCompare(b.venue,"zh-Hant"));
+ const groups=new Map();
+ items.forEach(x=>{const name=(x.vendor||"未命名攤商").trim();if(!groups.has(name))groups.set(name,[]);groups.get(name).push(x)});
+ if(!groups.size){out.innerHTML='<p class="muted">這個日期區間沒有明確標記為「未繳」的租金。</p>';window.unpaidRentText="這個日期區間沒有明確標記為「未繳」的租金。";return}
+ const lines=[];
+ out.innerHTML=[...groups.entries()].map(([name,rows])=>{
+  const total=rows.reduce((sum,x)=>sum+(Number(x.fee)||0),0);
+  lines.push(name);
+  const detail=rows.map(x=>{lines.push(x.date+" "+x.venue+" "+(Number(x.fee)||0));return '<div class="row" style="justify-content:space-between;border-bottom:1px solid #f0e5ea;padding:6px 0"><span>'+esc(x.date)+' '+esc(x.venue)+'</span><b>
+ const selected=$("av").value||"all";
+ const venueKey=name=>name==="天母午餐"||name==="天母晚餐"?"天母":name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name;
+ const a=data.filter(x=>x.date>=$("as").value&&x.date<=$("ae").value&&(selected==="all"||venueKey(x.venue)===selected)).sort((x,y)=>x.date.localeCompare(y.date)||(Number(x.slot)||999)-(Number(y.slot)||999));
+ const groups={};a.forEach(x=>{(groups[x.date]??=[]).push(x)});
+ const lines=Object.entries(groups).map(([date,items])=>{
+  const parts=["週"+"日一二三四五六"[dt(date).getDay()]];
+  const lunch=items.filter(x=>/早餐|午餐/.test(x.venue)).map(x=>x.vendor);
+  const dinner=items.filter(x=>/晚餐/.test(x.venue)).map(x=>x.vendor);
+  const other={};items.filter(x=>!/早餐|午餐|晚餐/.test(x.venue)).forEach(x=>{(other[x.venue]??=[]).push(x.vendor)});
+  if(lunch.length)parts.push("午餐\n"+lunch.join("\n"));
+  if(dinner.length)parts.push("晚餐\n"+dinner.join("\n"));
+  Object.entries(other).forEach(([venue,names])=>parts.push(venue+"\n"+names.join("\n")));
+  return parts.join("\n");
+ });
+ $("textout").textContent=lines.join("\n\n")||"這個日期區間沒有排班資料。";
+}
+
+async function downloadCalendarPNG(){
+ const value=$("am").value;
+ if(!value)return alert("請先選擇月份");
+ if(!$("out").querySelector(".month-sheet"))attendance();
+ const source=[...$("out").querySelectorAll(".month-sheet")];
+ if(!source.length)return alert("請先產生月曆圖表");
+ if(typeof window.html2canvas!=="function")return alert("圖片匯出元件尚未載入，請重新整理頁面後再試。");
+ const btn=$("downloadPNG"),oldText=btn.textContent;
+ btn.disabled=true;btn.textContent="兩張 PNG 產生中…";
+ const selected=$("calendarVenue").value||"all";
+ const venueName=selected==="all"?"全部場地":selected;
+ const downloaded=[];
+ try{
+  await document.fonts.ready;
+  for(let index=0;index<source.length;index++){
+   const clone=source[index].cloneNode(true);
+   const table=clone.querySelector(".month-table");
+   const columnCount=table?table.querySelectorAll("thead th").length:16;
+   const tableWidth=105+(columnCount-1)*110;
+   clone.style.cssText="display:block;overflow:visible;width:"+(tableWidth+22)+"px;min-width:"+(tableWidth+22)+"px;max-width:none;border:1px solid #eadfe4;border-radius:8px;padding:10px;background:#fff;margin:0;box-sizing:border-box";
+   if(table){
+    table.style.cssText="display:table;border-collapse:collapse;width:"+tableWidth+"px;min-width:"+tableWidth+"px;max-width:none;table-layout:fixed;font-size:12px";
+    table.querySelectorAll("tr").forEach(row=>{
+     Array.from(row.children).forEach((cell,col)=>{
+      cell.style.position="static";cell.style.width=(col===0?105:110)+"px";cell.style.minWidth=(col===0?105:110)+"px";cell.style.maxWidth=(col===0?105:110)+"px";cell.style.padding="6px";cell.style.whiteSpace="normal";cell.style.border="1px solid #eadfe4";cell.style.textAlign="center";cell.style.boxSizing="border-box";
+     });
+    });
+    table.querySelectorAll("th").forEach(cell=>cell.style.background="#f8eef2");
+    table.querySelectorAll(".lunch td").forEach(cell=>cell.style.background="#e9f6ee");
+    table.querySelectorAll(".dinner td").forEach(cell=>cell.style.background="#fff0d9");
+   table.querySelectorAll(".month-vendor-chip.is-paid").forEach(cell=>{cell.style.background="#F7B77F";cell.style.border="1px solid #D9823B";cell.style.color="#603313";cell.style.display="inline-block";cell.style.padding="5px 8px";cell.style.borderRadius="7px";cell.style.fontWeight="700"});
+   table.querySelectorAll(".month-vendor-chip.is-unpaid").forEach(cell=>{cell.style.background="#C9CED8";cell.style.border="1px solid #9299A8";cell.style.color="#303744";cell.style.display="inline-block";cell.style.padding="5px 8px";cell.style.borderRadius="7px";cell.style.fontWeight="700"});
+   table.querySelectorAll(".month-vendor-chip.is-special").forEach(cell=>{cell.style.background="#F5D65E";cell.style.border="1px solid #B88D12";cell.style.color="#594300";cell.style.display="inline-block";cell.style.padding="5px 8px";cell.style.borderRadius="7px";cell.style.fontWeight="700"});
+   }
+   const heading=clone.querySelector("h3");if(heading)heading.style.cssText="font-size:18px;margin:0 0 8px;color:#a94e70";
+   const stage=document.createElement("div");
+   stage.style.cssText="position:fixed;left:0;top:0;width:"+(tableWidth+62)+"px;box-sizing:border-box;padding:20px;background:#fff;color:#342a30;font-family:Arial,'Noto Sans TC',sans-serif;z-index:2147483647;pointer-events:none";
+   const title=document.createElement("h1");title.textContent="市集每月排班表｜"+value+"｜"+(index===0?"上半月":"下半月");title.style.cssText="width:"+tableWidth+"px;font-size:24px;text-align:center;color:#a94e70;margin:0 0 14px;font-weight:800;box-sizing:border-box";
+   stage.appendChild(title);stage.appendChild(clone);document.body.appendChild(stage);
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const canvas=await window.html2canvas(stage,{backgroundColor:"#ffffff",scale:1.5,useCORS:true,logging:false,windowWidth:tableWidth+100,windowHeight:Math.max(window.innerHeight,stage.scrollHeight),scrollX:0,scrollY:0});
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("圖片轉檔失敗")),"image/png"));
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="市集月曆_"+value+"_"+venueName+"_"+(index===0?"上半月_1-15日":"下半月_16-"+Number(value.slice(5,7) ? new Date(Number(value.slice(0,4)),Number(value.slice(5,7)),0).getDate() : 31)+"日")+".png";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   downloaded.push(index+1);stage.remove();
+   await new Promise(resolve=>setTimeout(resolve,350));
+  }
+  if(source.length>2)alert("已輸出 "+downloaded.length+" 張圖表。");
+ }catch(err){console.error(err);alert("PNG 圖片產生失敗："+(err.message||"請稍後再試"))}
+ finally{document.querySelectorAll("body > div").forEach(node=>{if(node.style.position==="fixed"&&node.querySelector(".month-sheet"))node.remove()});btn.disabled=false;btn.textContent=oldText}
+}
+
+function attendance(){
+ const value=$("am").value;if(!value)return alert("請先選擇月份");
+ const [yy,mm]=value.split("-").map(Number),days=new Date(yy,mm,0).getDate();
+ const dates=Array.from({length:days},(_,i)=>{let d=new Date(yy,mm-1,i+1,12);return iso(d)});
+ const venues=[],seen=new Set();V.forEach(([name,cap])=>{if(name==="唭哩岸早餐"){if(!seen.has("唭哩岸時段")){venues.push(["唭哩岸時段",null]);seen.add("唭哩岸時段")}return}if(name==="唭哩岸晚餐")return;if(name==="天母午餐"){if(!seen.has("天母")){venues.push(["天母",null]);seen.add("天母")}return}if(name==="天母晚餐")return;venues.push([name,cap])});
+ const selectedVenue=$("calendarVenue").value||"all";
+ const venueKey=name=>name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name==="天母午餐"||name==="天母晚餐"?"天母":name;
+ if(selectedVenue!=="all"){for(let i=venues.length-1;i>=0;i--){if(venues[i][0]!==selectedVenue)venues.splice(i,1)}}
+ const weekday="日一二三四五六";
+ const periods=[dates.slice(0,15),dates.slice(15)];
+ const sheet=(title,rows,periodDates)=>{
+  let html='<div class="month-sheet"><h3>'+title+'｜'+Number(periodDates[0].slice(8,10))+'-'+Number(periodDates[periodDates.length-1].slice(8,10))+'日</h3><table class="month-table"><thead><tr><th>場次名稱</th>'+periodDates.map(d=>'<th>'+fmt(d)+'<br>（'+weekday[dt(d).getDay()]+'）</th>').join("")+'</tr></thead><tbody>';
+  rows.forEach(row=>{html+='<tr class="'+(row.kind||'')+'"><td>'+row.label+'</td>'+periodDates.map(d=>{let x=row.items.find(b=>b.date===d);return '<td class="'+(x?'vendor-cell':'month-empty')+'">'+(x?'<span class="month-vendor-chip '+(x.status==="special"?'is-special':(x.paid?'is-paid':'is-unpaid'))+'">'+esc(x.vendor)+'</span>':'—')+'</td>'}).join("")+'</tr>'});
+  return html+'</tbody></table></div>';
+ };
+ let html="";
+ venues.forEach(([name,cap])=>{
+  if(name==="唭哩岸時段"||name==="天母"){
+   const isQi=name==="唭哩岸時段";
+   const morningName=isQi?"唭哩岸早餐":"天母午餐",eveningName=isQi?"唭哩岸晚餐":"天母晚餐";
+   const morningCap=isQi?3:2,eveningCap=isQi?5:3;
+   const morningLabel=isQi?"早餐":"午餐";
+   const morning=data.filter(x=>x.venue===morningName),evening=data.filter(x=>x.venue===eveningName),rows=[];
+   for(let i=0;i<morningCap;i++)rows.push({label:morningLabel+"第"+(i+1)+"攤",kind:"lunch",items:dates.map(d=>morning.filter(x=>x.date===d)[i]).filter(Boolean)});
+   for(let i=0;i<eveningCap;i++)rows.push({label:"晚餐第"+(i+1)+"攤",kind:"dinner",items:dates.map(d=>evening.filter(x=>x.date===d)[i]).filter(Boolean)});
+   periods.forEach(periodDates=>{if(periodDates.length)html+=sheet(isQi?"唭哩岸｜早餐＋晚餐":"天母｜午餐＋晚餐",rows,periodDates)});
+   return;
+  }
+  const rows=Array.from({length:cap},(_,i)=>({label:"第"+(i+1)+"攤",items:dates.map(d=>data.filter(x=>x.venue===name&&x.date===d)[i]).filter(Boolean)}));
+  periods.forEach(periodDates=>{if(periodDates.length)html+=sheet(name,rows,periodDates)});
+ });
+ $("out").innerHTML=html||'<p class="muted">這個月份尚無排班資料。</p>';
+}
+let today=iso(new Date()),wk=monday(today),end=dt(wk);end.setDate(end.getDate()+6);$("week").value=wk;$("unpaidStart").value=today;$("unpaidEnd").value=iso(end);$("vs").value=wk;$("ve").value=iso(end);$("am").value=today.slice(0,7);$("as").value=today;$("ae").value=iso(end);refreshMarketViews();const calendarOptions=[...new Set(V.map(v=>v[0]==="唭哩岸早餐"||v[0]==="唭哩岸晚餐"?"唭哩岸":v[0]==="天母午餐"||v[0]==="天母晚餐"?"天母":v[0]))];$("calendarVenue").innerHTML='<option value="all">全部場地</option>'+calendarOptions.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");$("addMarket").onclick=addMarket;
+let pendingMigration=null;
+const migrationMap=[
+ ["奇岩","奇岩","一般場"],
+ ["唭哩岸早餐","唭哩岸","早餐"],
+ ["唭哩岸晚餐","唭哩岸","晚餐"],
+ ["芝山","芝山","一般場"],
+ ["天母午餐","天母","午餐"],
+ ["天母晚餐","天母","晚餐"],
+ ["東新","東新","一般場"],
+ ["直敬","直敬","一般場"]
+];
+async function migrationUuid(sourceId){
+ const bytes=new TextEncoder().encode("market-manager-legacy-v1:"+String(sourceId));
+ const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+ const b=Array.from(hash.slice(0,16));
+ b[6]=(b[6]&15)|80;b[8]=(b[8]&63)|128;
+ const h=b.map(x=>x.toString(16).padStart(2,"0")).join("");
+ return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+$("migrationPreviewButton").onclick=()=>{$("migrationPreviewFile").value="";$("migrationPreviewFile").click()};
+$("migrationPreviewFile").onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ const btn=$("migrationPreviewButton"),out=$("migrationPreviewResult"),commit=$("migrationCommitButton");
+ pendingMigration=null;commit.disabled=true;$("migrationCommitStatus").textContent="完成預覽後才可匯入";
+ btn.disabled=true;btn.textContent="分析中…";out.style.display="block";out.textContent="正在讀取備份並唯讀查詢雲端；不會寫入資料。";
+ try{
+  const backup=JSON.parse(await file.text());
+  if(!backup||backup.app!=="市集管家"||backup.formatVersion!==1||!Array.isArray(backup.bookings)||!Array.isArray(backup.markets)||!Array.isArray(backup.rates))throw new Error("備份格式不符。");
+  if(backup.bookings.length===0||backup.markets.length===0||backup.rates.length===0)throw new Error("備份缺少必要資料。實際讀到：排班 "+backup.bookings.length+" 筆、市集 "+backup.markets.length+" 個、租金 "+backup.rates.length+" 筆；請重新選擇完整備份。");
+  const [{data:markets,error:me},{data:sessions,error:se},{data:cloudRates,error:re},{data:cloudBookings,error:be}]=await Promise.all([
+   sb.from("markets").select("id,name,is_active"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,is_active"),
+   sb.from("rates").select("id,session_id,weekday_price,holiday_price"),
+   sb.from("bookings").select("id")
+  ]);
+  if(me)throw me;if(se)throw se;if(re)throw re;if(be)throw be;
+  const resolved=[];
+  for(const [oldName,marketName,sessionName] of migrationMap){
+   const ms=(markets||[]).filter(x=>x.name===marketName);
+   const found=(sessions||[]).filter(x=>ms.some(m=>m.id===x.market_id)&&x.name===sessionName);
+   if(ms.length!==1||found.length!==1)throw new Error("場次對應不唯一或不存在："+oldName+" → "+marketName+"/"+sessionName);
+   if(!found[0].is_active)throw new Error("目標場次已停用："+marketName+"/"+sessionName);
+   resolved.push({oldName,marketName,sessionName,id:found[0].id,capacity:Number(found[0].capacity)});
+  }
+  const ratePlan=[];
+  for(const rate of backup.rates){
+   if(rate.name==="唭哩岸")continue;
+   const target=resolved.find(x=>x.oldName===rate.name);
+   if(!target)throw new Error("租金找不到對應場次："+rate.name);
+   let weekday=Number(rate.weekday),holiday=Number(rate.holiday);
+   if(rate.name==="唭哩岸早餐"){weekday=500;holiday=500}
+   ratePlan.push({session_id:target.id,weekday_price:weekday,holiday_price:holiday,oldName:rate.name,marketName:target.marketName,sessionName:target.sessionName});
+  }
+  const bookingPlan=[];
+  for(const b of backup.bookings){
+   if(!b||!b.id||typeof b.vendor!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||!["paid","unpaid","special"].includes(b.status|| (b.paid?"paid":"unpaid"))||!Number.isFinite(Number(b.fee)))throw new Error("排班資料欄位異常，停止："+(b?.vendor||"未知攤商"));
+   const target=resolved.find(x=>x.oldName===b.venue);
+   if(!target)throw new Error("排班找不到場次："+b.venue);
+   bookingPlan.push({sourceId:String(b.id),id:await migrationUuid(b.id),session_id:target.id,booking_date:b.date,vendor_name_snapshot:b.vendor,payment_status:b.status||(b.paid?"paid":"unpaid"),notes:b.note||"",rent_amount:Number(b.fee),marketName:target.marketName,sessionName:target.sessionName,capacity:target.capacity});
+  }
+  const groups={};
+  for(const b of bookingPlan){const k=b.session_id+"|"+b.booking_date;groups[k]=(groups[k]||0)+1}
+  for(const k of Object.keys(groups)){
+   const item=bookingPlan.find(x=>x.session_id+"|"+x.booking_date===k);
+   if(groups[k]>item.capacity)throw new Error("排班超過場次容量："+item.marketName+"/"+item.sessionName+" "+item.booking_date);
+  }
+  const existingIds=new Set((cloudBookings||[]).map(x=>x.id));
+  const newBookings=bookingPlan.filter(x=>!existingIds.has(x.id));
+  const existingRateSessions=new Set((cloudRates||[]).map(x=>x.session_id));
+  const newRates=ratePlan.filter(x=>!existingRateSessions.has(x.session_id));
+  pendingMigration={backup,markets,sessions,bookingPlan,ratePlan,newBookings,newRates};
+  const lines=["【唯讀預覽｜尚未匯入】","備份時間："+(backup.createdAt||"未提供"),"來源筆數：排班 "+backup.bookings.length+"、市集 "+backup.markets.length+"、租金 "+backup.rates.length,"雲端市集 "+markets.length+"、場次 "+sessions.length+"、排班 "+cloudBookings.length+"、租金 "+cloudRates.length,"","【排班】"];
+  bookingPlan.forEach(x=>lines.push(x.booking_date+"／"+x.marketName+"/"+x.sessionName+"／"+x.vendor_name_snapshot+"／"+x.payment_status+"／"+x.rent_amount+" 元"+(existingIds.has(x.id)?"（來源資料已匯入，將略過）":"（待新增）")));
+  lines.push("","【租金】");
+  ratePlan.forEach(x=>lines.push(x.marketName+"/"+x.sessionName+"："+x.weekday_price+"/"+x.holiday_price+" 元"+(existingRateSessions.has(x.session_id)?"（已有雲端設定，不覆蓋）":"（待新增）")));
+  lines.push("唭哩岸舊父層 800/800：略過，不建立一般場。","", "預計新增排班："+newBookings.length+" 筆；略過已匯入排班："+(bookingPlan.length-newBookings.length)+" 筆。","預計新增租金："+newRates.length+" 筆；既有租金不覆蓋。","攤商主檔不新增，原名稱保留在排班快照。","", "正式匯入前會重新查詢雲端並再次確認。若中途失敗，可重新執行，已成功項目會以固定來源 ID 識別。");
+  out.textContent=lines.join("\\n");
+  commit.disabled=false;$("migrationCommitStatus").textContent="預覽通過；按下匯入後仍會再次確認。";
+ }catch(err){out.textContent="預覽失敗／停止："+(err.message||"請確認備份與雲端權限");pendingMigration=null;commit.disabled=true}
+ finally{btn.disabled=false;btn.textContent="雲端遷移預覽";e.target.value=""}
+};
+$("migrationCommitButton").onclick=async()=>{
+ const btn=$("migrationCommitButton"),status=$("migrationCommitStatus"),out=$("migrationPreviewResult");
+ if(!pendingMigration){status.textContent="請先重新執行遷移預覽。";return}
+ const plan=pendingMigration;
+ const yes=confirm("即將正式寫入 Supabase：\\n排班新增 "+plan.newBookings.length+" 筆\\n租金新增 "+plan.newRates.length+" 筆\\n既有租金不覆蓋；唭哩岸舊父層略過。\\n手機 localStorage 不會刪除。\\n確定繼續嗎？");
+ if(!yes)return;
+ btn.disabled=true;status.textContent="匯入中…請勿關閉頁面。";
+ try{
+  const {data:{user},error:userError}=await sb.auth.getUser();
+  if(userError||!user)throw userError||new Error("登入狀態失效，請重新登入。");
+  const [{data:markets,error:me},{data:sessions,error:se},{data:cloudRates,error:re},{data:cloudBookings,error:be}]=await Promise.all([
+   sb.from("markets").select("id,name,is_active"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,is_active"),
+   sb.from("rates").select("id,session_id,weekday_price,holiday_price"),
+   sb.from("bookings").select("id")
+  ]);
+  if(me)throw me;if(se)throw se;if(re)throw re;if(be)throw be;
+  for(const target of migrationMap){
+   const ms=(markets||[]).filter(x=>x.name===target[1]),ss=(sessions||[]).filter(x=>ms.some(m=>m.id===x.market_id)&&x.name===target[2]&&x.is_active);
+   if(ms.length!==1||ss.length!==1)throw new Error("雲端場次已變更，請重新預覽："+target[1]+"/"+target[2]);
+  }
+  const nowRateSessions=new Set((cloudRates||[]).map(x=>x.session_id));
+  const ratesToInsert=plan.ratePlan.filter(x=>!nowRateSessions.has(x.session_id)).map(x=>({session_id:x.session_id,weekday_price:x.weekday_price,holiday_price:x.holiday_price}));
+  if(ratesToInsert.length){
+   const {error}=await sb.from("rates").insert(ratesToInsert);
+   if(error)throw new Error("租金匯入停止："+error.message);
+  }
+  const currentIds=new Set((cloudBookings||[]).map(x=>x.id));
+  const bookingsToInsert=plan.bookingPlan.filter(x=>!currentIds.has(x.id));
+  const grouped={};
+  for(const b of bookingsToInsert){const k=b.session_id+"|"+b.booking_date;(grouped[k]??=[]).push(b)}
+  const rows=[];
+  for(const key of Object.keys(grouped)){
+   const first=grouped[key][0],parts=key.split("|");
+   const {data:existing,error}=await sb.from("bookings").select("slot_number").eq("session_id",parts[0]).eq("booking_date",parts[1]);
+   if(error)throw error;
+   const used=new Set((existing||[]).map(x=>Number(x.slot_number)));
+   for(const b of grouped[key]){
+    let slot=1;while(used.has(slot)&&slot<=b.capacity)slot++;
+    if(slot>b.capacity)throw new Error("雲端場次已滿，無法匯入："+b.marketName+"/"+b.sessionName+" "+b.booking_date);
+    used.add(slot);
+    rows.push({id:b.id,session_id:b.session_id,booking_date:b.booking_date,slot_number:slot,vendor_name_snapshot:b.vendor_name_snapshot,payment_status:b.payment_status,notes:b.notes,rent_amount:b.rent_amount,created_by:user.id,updated_by:user.id});
+   }
+  }
+  if(rows.length){
+   const {error}=await sb.from("bookings").insert(rows);
+   if(error)throw new Error("排班匯入停止："+error.message);
+  }
+  const [{count:finalBookings,error:fb},{count:finalRates,error:fr}]=await Promise.all([
+   sb.from("bookings").select("id",{count:"exact",head:true}),
+   sb.from("rates").select("id",{count:"exact",head:true})
+  ]);
+  if(fb)throw fb;if(fr)throw fr;
+  out.textContent+="\\n\\n【匯入結果】\\n本次新增排班 "+rows.length+" 筆；雲端排班總數 "+finalBookings+"。\\n本次新增租金 "+ratesToInsert.length+" 筆；雲端租金總數 "+finalRates+"。\\n請再按「檢查雲端資料」核對完整資料。";
+  status.textContent="匯入程序完成；請核對雲端筆數。";pendingMigration=null;
+ }catch(err){status.textContent="匯入未完全完成："+(err.message||"未知錯誤")+"。可重新預覽後重試；固定來源 ID 可避免重複排班。"}
+ finally{btn.disabled=true}
+};
+$("checkCloudData").onclick=async()=>{
+ const btn=$("checkCloudData"),out=$("cloudCheckResult");
+ btn.disabled=true;btn.textContent="檢查中…";
+ out.textContent="正在唯讀盤點雲端資料與市集場次名稱，不會修改任何資料。";
+ try{
+  const tables=["markets","market_sessions","vendors","bookings","rates","payments"];
+  const counts=await Promise.all(tables.map(async name=>{
+   const {count,error}=await sb.from(name).select("id",{count:"exact",head:true});
+   if(error)throw new Error(name+"："+error.message);
+   return name+"："+count+" 筆";
+  }));
+  const [{data:markets,error:me},{data:sessions,error:se}]=await Promise.all([
+   sb.from("markets").select("id,name,sort_order,is_active").order("sort_order"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,sort_order,is_active").order("sort_order")
+  ]);
+  if(me)throw me;if(se)throw se;
+  const marketNames=(markets||[]).map(m=>m.name+"（"+(m.is_active?"啟用":"停用")+"）");
+  const sessionNames=(sessions||[]).map(x=>{
+   const parent=(markets||[]).find(m=>m.id===x.market_id);
+   return (parent?.name||"未辨識市集")+"／"+x.name+"（容量 "+x.capacity+"）";
+  });
+  out.textContent=counts.join("｜")+"\n雲端市集："+(marketNames.join("、")||"無")+
+   "\n雲端場次："+(sessionNames.join("、")||"無");
+ }catch(err){
+  out.textContent="盤點失敗："+(err.message||"請確認登入權限與資料表欄位");
+ }finally{
+  btn.disabled=false;btn.textContent="重新檢查雲端資料";
+ }
+};
+$("zoomOut").onclick=()=>changeBoardZoom(-.1);$("zoomIn").onclick=()=>changeBoardZoom(.1);$("zoomReset").onclick=()=>{boardZoom=1;applyBoardZoom()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
+$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeUnpaid").onclick=unpaidRentReport;$("copyUnpaid").onclick=()=>{if(!window.unpaidRentText)unpaidRentReport();if(window.unpaidRentText)navigator.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租金名單"))};$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
+window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
+</script></html>+(Number(x.fee)||0).toLocaleString("zh-TW")+'</b></div>'}).join("");
+  lines.push("總計 "+total,"");
+  return '<div class="panel" style="margin:10px 0"><b>'+esc(name)+'</b>'+detail+'<div class="row between" style="padding-top:9px;margin-top:5px;border-top:2px solid #eadfe4"><b>總計</b><b>
+ const selected=$("av").value||"all";
+ const venueKey=name=>name==="天母午餐"||name==="天母晚餐"?"天母":name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name;
+ const a=data.filter(x=>x.date>=$("as").value&&x.date<=$("ae").value&&(selected==="all"||venueKey(x.venue)===selected)).sort((x,y)=>x.date.localeCompare(y.date)||(Number(x.slot)||999)-(Number(y.slot)||999));
+ const groups={};a.forEach(x=>{(groups[x.date]??=[]).push(x)});
+ const lines=Object.entries(groups).map(([date,items])=>{
+  const parts=["週"+"日一二三四五六"[dt(date).getDay()]];
+  const lunch=items.filter(x=>/早餐|午餐/.test(x.venue)).map(x=>x.vendor);
+  const dinner=items.filter(x=>/晚餐/.test(x.venue)).map(x=>x.vendor);
+  const other={};items.filter(x=>!/早餐|午餐|晚餐/.test(x.venue)).forEach(x=>{(other[x.venue]??=[]).push(x.vendor)});
+  if(lunch.length)parts.push("午餐\n"+lunch.join("\n"));
+  if(dinner.length)parts.push("晚餐\n"+dinner.join("\n"));
+  Object.entries(other).forEach(([venue,names])=>parts.push(venue+"\n"+names.join("\n")));
+  return parts.join("\n");
+ });
+ $("textout").textContent=lines.join("\n\n")||"這個日期區間沒有排班資料。";
+}
+
+async function downloadCalendarPNG(){
+ const value=$("am").value;
+ if(!value)return alert("請先選擇月份");
+ if(!$("out").querySelector(".month-sheet"))attendance();
+ const source=[...$("out").querySelectorAll(".month-sheet")];
+ if(!source.length)return alert("請先產生月曆圖表");
+ if(typeof window.html2canvas!=="function")return alert("圖片匯出元件尚未載入，請重新整理頁面後再試。");
+ const btn=$("downloadPNG"),oldText=btn.textContent;
+ btn.disabled=true;btn.textContent="兩張 PNG 產生中…";
+ const selected=$("calendarVenue").value||"all";
+ const venueName=selected==="all"?"全部場地":selected;
+ const downloaded=[];
+ try{
+  await document.fonts.ready;
+  for(let index=0;index<source.length;index++){
+   const clone=source[index].cloneNode(true);
+   const table=clone.querySelector(".month-table");
+   const columnCount=table?table.querySelectorAll("thead th").length:16;
+   const tableWidth=105+(columnCount-1)*110;
+   clone.style.cssText="display:block;overflow:visible;width:"+(tableWidth+22)+"px;min-width:"+(tableWidth+22)+"px;max-width:none;border:1px solid #eadfe4;border-radius:8px;padding:10px;background:#fff;margin:0;box-sizing:border-box";
+   if(table){
+    table.style.cssText="display:table;border-collapse:collapse;width:"+tableWidth+"px;min-width:"+tableWidth+"px;max-width:none;table-layout:fixed;font-size:12px";
+    table.querySelectorAll("tr").forEach(row=>{
+     Array.from(row.children).forEach((cell,col)=>{
+      cell.style.position="static";cell.style.width=(col===0?105:110)+"px";cell.style.minWidth=(col===0?105:110)+"px";cell.style.maxWidth=(col===0?105:110)+"px";cell.style.padding="6px";cell.style.whiteSpace="normal";cell.style.border="1px solid #eadfe4";cell.style.textAlign="center";cell.style.boxSizing="border-box";
+     });
+    });
+    table.querySelectorAll("th").forEach(cell=>cell.style.background="#f8eef2");
+    table.querySelectorAll(".lunch td").forEach(cell=>cell.style.background="#e9f6ee");
+    table.querySelectorAll(".dinner td").forEach(cell=>cell.style.background="#fff0d9");
+   table.querySelectorAll(".month-vendor-chip.is-paid").forEach(cell=>{cell.style.background="#F7B77F";cell.style.border="1px solid #D9823B";cell.style.color="#603313";cell.style.display="inline-block";cell.style.padding="5px 8px";cell.style.borderRadius="7px";cell.style.fontWeight="700"});
+   table.querySelectorAll(".month-vendor-chip.is-unpaid").forEach(cell=>{cell.style.background="#C9CED8";cell.style.border="1px solid #9299A8";cell.style.color="#303744";cell.style.display="inline-block";cell.style.padding="5px 8px";cell.style.borderRadius="7px";cell.style.fontWeight="700"});
+   table.querySelectorAll(".month-vendor-chip.is-special").forEach(cell=>{cell.style.background="#F5D65E";cell.style.border="1px solid #B88D12";cell.style.color="#594300";cell.style.display="inline-block";cell.style.padding="5px 8px";cell.style.borderRadius="7px";cell.style.fontWeight="700"});
+   }
+   const heading=clone.querySelector("h3");if(heading)heading.style.cssText="font-size:18px;margin:0 0 8px;color:#a94e70";
+   const stage=document.createElement("div");
+   stage.style.cssText="position:fixed;left:0;top:0;width:"+(tableWidth+62)+"px;box-sizing:border-box;padding:20px;background:#fff;color:#342a30;font-family:Arial,'Noto Sans TC',sans-serif;z-index:2147483647;pointer-events:none";
+   const title=document.createElement("h1");title.textContent="市集每月排班表｜"+value+"｜"+(index===0?"上半月":"下半月");title.style.cssText="width:"+tableWidth+"px;font-size:24px;text-align:center;color:#a94e70;margin:0 0 14px;font-weight:800;box-sizing:border-box";
+   stage.appendChild(title);stage.appendChild(clone);document.body.appendChild(stage);
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const canvas=await window.html2canvas(stage,{backgroundColor:"#ffffff",scale:1.5,useCORS:true,logging:false,windowWidth:tableWidth+100,windowHeight:Math.max(window.innerHeight,stage.scrollHeight),scrollX:0,scrollY:0});
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("圖片轉檔失敗")),"image/png"));
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="市集月曆_"+value+"_"+venueName+"_"+(index===0?"上半月_1-15日":"下半月_16-"+Number(value.slice(5,7) ? new Date(Number(value.slice(0,4)),Number(value.slice(5,7)),0).getDate() : 31)+"日")+".png";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   downloaded.push(index+1);stage.remove();
+   await new Promise(resolve=>setTimeout(resolve,350));
+  }
+  if(source.length>2)alert("已輸出 "+downloaded.length+" 張圖表。");
+ }catch(err){console.error(err);alert("PNG 圖片產生失敗："+(err.message||"請稍後再試"))}
+ finally{document.querySelectorAll("body > div").forEach(node=>{if(node.style.position==="fixed"&&node.querySelector(".month-sheet"))node.remove()});btn.disabled=false;btn.textContent=oldText}
+}
+
+function attendance(){
+ const value=$("am").value;if(!value)return alert("請先選擇月份");
+ const [yy,mm]=value.split("-").map(Number),days=new Date(yy,mm,0).getDate();
+ const dates=Array.from({length:days},(_,i)=>{let d=new Date(yy,mm-1,i+1,12);return iso(d)});
+ const venues=[],seen=new Set();V.forEach(([name,cap])=>{if(name==="唭哩岸早餐"){if(!seen.has("唭哩岸時段")){venues.push(["唭哩岸時段",null]);seen.add("唭哩岸時段")}return}if(name==="唭哩岸晚餐")return;if(name==="天母午餐"){if(!seen.has("天母")){venues.push(["天母",null]);seen.add("天母")}return}if(name==="天母晚餐")return;venues.push([name,cap])});
+ const selectedVenue=$("calendarVenue").value||"all";
+ const venueKey=name=>name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name==="天母午餐"||name==="天母晚餐"?"天母":name;
+ if(selectedVenue!=="all"){for(let i=venues.length-1;i>=0;i--){if(venues[i][0]!==selectedVenue)venues.splice(i,1)}}
+ const weekday="日一二三四五六";
+ const periods=[dates.slice(0,15),dates.slice(15)];
+ const sheet=(title,rows,periodDates)=>{
+  let html='<div class="month-sheet"><h3>'+title+'｜'+Number(periodDates[0].slice(8,10))+'-'+Number(periodDates[periodDates.length-1].slice(8,10))+'日</h3><table class="month-table"><thead><tr><th>場次名稱</th>'+periodDates.map(d=>'<th>'+fmt(d)+'<br>（'+weekday[dt(d).getDay()]+'）</th>').join("")+'</tr></thead><tbody>';
+  rows.forEach(row=>{html+='<tr class="'+(row.kind||'')+'"><td>'+row.label+'</td>'+periodDates.map(d=>{let x=row.items.find(b=>b.date===d);return '<td class="'+(x?'vendor-cell':'month-empty')+'">'+(x?'<span class="month-vendor-chip '+(x.status==="special"?'is-special':(x.paid?'is-paid':'is-unpaid'))+'">'+esc(x.vendor)+'</span>':'—')+'</td>'}).join("")+'</tr>'});
+  return html+'</tbody></table></div>';
+ };
+ let html="";
+ venues.forEach(([name,cap])=>{
+  if(name==="唭哩岸時段"||name==="天母"){
+   const isQi=name==="唭哩岸時段";
+   const morningName=isQi?"唭哩岸早餐":"天母午餐",eveningName=isQi?"唭哩岸晚餐":"天母晚餐";
+   const morningCap=isQi?3:2,eveningCap=isQi?5:3;
+   const morningLabel=isQi?"早餐":"午餐";
+   const morning=data.filter(x=>x.venue===morningName),evening=data.filter(x=>x.venue===eveningName),rows=[];
+   for(let i=0;i<morningCap;i++)rows.push({label:morningLabel+"第"+(i+1)+"攤",kind:"lunch",items:dates.map(d=>morning.filter(x=>x.date===d)[i]).filter(Boolean)});
+   for(let i=0;i<eveningCap;i++)rows.push({label:"晚餐第"+(i+1)+"攤",kind:"dinner",items:dates.map(d=>evening.filter(x=>x.date===d)[i]).filter(Boolean)});
+   periods.forEach(periodDates=>{if(periodDates.length)html+=sheet(isQi?"唭哩岸｜早餐＋晚餐":"天母｜午餐＋晚餐",rows,periodDates)});
+   return;
+  }
+  const rows=Array.from({length:cap},(_,i)=>({label:"第"+(i+1)+"攤",items:dates.map(d=>data.filter(x=>x.venue===name&&x.date===d)[i]).filter(Boolean)}));
+  periods.forEach(periodDates=>{if(periodDates.length)html+=sheet(name,rows,periodDates)});
+ });
+ $("out").innerHTML=html||'<p class="muted">這個月份尚無排班資料。</p>';
+}
+let today=iso(new Date()),wk=monday(today),end=dt(wk);end.setDate(end.getDate()+6);$("week").value=wk;$("vs").value=wk;$("ve").value=iso(end);$("am").value=today.slice(0,7);$("as").value=today;$("ae").value=iso(end);refreshMarketViews();const calendarOptions=[...new Set(V.map(v=>v[0]==="唭哩岸早餐"||v[0]==="唭哩岸晚餐"?"唭哩岸":v[0]==="天母午餐"||v[0]==="天母晚餐"?"天母":v[0]))];$("calendarVenue").innerHTML='<option value="all">全部場地</option>'+calendarOptions.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");$("addMarket").onclick=addMarket;
+let pendingMigration=null;
+const migrationMap=[
+ ["奇岩","奇岩","一般場"],
+ ["唭哩岸早餐","唭哩岸","早餐"],
+ ["唭哩岸晚餐","唭哩岸","晚餐"],
+ ["芝山","芝山","一般場"],
+ ["天母午餐","天母","午餐"],
+ ["天母晚餐","天母","晚餐"],
+ ["東新","東新","一般場"],
+ ["直敬","直敬","一般場"]
+];
+async function migrationUuid(sourceId){
+ const bytes=new TextEncoder().encode("market-manager-legacy-v1:"+String(sourceId));
+ const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+ const b=Array.from(hash.slice(0,16));
+ b[6]=(b[6]&15)|80;b[8]=(b[8]&63)|128;
+ const h=b.map(x=>x.toString(16).padStart(2,"0")).join("");
+ return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+$("migrationPreviewButton").onclick=()=>{$("migrationPreviewFile").value="";$("migrationPreviewFile").click()};
+$("migrationPreviewFile").onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ const btn=$("migrationPreviewButton"),out=$("migrationPreviewResult"),commit=$("migrationCommitButton");
+ pendingMigration=null;commit.disabled=true;$("migrationCommitStatus").textContent="完成預覽後才可匯入";
+ btn.disabled=true;btn.textContent="分析中…";out.style.display="block";out.textContent="正在讀取備份並唯讀查詢雲端；不會寫入資料。";
+ try{
+  const backup=JSON.parse(await file.text());
+  if(!backup||backup.app!=="市集管家"||backup.formatVersion!==1||!Array.isArray(backup.bookings)||!Array.isArray(backup.markets)||!Array.isArray(backup.rates))throw new Error("備份格式不符。");
+  if(backup.bookings.length===0||backup.markets.length===0||backup.rates.length===0)throw new Error("備份缺少必要資料。實際讀到：排班 "+backup.bookings.length+" 筆、市集 "+backup.markets.length+" 個、租金 "+backup.rates.length+" 筆；請重新選擇完整備份。");
+  const [{data:markets,error:me},{data:sessions,error:se},{data:cloudRates,error:re},{data:cloudBookings,error:be}]=await Promise.all([
+   sb.from("markets").select("id,name,is_active"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,is_active"),
+   sb.from("rates").select("id,session_id,weekday_price,holiday_price"),
+   sb.from("bookings").select("id")
+  ]);
+  if(me)throw me;if(se)throw se;if(re)throw re;if(be)throw be;
+  const resolved=[];
+  for(const [oldName,marketName,sessionName] of migrationMap){
+   const ms=(markets||[]).filter(x=>x.name===marketName);
+   const found=(sessions||[]).filter(x=>ms.some(m=>m.id===x.market_id)&&x.name===sessionName);
+   if(ms.length!==1||found.length!==1)throw new Error("場次對應不唯一或不存在："+oldName+" → "+marketName+"/"+sessionName);
+   if(!found[0].is_active)throw new Error("目標場次已停用："+marketName+"/"+sessionName);
+   resolved.push({oldName,marketName,sessionName,id:found[0].id,capacity:Number(found[0].capacity)});
+  }
+  const ratePlan=[];
+  for(const rate of backup.rates){
+   if(rate.name==="唭哩岸")continue;
+   const target=resolved.find(x=>x.oldName===rate.name);
+   if(!target)throw new Error("租金找不到對應場次："+rate.name);
+   let weekday=Number(rate.weekday),holiday=Number(rate.holiday);
+   if(rate.name==="唭哩岸早餐"){weekday=500;holiday=500}
+   ratePlan.push({session_id:target.id,weekday_price:weekday,holiday_price:holiday,oldName:rate.name,marketName:target.marketName,sessionName:target.sessionName});
+  }
+  const bookingPlan=[];
+  for(const b of backup.bookings){
+   if(!b||!b.id||typeof b.vendor!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||!["paid","unpaid","special"].includes(b.status|| (b.paid?"paid":"unpaid"))||!Number.isFinite(Number(b.fee)))throw new Error("排班資料欄位異常，停止："+(b?.vendor||"未知攤商"));
+   const target=resolved.find(x=>x.oldName===b.venue);
+   if(!target)throw new Error("排班找不到場次："+b.venue);
+   bookingPlan.push({sourceId:String(b.id),id:await migrationUuid(b.id),session_id:target.id,booking_date:b.date,vendor_name_snapshot:b.vendor,payment_status:b.status||(b.paid?"paid":"unpaid"),notes:b.note||"",rent_amount:Number(b.fee),marketName:target.marketName,sessionName:target.sessionName,capacity:target.capacity});
+  }
+  const groups={};
+  for(const b of bookingPlan){const k=b.session_id+"|"+b.booking_date;groups[k]=(groups[k]||0)+1}
+  for(const k of Object.keys(groups)){
+   const item=bookingPlan.find(x=>x.session_id+"|"+x.booking_date===k);
+   if(groups[k]>item.capacity)throw new Error("排班超過場次容量："+item.marketName+"/"+item.sessionName+" "+item.booking_date);
+  }
+  const existingIds=new Set((cloudBookings||[]).map(x=>x.id));
+  const newBookings=bookingPlan.filter(x=>!existingIds.has(x.id));
+  const existingRateSessions=new Set((cloudRates||[]).map(x=>x.session_id));
+  const newRates=ratePlan.filter(x=>!existingRateSessions.has(x.session_id));
+  pendingMigration={backup,markets,sessions,bookingPlan,ratePlan,newBookings,newRates};
+  const lines=["【唯讀預覽｜尚未匯入】","備份時間："+(backup.createdAt||"未提供"),"來源筆數：排班 "+backup.bookings.length+"、市集 "+backup.markets.length+"、租金 "+backup.rates.length,"雲端市集 "+markets.length+"、場次 "+sessions.length+"、排班 "+cloudBookings.length+"、租金 "+cloudRates.length,"","【排班】"];
+  bookingPlan.forEach(x=>lines.push(x.booking_date+"／"+x.marketName+"/"+x.sessionName+"／"+x.vendor_name_snapshot+"／"+x.payment_status+"／"+x.rent_amount+" 元"+(existingIds.has(x.id)?"（來源資料已匯入，將略過）":"（待新增）")));
+  lines.push("","【租金】");
+  ratePlan.forEach(x=>lines.push(x.marketName+"/"+x.sessionName+"："+x.weekday_price+"/"+x.holiday_price+" 元"+(existingRateSessions.has(x.session_id)?"（已有雲端設定，不覆蓋）":"（待新增）")));
+  lines.push("唭哩岸舊父層 800/800：略過，不建立一般場。","", "預計新增排班："+newBookings.length+" 筆；略過已匯入排班："+(bookingPlan.length-newBookings.length)+" 筆。","預計新增租金："+newRates.length+" 筆；既有租金不覆蓋。","攤商主檔不新增，原名稱保留在排班快照。","", "正式匯入前會重新查詢雲端並再次確認。若中途失敗，可重新執行，已成功項目會以固定來源 ID 識別。");
+  out.textContent=lines.join("\\n");
+  commit.disabled=false;$("migrationCommitStatus").textContent="預覽通過；按下匯入後仍會再次確認。";
+ }catch(err){out.textContent="預覽失敗／停止："+(err.message||"請確認備份與雲端權限");pendingMigration=null;commit.disabled=true}
+ finally{btn.disabled=false;btn.textContent="雲端遷移預覽";e.target.value=""}
+};
+$("migrationCommitButton").onclick=async()=>{
+ const btn=$("migrationCommitButton"),status=$("migrationCommitStatus"),out=$("migrationPreviewResult");
+ if(!pendingMigration){status.textContent="請先重新執行遷移預覽。";return}
+ const plan=pendingMigration;
+ const yes=confirm("即將正式寫入 Supabase：\\n排班新增 "+plan.newBookings.length+" 筆\\n租金新增 "+plan.newRates.length+" 筆\\n既有租金不覆蓋；唭哩岸舊父層略過。\\n手機 localStorage 不會刪除。\\n確定繼續嗎？");
+ if(!yes)return;
+ btn.disabled=true;status.textContent="匯入中…請勿關閉頁面。";
+ try{
+  const {data:{user},error:userError}=await sb.auth.getUser();
+  if(userError||!user)throw userError||new Error("登入狀態失效，請重新登入。");
+  const [{data:markets,error:me},{data:sessions,error:se},{data:cloudRates,error:re},{data:cloudBookings,error:be}]=await Promise.all([
+   sb.from("markets").select("id,name,is_active"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,is_active"),
+   sb.from("rates").select("id,session_id,weekday_price,holiday_price"),
+   sb.from("bookings").select("id")
+  ]);
+  if(me)throw me;if(se)throw se;if(re)throw re;if(be)throw be;
+  for(const target of migrationMap){
+   const ms=(markets||[]).filter(x=>x.name===target[1]),ss=(sessions||[]).filter(x=>ms.some(m=>m.id===x.market_id)&&x.name===target[2]&&x.is_active);
+   if(ms.length!==1||ss.length!==1)throw new Error("雲端場次已變更，請重新預覽："+target[1]+"/"+target[2]);
+  }
+  const nowRateSessions=new Set((cloudRates||[]).map(x=>x.session_id));
+  const ratesToInsert=plan.ratePlan.filter(x=>!nowRateSessions.has(x.session_id)).map(x=>({session_id:x.session_id,weekday_price:x.weekday_price,holiday_price:x.holiday_price}));
+  if(ratesToInsert.length){
+   const {error}=await sb.from("rates").insert(ratesToInsert);
+   if(error)throw new Error("租金匯入停止："+error.message);
+  }
+  const currentIds=new Set((cloudBookings||[]).map(x=>x.id));
+  const bookingsToInsert=plan.bookingPlan.filter(x=>!currentIds.has(x.id));
+  const grouped={};
+  for(const b of bookingsToInsert){const k=b.session_id+"|"+b.booking_date;(grouped[k]??=[]).push(b)}
+  const rows=[];
+  for(const key of Object.keys(grouped)){
+   const first=grouped[key][0],parts=key.split("|");
+   const {data:existing,error}=await sb.from("bookings").select("slot_number").eq("session_id",parts[0]).eq("booking_date",parts[1]);
+   if(error)throw error;
+   const used=new Set((existing||[]).map(x=>Number(x.slot_number)));
+   for(const b of grouped[key]){
+    let slot=1;while(used.has(slot)&&slot<=b.capacity)slot++;
+    if(slot>b.capacity)throw new Error("雲端場次已滿，無法匯入："+b.marketName+"/"+b.sessionName+" "+b.booking_date);
+    used.add(slot);
+    rows.push({id:b.id,session_id:b.session_id,booking_date:b.booking_date,slot_number:slot,vendor_name_snapshot:b.vendor_name_snapshot,payment_status:b.payment_status,notes:b.notes,rent_amount:b.rent_amount,created_by:user.id,updated_by:user.id});
+   }
+  }
+  if(rows.length){
+   const {error}=await sb.from("bookings").insert(rows);
+   if(error)throw new Error("排班匯入停止："+error.message);
+  }
+  const [{count:finalBookings,error:fb},{count:finalRates,error:fr}]=await Promise.all([
+   sb.from("bookings").select("id",{count:"exact",head:true}),
+   sb.from("rates").select("id",{count:"exact",head:true})
+  ]);
+  if(fb)throw fb;if(fr)throw fr;
+  out.textContent+="\\n\\n【匯入結果】\\n本次新增排班 "+rows.length+" 筆；雲端排班總數 "+finalBookings+"。\\n本次新增租金 "+ratesToInsert.length+" 筆；雲端租金總數 "+finalRates+"。\\n請再按「檢查雲端資料」核對完整資料。";
+  status.textContent="匯入程序完成；請核對雲端筆數。";pendingMigration=null;
+ }catch(err){status.textContent="匯入未完全完成："+(err.message||"未知錯誤")+"。可重新預覽後重試；固定來源 ID 可避免重複排班。"}
+ finally{btn.disabled=true}
+};
+$("checkCloudData").onclick=async()=>{
+ const btn=$("checkCloudData"),out=$("cloudCheckResult");
+ btn.disabled=true;btn.textContent="檢查中…";
+ out.textContent="正在唯讀盤點雲端資料與市集場次名稱，不會修改任何資料。";
+ try{
+  const tables=["markets","market_sessions","vendors","bookings","rates","payments"];
+  const counts=await Promise.all(tables.map(async name=>{
+   const {count,error}=await sb.from(name).select("id",{count:"exact",head:true});
+   if(error)throw new Error(name+"："+error.message);
+   return name+"："+count+" 筆";
+  }));
+  const [{data:markets,error:me},{data:sessions,error:se}]=await Promise.all([
+   sb.from("markets").select("id,name,sort_order,is_active").order("sort_order"),
+   sb.from("market_sessions").select("id,market_id,name,capacity,sort_order,is_active").order("sort_order")
+  ]);
+  if(me)throw me;if(se)throw se;
+  const marketNames=(markets||[]).map(m=>m.name+"（"+(m.is_active?"啟用":"停用")+"）");
+  const sessionNames=(sessions||[]).map(x=>{
+   const parent=(markets||[]).find(m=>m.id===x.market_id);
+   return (parent?.name||"未辨識市集")+"／"+x.name+"（容量 "+x.capacity+"）";
+  });
+  out.textContent=counts.join("｜")+"\n雲端市集："+(marketNames.join("、")||"無")+
+   "\n雲端場次："+(sessionNames.join("、")||"無");
+ }catch(err){
+  out.textContent="盤點失敗："+(err.message||"請確認登入權限與資料表欄位");
+ }finally{
+  btn.disabled=false;btn.textContent="重新檢查雲端資料";
+ }
+};
+$("zoomOut").onclick=()=>changeBoardZoom(-.1);$("zoomIn").onclick=()=>changeBoardZoom(.1);$("zoomReset").onclick=()=>{boardZoom=1;applyBoardZoom()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
+$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
+window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
+</script></html>+total.toLocaleString("zh-TW")+'</b></div></div>';
+ }).join("");
+ window.unpaidRentText=lines.join("\\n");
+}
 function textAttendance(){
  const selected=$("av").value||"all";
  const venueKey=name=>name==="天母午餐"||name==="天母晚餐"?"天母":name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name;
