@@ -321,17 +321,20 @@ function subscribeCloudChanges(){
   .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>{
    if(currentProfile?.role==="owner")loadAdminUsers();
   })
-  .subscribe((status)=>{
+  .subscribe((status,err)=>{
    if(status==="SUBSCRIBED"){
     $("cloudSyncStatus").textContent="雲端即時通知已連線。";
     if(cloudRefreshPending)scheduleCloudRefresh();
    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
-    $("cloudSyncStatus").textContent="即時通知暫時中斷，正在嘗試重新連線；資料仍保留。";
+    const detail=[err?.message,err?.code,err?.details].filter(Boolean).join("｜");
+    $("cloudSyncStatus").textContent="即時通知連線失敗（"+status+"）"+(detail?"："+detail:"；尚未取得伺服器錯誤細節")+"。資料仍保留；排班同步會另行嘗試。";
     if(cloudRealtimeReconnectTimer)clearTimeout(cloudRealtimeReconnectTimer);
     cloudRealtimeReconnectTimer=setTimeout(()=>{
      cloudRealtimeReconnectTimer=null;
      if(cloudReady&&navigator.onLine)subscribeCloudChanges();
-    },3000);
+    },10000);
+   }else if(status==="CONNECTING"){
+    $("cloudSyncStatus").textContent="正在連接雲端即時通知…";
    }
   });
 }
