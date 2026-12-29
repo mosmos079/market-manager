@@ -314,7 +314,7 @@ async function syncCloudData(){
    let id=String(item.id||"");
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){id=await migrationUuid(id||[item.date,item.venue,item.vendor].join("|"));item.id=id}
    currentIds.add(id);
-   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1};
+   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1,color:item.color||null};
    const before=cloudBookingBaseline.get(id),changed=!before||Object.keys(desired).some(k=>desired[k]!==before[k]);
    if(!changed)continue;
    const key=session.id+"|"+item.date;
