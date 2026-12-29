@@ -342,8 +342,10 @@ $("board").onpointercancel=clearBookingDrag;
 // Android/iOS fallback: handle touch gestures directly because some browsers cancel long-press PointerEvents.
 $("board").addEventListener("touchstart",e=>{const t=e.changedTouches[0],target=document.elementFromPoint(t.clientX,t.clientY);if(!target?.closest("[data-edit]"))return;e.preventDefault();$("board").onpointerdown({target,button:0,pointerId:-1,pointerType:"mouse",clientX:t.clientX,clientY:t.clientY})},{passive:true});
 $("board").addEventListener("touchmove",e=>{if(dragId===null||dragPointerId!==-1)return;const t=e.changedTouches[0];if(dragStarted)e.preventDefault();$("board").onpointermove({pointerId:-1,pointerType:"mouse",clientX:t.clientX,clientY:t.clientY})},{passive:false});
-$("board").addEventListener("touchend",e=>{if(dragId===null||dragPointerId!==-1)return;const t=e.changedTouches[0];$("board").onpointerup({pointerId:-1,pointerType:"mouse",clientX:t.clientX,clientY:t.clientY})},{passive:false});
-$("board").addEventListener("touchcancel",()=>{if(dragPointerId===-1)clearBookingDrag()},{passive:true});
+document.addEventListener("touchend",e=>{if(dragId===null||dragPointerId!==-1)return;const t=e.changedTouches[0];$("board").onpointerup({pointerId:-1,pointerType:"mouse",clientX:t.clientX,clientY:t.clientY})},{passive:true});
+document.addEventListener("touchcancel",()=>{if(dragPointerId===-1)clearBookingDrag()},{passive:true});
+window.addEventListener("blur",()=>{if(dragId!==null)clearBookingDrag()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&dragId!==null)clearBookingDrag()});
 }
 
 function edit(day,b,d,v){
