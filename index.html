@@ -142,7 +142,7 @@ $("logoutButton").onclick=async()=>{await sb.auth.signOut();$("authGate").style.
 (async()=>{const {data,error}=await sb.auth.getSession();if(error){authMessage(error.message);return}await verifySession(data.session)})();
 sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recoveryMode){showRecovery();return}setTimeout(()=>verifySession(session),0)});
 const DEFAULT_V=[["奇岩",7,700,550],["唭哩岸",5,800,800],["唭哩岸早餐",3,0,0],["唭哩岸晚餐",5,850,850],["芝山",4,0,0],["天母午餐",2,0,0],["天母晚餐",3,850,850],["東新",2,0,0],["直敬",3,0,0]];let V=DEFAULT_V.map(v=>v.slice()),data=[],rates=V.map(v=>({name:v[0],weekday:v[2],holiday:v[3]}));try{data=JSON.parse(localStorage.getItem("mm_bookings")||"[]");V=JSON.parse(localStorage.getItem("mm_venues")||"null")||V;rates=JSON.parse(localStorage.getItem("mm_rates")||"null")||rates}catch(e){}
-let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false,cloudRefreshTimer=null;let pendingBookingDeletes=new Set(),pendingCapacityChanges=[],pendingMarketSort=null,pendingMarketCreates=[];try{pendingBookingDeletes=new Set(JSON.parse(localStorage.getItem("mm_pending_booking_deletes")||"[]").map(String))}catch(_){pendingBookingDeletes=new Set()}try{const saved=JSON.parse(localStorage.getItem("mm_pending_capacity_changes")||"[]");pendingCapacityChanges=Array.isArray(saved)?saved.filter(x=>x&&typeof x.venue==="string"&&typeof x.sessionId==="string"&&Number.isInteger(Number(x.before))&&Number.isInteger(Number(x.desired))):[]}catch(_){pendingCapacityChanges=[]}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_sort")||"null");pendingMarketSort=saved&&Array.isArray(saved.items)?saved:null}catch(_){pendingMarketSort=null}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_creates")||"[]");pendingMarketCreates=Array.isArray(saved)?saved.filter(x=>x&&typeof x.name==="string"&&Number.isInteger(Number(x.capacity))):[]}catch(_){pendingMarketCreates=[]}
+let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false,cloudRefreshTimer=null;let pendingBookingDeletes=new Set(),pendingCapacityChanges=[],pendingMarketSort=null,pendingMarketCreates=[],pendingMarketRemovals=[];try{pendingBookingDeletes=new Set(JSON.parse(localStorage.getItem("mm_pending_booking_deletes")||"[]").map(String))}catch(_){pendingBookingDeletes=new Set()}try{const saved=JSON.parse(localStorage.getItem("mm_pending_capacity_changes")||"[]");pendingCapacityChanges=Array.isArray(saved)?saved.filter(x=>x&&typeof x.venue==="string"&&typeof x.sessionId==="string"&&Number.isInteger(Number(x.before))&&Number.isInteger(Number(x.desired))):[]}catch(_){pendingCapacityChanges=[]}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_sort")||"null");pendingMarketSort=saved&&Array.isArray(saved.items)?saved:null}catch(_){pendingMarketSort=null}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_creates")||"[]");pendingMarketCreates=Array.isArray(saved)?saved.filter(x=>x&&typeof x.name==="string"&&Number.isInteger(Number(x.capacity))):[]}catch(_){pendingMarketCreates=[]}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_removals")||"[]");pendingMarketRemovals=Array.isArray(saved)?saved.filter(x=>x&&typeof x.venue==="string"&&typeof x.sessionId==="string"):[]}catch(_){pendingMarketRemovals=[]}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>new Date(s+"T12:00:00"),monday=s=>{let d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},fmt=s=>{let d=dt(s);return (d.getMonth()+1)+"/"+d.getDate()},fee=(v,d)=>Number(rates.find(x=>x.name===v)?.[[0,6].includes(dt(d).getDay())?"holiday":"weekday"]||0),save=()=>{try{localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));localStorage.setItem("mm_venues",JSON.stringify(V));if(cloudReady)queueCloudSync();return true}catch(e){alert("儲存失敗，請使用 HTTPS 網址開啟。");return false}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 async function loadAdminUsers(){
@@ -167,7 +167,7 @@ async function loadAdminUsers(){
 $("refreshAdminUsers").onclick=loadAdminUsers;
 function venueLabel(marketName,sessionName){return sessionName==="一般場"?marketName:marketName+sessionName}
 function hasUnsyncedLocalChanges(){
- if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length)return true;
+ if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)return true;
  const localIds=new Set(),baselineIds=new Set(cloudBookingBaseline.keys());
  for(const item of data){
   const id=String(item.id||"");
@@ -247,7 +247,7 @@ async function loadCloudData(){
   for(const item of data)if(item.venue==="唭哩岸晚餐")item.fee=850;
   V=nextV;
   rates=nextRates;
-  for(const pending of pendingMarketCreates){if(!V.some(v=>v[0]===pending.name)){V.push([pending.name,Number(pending.capacity),Number(pending.weekday)||0,Number(pending.holiday)||0]);rates.push({name:pending.name,weekday:Number(pending.weekday)||0,holiday:Number(pending.holiday)||0})}}
+  for(const pending of pendingMarketCreates){if(!V.some(v=>v[0]===pending.name)){V.push([pending.name,Number(pending.capacity),Number(pending.weekday)||0,Number(pending.holiday)||0]);rates.push({name:pending.name,weekday:Number(pending.weekday)||0,holiday:Number(pending.holiday)||0})}}for(const pending of pendingMarketRemovals){V=V.filter(v=>v[0]!==pending.venue);rates=rates.filter(r=>r.name!==pending.venue)}
   for(const pending of pendingCapacityChanges){const local=V.find(v=>v[0]===pending.venue);const session=cloudSessionsByVenue.get(pending.venue);if(local&&session&&session.id===pending.sessionId)local[1]=Number(pending.desired)}
   cloudKnownBookingIds=new Set((bookings||[]).map(x=>x.id));
   cloudUserId=user.id;
@@ -258,7 +258,7 @@ async function loadCloudData(){
   localStorage.setItem("mm_rates",JSON.stringify(rates));
   localStorage.setItem("mm_venues",JSON.stringify(V));
   refreshMarketViews();
-  if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length)flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length)queueCloudSync()});else queueCloudSync();
+  if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()});else queueCloudSync();
   status.textContent="雲端同步完成｜排班 "+cloudData.length+" 筆";
   if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待同步";
  }catch(err){
@@ -580,8 +580,17 @@ async function removeMarket(i){
  }
  if(!confirm("確定移除「"+venue[0]+"」？系統會將雲端場次標記為停用，不會直接刪除歷史資料。"))return;
  if(cloudReady){
-  if(!navigator.onLine){alert("目前離線，無法安全移除雲端場次。請恢復網路後再試。");return}
   const session=cloudSessionsByVenue.get(venue[0]);
+  if(!navigator.onLine){
+   if(pendingMarketCreates.some(x=>x.name===venue[0])){alert("這個市集尚未完成雲端新增，請先等新增同步完成再移除。");return}
+   if(!session){alert("找不到對應的雲端場次，為保護資料，本次沒有移除。");return}
+   if(pendingMarketRemovals.some(x=>x.sessionId===session.id)){alert("這個市集已在待移除佇列中。");return}
+   const item={venue:venue[0],sessionId:session.id};pendingMarketRemovals.push(item);
+   if(!persistPendingMarketRemovals()){pendingMarketRemovals.pop();return}
+   V.splice(i,1);rates=rates.filter(r=>r.name!==venue[0]);
+   try{localStorage.setItem("mm_venues",JSON.stringify(V));localStorage.setItem("mm_rates",JSON.stringify(rates))}catch(err){pendingMarketRemovals.pop();persistPendingMarketRemovals();alert("本機儲存失敗，已取消移除。");return}
+   refreshMarketViews();$("cloudSyncStatus").textContent="「"+venue[0]+"」已加入待移除佇列；恢復網路後會先檢查雲端是否仍有排班，有排班就不會停用。";return;
+  }
   if(!session){alert("找不到對應的雲端場次，為保護資料，本次沒有移除。");return}
   try{
    const {data:remoteBookings,error:bookingReadError}=await sb.from("bookings").select("id").eq("session_id",session.id).limit(1);
@@ -600,6 +609,23 @@ async function removeMarket(i){
  if(save())refreshMarketViews();
 }
 function persistPendingMarketCreates(){try{localStorage.setItem("mm_pending_market_creates",JSON.stringify(pendingMarketCreates));return true}catch(err){alert("新增市集待同步紀錄儲存失敗："+(err.message||"儲存空間不足"));return false}}
+function persistPendingMarketRemovals(){try{localStorage.setItem("mm_pending_market_removals",JSON.stringify(pendingMarketRemovals));return true}catch(err){alert("市集待移除紀錄儲存失敗："+(err.message||"儲存空間不足"));return false}}
+async function flushPendingMarketRemovals(){
+ if(!cloudReady||!navigator.onLine||!pendingMarketRemovals.length)return;
+ for(const item of [...pendingMarketRemovals]){
+  try{
+   const {data:remoteBookings,error:bookingReadError}=await sb.from("bookings").select("id").eq("session_id",item.sessionId).limit(1);
+   if(bookingReadError)throw bookingReadError;
+   if(remoteBookings?.length)throw new Error("雲端仍有排班資料，為保護紀錄，本次不會停用場次。請先處理排班後再重新確認。");
+   const {data:updated,error}=await sb.from("market_sessions").update({is_active:false}).eq("id",item.sessionId).eq("is_active",true).select("id").maybeSingle();
+   if(error)throw error;if(!updated)throw new Error("雲端場次已被其他管理員變更或停用，請重新讀取雲端確認。");
+   pendingMarketRemovals=pendingMarketRemovals.filter(x=>x.sessionId!==item.sessionId);
+   if(!persistPendingMarketRemovals())return;
+   cloudSessionsByVenue.delete(item.venue);
+  }catch(err){$("cloudSyncStatus").textContent="市集「"+item.venue+"」待移除尚未完成："+(err.message||"請稍後重試")+"；待辦已保留，其他同步暫停。";return}
+ }
+ $("cloudSyncStatus").textContent="離線移除的市集已完成雲端安全檢查與停用。";
+}
 async function flushPendingMarketCreates(){
  if(!cloudReady||!navigator.onLine||!pendingMarketCreates.length)return;
  for(const item of [...pendingMarketCreates]){
@@ -926,5 +952,5 @@ $("checkCloudData").onclick=async()=>{
 $("zoomOut").onclick=()=>changeBoardZoom(-.1);$("zoomIn").onclick=()=>changeBoardZoom(.1);$("zoomReset").onclick=()=>{boardZoom=1;applyBoardZoom()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
 $("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
-window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除及管理員狀態變更仍需連線後操作。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
+window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班；管理員狀態變更仍需連線後操作。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 </script></html>
