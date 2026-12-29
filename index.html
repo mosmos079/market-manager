@@ -141,7 +141,7 @@ $("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();c
 $("logoutButton").onclick=async()=>{await sb.auth.signOut();$("authGate").style.display="grid";document.body.classList.add("app-locked")};
 (async()=>{const {data,error}=await sb.auth.getSession();if(error){authMessage(error.message);return}await verifySession(data.session)})();
 sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recoveryMode){showRecovery();return}setTimeout(()=>verifySession(session),0)});
-const DEFAULT_V=[["奇岩",7,700,550],["唭哩岸",5,800,800],["唭哩岸早餐",3,0,0],["唭哩岸晚餐",5,0,0],["芝山",4,0,0],["天母午餐",2,0,0],["天母晚餐",3,850,850],["東新",2,0,0],["直敬",3,0,0]];let V=DEFAULT_V.map(v=>v.slice()),data=[],rates=V.map(v=>({name:v[0],weekday:v[2],holiday:v[3]}));try{data=JSON.parse(localStorage.getItem("mm_bookings")||"[]");V=JSON.parse(localStorage.getItem("mm_venues")||"null")||V;rates=JSON.parse(localStorage.getItem("mm_rates")||"null")||rates}catch(e){}
+const DEFAULT_V=[["奇岩",7,700,550],["唭哩岸",5,800,800],["唭哩岸早餐",3,0,0],["唭哩岸晚餐",5,850,850],["芝山",4,0,0],["天母午餐",2,0,0],["天母晚餐",3,850,850],["東新",2,0,0],["直敬",3,0,0]];let V=DEFAULT_V.map(v=>v.slice()),data=[],rates=V.map(v=>({name:v[0],weekday:v[2],holiday:v[3]}));try{data=JSON.parse(localStorage.getItem("mm_bookings")||"[]");V=JSON.parse(localStorage.getItem("mm_venues")||"null")||V;rates=JSON.parse(localStorage.getItem("mm_rates")||"null")||rates}catch(e){}
 let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>new Date(s+"T12:00:00"),monday=s=>{let d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},fmt=s=>{let d=dt(s);return (d.getMonth()+1)+"/"+d.getDate()},fee=(v,d)=>Number(rates.find(x=>x.name===v)?.[[0,6].includes(dt(d).getDay())?"holiday":"weekday"]||0),save=()=>{try{localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));localStorage.setItem("mm_venues",JSON.stringify(V));if(cloudReady)queueCloudSync();return true}catch(e){alert("儲存失敗，請使用 HTTPS 網址開啟。");return false}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -213,8 +213,9 @@ async function loadCloudData(){
    cloudSessionsByVenue.set(label,x);
    sessionById.set(x.id,{...x,marketName:parent.name,label});
    const rate=(cloudRates||[]).find(r=>r.session_id===x.id);
-   nextV.push([label,Number(x.capacity),Number(rate?.weekday_price||0),Number(rate?.holiday_price||0)]);
-   nextRates.push({name:label,weekday:Number(rate?.weekday_price||0),holiday:Number(rate?.holiday_price||0)});
+   const weekdayPrice=label==="唭哩岸晚餐"?850:Number(rate?.weekday_price||0),holidayPrice=label==="唭哩岸晚餐"?850:Number(rate?.holiday_price||0);
+   nextV.push([label,Number(x.capacity),weekdayPrice,holidayPrice]);
+   nextRates.push({name:label,weekday:weekdayPrice,holiday:holidayPrice});
   }
   const oldData=Array.isArray(data)?data.slice():[];
   const localOnly=oldData.filter(local=>!(bookings||[]).some(remote=>{
@@ -227,17 +228,19 @@ async function loadCloudData(){
    if(!ses)throw new Error("排班關聯到不存在或停用的場次，ID："+row.id);
    const status=row.payment_status||"unpaid";
    cloudBookingSlots.set(row.id,Number(row.slot_number)||1);
-   return {id:row.id,date:row.booking_date,venue:ses.label,vendor:row.vendor_name_snapshot||"",paid:status==="paid",status,note:row.notes||"",fee:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,color:row.color_override||null};
+   return {id:row.id,date:row.booking_date,venue:ses.label,vendor:row.vendor_name_snapshot||"",paid:status==="paid",status,note:row.notes||"",fee:ses.label==="唭哩岸晚餐"?850:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,color:row.color_override||null};
   });
   const used=new Set(cloudData.map(x=>x.date+"|"+x.venue+"|"+x.vendor));
   const retained=localOnly.filter(x=>!used.has(x.date+"|"+x.venue+"|"+x.vendor));
   data=[...cloudData,...retained];
+  for(const item of data)if(item.venue==="唭哩岸晚餐")item.fee=850;
   V=nextV;
   rates=nextRates;
   cloudKnownBookingIds=new Set((bookings||[]).map(x=>x.id));
   cloudUserId=user.id;
   cloudReady=true;
   subscribeCloudChanges();
+  queueCloudSync();
   localStorage.setItem("mm_bookings",JSON.stringify(data));
   localStorage.setItem("mm_rates",JSON.stringify(rates));
   localStorage.setItem("mm_venues",JSON.stringify(V));
