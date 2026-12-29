@@ -646,12 +646,9 @@ async function removeMarket(i){
   }
   if(!session){alert("找不到對應的雲端場次，為保護資料，本次沒有移除。");return}
   try{
-   const {data:remoteBookings,error:bookingReadError}=await sb.from("bookings").select("id").eq("session_id",session.id).limit(1);
-   if(bookingReadError)throw bookingReadError;
-   if(remoteBookings?.length)throw new Error("雲端仍有排班資料（至少 1 筆）。請先確認並處理該場次的排班，再移除市集。");
-   const {data:updated,error}=await sb.from("market_sessions").update({is_active:false}).eq("id",session.id).eq("is_active",true).select("id").maybeSingle();
+   const {data:result,error}=await sb.rpc("deactivate_market_session",{p_session_id:session.id});
    if(error)throw error;
-   if(!updated)throw new Error("場次已被其他管理員變更，請重新讀取雲端後再操作。");
+   if(!result||result.success!==true)throw new Error("資料庫未確認場次停用結果，請重新讀取雲端後再操作。");
    cloudSessionsByVenue.delete(venue[0]);
   }catch(err){
    alert("雲端移除失敗，畫面與本機資料均未變更。原因："+(err.message||"請稍後重試"));
@@ -667,16 +664,9 @@ async function flushPendingMarketRemovals(){
  if(!cloudReady||!navigator.onLine||!pendingMarketRemovals.length)return;
  for(const item of [...pendingMarketRemovals]){
   try{
-   const {data:remoteBookings,error:bookingReadError}=await sb.from("bookings").select("id").eq("session_id",item.sessionId).limit(1);
-   if(bookingReadError)throw bookingReadError;
-   if(remoteBookings?.length)throw new Error("雲端仍有排班資料，為保護紀錄，本次不會停用場次。請先處理排班後再重新確認。");
-   const {data:updated,error}=await sb.from("market_sessions").update({is_active:false}).eq("id",item.sessionId).eq("is_active",true).select("id").maybeSingle();
+   const {data:result,error}=await sb.rpc("deactivate_market_session",{p_session_id:item.sessionId});
    if(error)throw error;
-   if(!updated){
-    const {data:current,error:readError}=await sb.from("market_sessions").select("id,is_active").eq("id",item.sessionId).maybeSingle();
-    if(readError)throw readError;
-    if(!current||current.is_active!==false)throw new Error("雲端場次已被其他管理員變更，無法確認停用狀態；待辦已保留。");
-   }
+   if(!result||result.success!==true)throw new Error("資料庫未確認場次停用結果；待辦已保留，請稍後重試。");
    const nextQueue=pendingMarketRemovals.filter(x=>x.sessionId!==item.sessionId);
    try{localStorage.setItem("mm_pending_market_removals",JSON.stringify(nextQueue))}
    catch(storageError){throw new Error("雲端已確認場次停用，但本機待辦紀錄尚未清除；下次連線會再次確認。")}
