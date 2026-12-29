@@ -298,6 +298,7 @@ function scheduleCloudRefresh(){
   if(!cloudReady||!cloudRefreshPending)return;
   if(!navigator.onLine){$("cloudSyncStatus").textContent="雲端有更新；目前離線，恢復連線後會自動讀取。";return}
   if(document.hidden||cloudSyncBusy||document.querySelector(".editor")){
+   $("cloudRealtimeDiagnostic").textContent="即時通知診斷：已收到異動，但刷新暫緩（"+(document.hidden?"頁面在背景":cloudSyncBusy?"正在同步":"正在編輯")+"）。";
    $("cloudSyncStatus").textContent="雲端有更新；目前正在編輯或同步，稍後會自動讀取。";
    return;
   }
@@ -314,6 +315,7 @@ function subscribeCloudChanges(){
  if(cloudRealtimeChannel){sb.removeChannel(cloudRealtimeChannel);cloudRealtimeChannel=null}
  const markChanged=kind=>{
   cloudRefreshPending=true;
+  $("cloudRealtimeDiagnostic").textContent="即時通知診斷：已收到雲端"+kind+"異動通知（"+new Date().toLocaleTimeString()+"），準備刷新。";
   $("cloudSyncStatus").textContent="偵測到雲端"+kind+"更新，準備自動同步…";
   scheduleCloudRefresh();
  };
