@@ -462,11 +462,43 @@ n.addEventListener("input",()=>{if(n.value.trim())n.setAttribute("list","vendorN
 }
 function ratesUI(){$("ratebox").innerHTML=rates.map((r,i)=>'<div class="panel"><b>'+r.name+'</b><div class="row"><label>平日 <input type="number" min="0" data-r="'+i+'|weekday" value="'+r.weekday+'"></label><label>假日 <input type="number" min="0" data-r="'+i+'|holiday" value="'+r.holiday+'"></label></div></div>').join("");$("ratebox").querySelectorAll("[data-r]").forEach(x=>x.onchange=()=>{let [i,k]=x.dataset.r.split("|"),value=Number(x.value);if(!Number.isFinite(value)||value<0){alert("租金請輸入不小於 0 的數字。");ratesUI();return}const previous=rates[Number(i)][k];rates[Number(i)][k]=value;if(!save()){rates[Number(i)][k]=previous;ratesUI();return} $("cloudSyncStatus").textContent="租金修改已儲存至本機，正在同步雲端…"})}
 function renderMarkets(){
- $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><div><b>'+String(i+1)+'. '+esc(v[0])+'</b><label>攤位數 <input type="number" min="1" max="100" value="'+v[1]+'" data-capacity="'+i+'" style="width:76px"></label></div><span><button class="secondary" data-up="'+i+'" '+(i===0?'disabled':'')+'>上移 ↑</button> <button class="secondary" data-down="'+i+'" '+(i===V.length-1?'disabled':'')+'>下移 ↓</button> <button class="secondary" data-remove="'+i+'">移除</button></span></div>').join("");
+ $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><div><b>'+String(i+1)+'. '+esc(v[0])+'</b><label>攤位數 <input type="number" min="1" max="100" value="'+v[1]+'" data-capacity="'+i+'" style="width:76px"></label></div><span><button class="secondary" data-rename="'+i+'">改名</button> <button class="secondary" data-up="'+i+'" '+(i===0?'disabled':'')+'>上移 ↑</button> <button class="secondary" data-down="'+i+'" '+(i===V.length-1?'disabled':'')+'>下移 ↓</button> <button class="secondary" data-remove="'+i+'">移除</button></span></div>').join("");
  $("marketList").querySelectorAll("[data-capacity]").forEach(input=>input.onchange=()=>updateMarketCapacity(Number(input.dataset.capacity),Number(input.value)));
+ $("marketList").querySelectorAll("[data-rename]").forEach(b=>b.onclick=()=>renameMarket(Number(b.dataset.rename)));
  $("marketList").querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>moveMarket(Number(b.dataset.up),-1));
  $("marketList").querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>moveMarket(Number(b.dataset.down),1));
  $("marketList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removeMarket(Number(b.dataset.remove)));
+}
+async function renameMarket(i){
+ const venue=V[i];if(!venue)return;
+ const oldName=venue[0],newName=prompt("請輸入新的市集名稱：",oldName);
+ if(newName===null)return;
+ const name=newName.trim();
+ if(!name||name===oldName)return;
+ if(V.some((v,index)=>index!==i&&v[0]===name)||pendingMarketCreates.some(x=>x.name===name)){alert("新名稱已存在或正在等待新增同步，請換一個名稱。");return}
+ if(!cloudReady){alert("目前尚未連接雲端，為避免只改到單一裝置，請先連線後再改名。");return}
+ if(!navigator.onLine){alert("目前離線，市集改名尚不支援離線排隊。請恢復網路後再試。");return}
+ if(pendingCapacityChanges.some(x=>x.venue===oldName)||pendingMarketSort?.items.some(x=>x.label===oldName)||pendingMarketRemovals.some(x=>x.venue===oldName)){alert("這個市集還有未完成的結構性同步待辦，請先完成同步後再改名。");return}
+ const session=cloudSessionsByVenue.get(oldName);
+ if(!session){alert("找不到對應的雲端場次，沒有修改。請重新讀取雲端。");return}
+ try{
+  const {data:matches,error:readError}=await sb.from("markets").select("id,name").eq("is_active",true).eq("name",name);
+  if(readError)throw readError;
+  if((matches||[]).some(x=>x.id!==session.market_id))throw new Error("雲端已存在相同名稱的市集。");
+  const {data:updated,error}=await sb.from("markets").update({name}).eq("id",session.market_id).eq("name",oldName).eq("is_active",true).select("id,name").maybeSingle();
+  if(error)throw error;
+  if(!updated)throw new Error("市集名稱已被其他管理員修改，請重新讀取雲端後再試。");
+  const nextSessionMap=new Map();
+  for(const [label,item] of cloudSessionsByVenue){const nextLabel=label===oldName?name:label;nextSessionMap.set(nextLabel,item.market_id===session.market_id?{...item,marketName:name}:item)}
+  cloudSessionsByVenue=nextSessionMap;
+  V[i][0]=name;
+  rates=rates.map(r=>r.name===oldName?{...r,name}:r);
+  data=data.map(item=>item.venue===oldName?{...item,venue:name}:item);
+  for(const [id,before] of cloudBookingBaseline)if(before.venue===oldName)cloudBookingBaseline.set(id,{...before,venue:name});
+  try{localStorage.setItem("mm_venues",JSON.stringify(V));localStorage.setItem("mm_rates",JSON.stringify(rates));localStorage.setItem("mm_bookings",JSON.stringify(data))}
+  catch(storageError){$("cloudSyncStatus").textContent="雲端已改名，但本機儲存失敗；請立即重新讀取雲端。"+(storageError.message||"");alert("雲端名稱已更新，但本機儲存失敗，請重新讀取雲端。");return}
+  refreshMarketViews();$("cloudSyncStatus").textContent="市集已改名為「"+name+"」，原有場次 ID、租金及排班關聯均保留。";
+ }catch(err){alert("市集改名失敗："+(err.message||"請稍後重試")+"；本機資料未變更。")}
 }
 function refreshMarketViews(){
  $("av").innerHTML='<option value="all">全部市集</option>'+V.map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+'</option>').join("");
