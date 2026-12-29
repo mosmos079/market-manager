@@ -155,6 +155,7 @@ async function loadAdminUsers(){
  out.querySelectorAll("[data-admin-id]").forEach(btn=>btn.onclick=async()=>{
   const id=btn.dataset.adminId,active=btn.dataset.adminActive==="true",expectedActive=!active;
   if(!confirm((active?"確定啟用":"確定停用")+"這個管理員？"))return;
+  if(!navigator.onLine){alert("目前離線，管理員狀態變更尚不支援離線排隊。請恢復網路後再試；雲端及其他裝置資料不會變更。");return}
   btn.disabled=true;
   try{
    const {data:updated,error}=await sb.from("profiles").update({is_active:active}).eq("id",id).eq("is_active",expectedActive).select("id,is_active").maybeSingle();
