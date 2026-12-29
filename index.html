@@ -537,6 +537,11 @@ n.addEventListener("input",()=>{if(n.value.trim())n.setAttribute("list","vendorN
   data=b?data.map(x=>x.id===b.id?item:x):[...data,item];
   if(save())draw();
  };
+ n.addEventListener("keydown",event=>{
+  if(event.key!=="Enter"||event.isComposing||event.keyCode===229)return;
+  event.preventDefault();
+  e.querySelector(".save-booking").click();
+ });
  if(b)e.querySelector(".delete-booking").onclick=()=>{if(confirm("刪除這筆排班？")){pendingBookingDeletes.add(String(b.id));try{localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]))}catch(err){pendingBookingDeletes.delete(String(b.id));alert("刪除未執行：無法安全保存待同步刪除紀錄。"+(err.message||""));return}data=data.filter(x=>x.id!==b.id);if(save())draw()}};
  n.focus();
 }
