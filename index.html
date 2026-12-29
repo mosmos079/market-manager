@@ -336,6 +336,13 @@ document.addEventListener("visibilitychange",()=>{
   scheduleCloudRefresh();
  }
 });
+ // Realtime is the primary path. This low-frequency foreground check is a fallback
+ // for mobile browsers or networks that silently suspend WebSocket notifications.
+ setInterval(()=>{
+  if(!cloudReady||document.hidden||!navigator.onLine||cloudSyncBusy||document.querySelector(".editor"))return;
+  cloudRefreshPending=true;
+  scheduleCloudRefresh();
+ },30000);
 
 $("refreshCloudButton").onclick=async()=>{
  if(!navigator.onLine){$("cloudSyncStatus").textContent="目前離線，無法讀取雲端。";return}
