@@ -249,6 +249,10 @@ async function loadCloudData(){
    // beside the fresh cloud row and trigger a false unsynced-change warning.
    const localId=String(local.id||"");
    if(localId&&cloudBookingIds.has(localId))return false;
+   // If this client previously knew the ID as a cloud booking but it is now
+   // absent from the authoritative cloud snapshot, treat it as remotely deleted,
+   // not as a new local-only row. This prevents stale clients from resurrecting it.
+   if(localId&&cloudKnownBookingIds.has(localId))return false;
    return !(bookings||[]).some(remote=>{
     const ses=sessionById.get(remote.session_id);if(!ses)return false;
     return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
