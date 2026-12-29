@@ -495,25 +495,49 @@ async function moveMarket(i,step){
  const ordered=[];
  for(let index=0;index<next.length;index++){
   const session=cloudSessionsByVenue.get(next[index][0]);
-  if(session)ordered.push({id:session.id,sort_order:index+1,label:next[index][0]});
+  if(session&&Number.isFinite(Number(session.sort_order)))ordered.push({id:session.id,sort_order:index+1,previousSortOrder:Number(session.sort_order),label:next[index][0],currentSortOrder:Number(session.sort_order)});
  }
- if(ordered.length!==next.length){alert("有場次尚未對應到雲端資料，為避免排序不完整，本次沒有變更。");return}
+ if(ordered.length!==next.length){alert("有場次尚未對應到雲端排序資料，為避免覆蓋其他裝置的修改，本次沒有變更。請重新讀取雲端後再試。");return}
+ const changed=[];
+ const rollback=async()=>{
+  let failed=false;
+  for(const item of [...changed].reverse()){
+   if(item.currentSortOrder===item.previousSortOrder)continue;
+   try{
+    const {data:restored,error}=await sb.from("market_sessions").update({sort_order:item.previousSortOrder}).eq("id",item.id).eq("sort_order",item.currentSortOrder).select("id,sort_order").maybeSingle();
+    if(error||!restored){failed=true;continue}
+    item.currentSortOrder=Number(restored.sort_order);
+   }catch(_){failed=true}
+  }
+  return !failed;
+ };
  try{
   const offset=10000;
   for(let index=0;index<ordered.length;index++){
-   const {error}=await sb.from("market_sessions").update({sort_order:offset+index+1}).eq("id",ordered[index].id);
+   const item=ordered[index],temporary=offset+index+1;
+   const {data:updated,error}=await sb.from("market_sessions").update({sort_order:temporary}).eq("id",item.id).eq("sort_order",item.previousSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();
    if(error)throw error;
+   if(!updated)throw new Error("場次順序已被其他管理員修改，已停止本次排序。請重新讀取雲端後再試。");
+   item.currentSortOrder=Number(updated.sort_order);changed.push(item);
   }
   for(const item of ordered){
-   const {error}=await sb.from("market_sessions").update({sort_order:item.sort_order}).eq("id",item.id);
+   const {data:updated,error}=await sb.from("market_sessions").update({sort_order:item.sort_order}).eq("id",item.id).eq("sort_order",item.currentSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();
    if(error)throw error;
+   if(!updated)throw new Error("排序過程中雲端資料又被修改，已停止本次排序。");
+   item.currentSortOrder=Number(updated.sort_order);
+  }
+  for(const item of ordered){
+   const session=cloudSessionsByVenue.get(item.label);
+   if(session)session.sort_order=item.sort_order;
   }
   V=next;save();refreshMarketViews();
   $("cloudSyncStatus").textContent="場次順序已儲存至雲端。";
  }catch(err){
+  const rolledBack=await rollback();
   V=previous;save();refreshMarketViews();
-  $("cloudSyncStatus").textContent="雲端排序更新失敗："+(err.message||"請稍後重試");
-  alert("雲端排序更新失敗，已還原畫面順序。原因："+(err.message||"請稍後重試"));
+  const message=(err.message||"請稍後重試")+(rolledBack?"":"；雲端部分排序無法安全還原，請立即重新讀取雲端確認順序。");
+  $("cloudSyncStatus").textContent="雲端排序更新失敗："+message;
+  alert("雲端排序更新失敗，畫面順序已還原。"+message);
  }
 }
 async function removeMarket(i){
