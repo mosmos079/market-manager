@@ -497,14 +497,28 @@ async function moveMarket(i,step){
   alert("雲端排序更新失敗，已還原畫面順序。原因："+(err.message||"請稍後重試"));
  }
 }
-function removeMarket(i){
+async function removeMarket(i){
  const venue=V[i];if(!venue)return;
  const used=data.filter(x=>x.venue===venue[0]);
  if(used.length){
   alert("「"+venue[0]+"」目前還有 "+used.length+" 筆排班資料。為避免誤刪紀錄，請先到排班頁逐筆刪除這個市集的排班，再移除市集。");
   return;
  }
- if(!confirm("確定移除「"+venue[0]+"」？移除後將不再出現在排班與租金設定中。"))return;
+ if(!confirm("確定移除「"+venue[0]+"」？系統會將雲端場次標記為停用，不會直接刪除歷史資料。"))return;
+ if(cloudReady){
+  if(!navigator.onLine){alert("目前離線，無法安全移除雲端場次。請恢復網路後再試。");return}
+  const session=cloudSessionsByVenue.get(venue[0]);
+  if(!session){alert("找不到對應的雲端場次，為保護資料，本次沒有移除。");return}
+  try{
+   const {data:updated,error}=await sb.from("market_sessions").update({is_active:false}).eq("id",session.id).eq("is_active",true).select("id").maybeSingle();
+   if(error)throw error;
+   if(!updated)throw new Error("場次已被其他管理員變更，請重新讀取雲端後再操作。");
+   cloudSessionsByVenue.delete(venue[0]);
+  }catch(err){
+   alert("雲端移除失敗，畫面與本機資料均未變更。原因："+(err.message||"請稍後重試"));
+   return;
+  }
+ }
  V.splice(i,1);rates=rates.filter(r=>r.name!==venue[0]);
  if(save())refreshMarketViews();
 }
