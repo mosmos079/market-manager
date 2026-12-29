@@ -298,8 +298,12 @@ function scheduleCloudRefresh(){
   if(!cloudReady||!cloudRefreshPending)return;
   if(!navigator.onLine){$("cloudSyncStatus").textContent="雲端有更新；目前離線，恢復連線後會自動讀取。";return}
   if(document.hidden||cloudSyncBusy||document.querySelector(".editor")){
-   $("cloudRealtimeDiagnostic").textContent="即時通知診斷：已收到異動，但刷新暫緩（"+(document.hidden?"頁面在背景":cloudSyncBusy?"正在同步":"正在編輯")+"）。";
+   const reason=document.hidden?"頁面在背景":cloudSyncBusy?"正在同步":"正在編輯";
+   $("cloudRealtimeDiagnostic").textContent="即時通知診斷：已收到異動，但刷新暫緩（"+reason+"）；條件解除後會重試。";
    $("cloudSyncStatus").textContent="雲端有更新；目前正在編輯或同步，稍後會自動讀取。";
+   // Keep the pending refresh alive instead of waiting for the 30-second fallback.
+   // Retry at a modest interval; never overwrite an open editor or an in-flight sync.
+   if(!document.hidden)setTimeout(()=>{if(cloudReady&&cloudRefreshPending)scheduleCloudRefresh()},1000);
    return;
   }
   const localReasons=getUnsyncedLocalChangeReasons();
