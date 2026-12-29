@@ -201,7 +201,9 @@ function hasUnsyncedLocalChanges(){return getUnsyncedLocalChangeReasons().length
 async function loadCloudData(){
  let discardLocalChanges=false;
  if(cloudReady&&hasUnsyncedLocalChanges()){
-  const proceed=confirm("偵測到本機有尚未同步的排班或租金變更。若以雲端為準，系統會先備份本機資料，再用雲端資料取代本機排班與租金。確定繼續嗎？");
+  const reasons=getUnsyncedLocalChangeReasons();
+  const detail=reasons.length?"\\n\\n判定原因：\\n・"+reasons.slice(0,6).join("\\n・")+(reasons.length>6?"\\n・另有 "+(reasons.length-6)+" 項":""):"";
+  const proceed=confirm("偵測到本機有尚未同步的排班或租金變更。若以雲端為準，系統會先備份本機資料，再用雲端資料取代本機排班與租金。確定繼續嗎？"+detail);
   if(!proceed){
    $("cloudSyncStatus").textContent="已取消重新讀取；本機未同步資料仍保留。";
    return;
