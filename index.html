@@ -184,12 +184,14 @@ function hasUnsyncedLocalChanges(){
  return false;
 }
 async function loadCloudData(){
+ let discardLocalChanges=false;
  if(cloudReady&&hasUnsyncedLocalChanges()){
-  const proceed=confirm("偵測到本機有尚未同步的排班或租金變更。重新讀取會以雲端資料覆蓋這些本機變更，確定要繼續嗎？");
+  const proceed=confirm("偵測到本機有尚未同步的排班或租金變更。若以雲端為準，系統會先備份本機資料，再用雲端資料取代本機排班與租金。確定繼續嗎？");
   if(!proceed){
    $("cloudSyncStatus").textContent="已取消重新讀取；本機未同步資料仍保留。";
    return;
   }
+  discardLocalChanges=true;
  }
  cloudRefreshPending=false;
  const status=$("cloudSyncStatus");
@@ -218,7 +220,12 @@ async function loadCloudData(){
    nextRates.push({name:label,weekday:weekdayPrice,holiday:holidayPrice});
   }
   const oldData=Array.isArray(data)?data.slice():[];
-  const localOnly=oldData.filter(local=>!(bookings||[]).some(remote=>{
+  if(discardLocalChanges){
+   try{
+    localStorage.setItem("mm_pre_cloud_refresh_backup",JSON.stringify({createdAt:new Date().toISOString(),bookings:oldData,markets:V,rates:rates}));
+   }catch(backupError){throw new Error("本機資料備份失敗，為保護資料已取消雲端覆蓋："+(backupError.message||"儲存空間不足"))}
+  }
+  const localOnly=discardLocalChanges?[]:oldData.filter(local=>!(bookings||[]).some(remote=>{
    const ses=sessionById.get(remote.session_id);if(!ses)return false;
    return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
   }));
