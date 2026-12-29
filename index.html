@@ -242,10 +242,18 @@ async function loadCloudData(){
     localStorage.setItem("mm_pre_cloud_refresh_backup",JSON.stringify({createdAt:new Date().toISOString(),bookings:oldData,markets:V,rates:rates}));
    }catch(backupError){throw new Error("本機資料備份失敗，為保護資料已取消雲端覆蓋："+(backupError.message||"儲存空間不足"))}
   }
-  const localOnly=discardLocalChanges?[]:oldData.filter(local=>!(bookings||[]).some(remote=>{
-   const ses=sessionById.get(remote.session_id);if(!ses)return false;
-   return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
-  }));
+  const cloudBookingIds=new Set((bookings||[]).map(remote=>String(remote.id)));
+  const localOnly=discardLocalChanges?[]:oldData.filter(local=>{
+   // A matching cloud ID is authoritative even when stale local fields differ.
+   // Otherwise an old copy of the same booking can be retained as "local-only"
+   // beside the fresh cloud row and trigger a false unsynced-change warning.
+   const localId=String(local.id||"");
+   if(localId&&cloudBookingIds.has(localId))return false;
+   return !(bookings||[]).some(remote=>{
+    const ses=sessionById.get(remote.session_id);if(!ses)return false;
+    return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
+   });
+  });
   cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,color:row.color_override||null,version:Number(row.version)||1}]));
   const cloudData=(bookings||[]).map(row=>{
    const ses=sessionById.get(row.session_id);
