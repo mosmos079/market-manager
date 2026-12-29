@@ -255,7 +255,6 @@ async function loadCloudData(){
   cloudUserId=user.id;
   cloudReady=true;
   subscribeCloudChanges();
-  queueCloudSync();
   localStorage.setItem("mm_bookings",JSON.stringify(data));
   localStorage.setItem("mm_rates",JSON.stringify(rates));
   localStorage.setItem("mm_venues",JSON.stringify(V));
@@ -317,6 +316,7 @@ function queueCloudSync(){
 }
 async function syncCloudData(){
  if(!cloudReady||cloudSyncBusy)return;
+ if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)return;
  cloudSyncBusy=true;const status=$("cloudSyncStatus");
  try{
   if(!navigator.onLine)throw new Error("目前沒有網路；本機資料已保留，恢復網路後會自動重試。");
