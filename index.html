@@ -587,7 +587,7 @@ async function renameMarket(i){
  }catch(err){alert("市集改名失敗："+(err.message||"請稍後重試")+"；本機資料未變更。")}
 }
 function refreshMarketViews(){
- $("av").innerHTML='<option value="all">全部市集</option>'+V.map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+'</option>').join("");
+ const attendanceVenues=[],attendanceSeen=new Set();V.forEach(v=>{const name=v[0],key=name==="天母午餐"||name==="天母晚餐"?"天母":name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name;if(!attendanceSeen.has(key)){attendanceSeen.add(key);attendanceVenues.push(key)}});$("av").innerHTML='<option value="all">全部場地</option>'+attendanceVenues.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");
  $("vacancyVenue").innerHTML='<option value="all">全部場次</option>'+V.map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+'</option>').join("");
  draw();ratesUI();vacancy();renderMarkets();
 }
@@ -863,7 +863,23 @@ async function addMarket(){
 }
 function vacancy(){let s=$("vs").value,e=$("ve").value,h=[],selected=$("vacancyVenue").value;if(!s||!e)return;for(let d=dt(s);iso(d)<=e;d.setDate(d.getDate()+1))V.filter(v=>selected==="all"||v[0]===selected).forEach(v=>{let n=v[1]-data.filter(x=>x.date===iso(d)&&x.venue===v[0]).length;if(n>0)h.push('<tr><td>'+fmt(iso(d))+'</td><td>'+v[0]+'</td><td>'+n+'</td></tr>')});$("vac").innerHTML='<table>'+h.join("")+'</table>'}
 function search(){let q=$("q").value.trim();let a=data.filter(x=>x.vendor.includes(q));$("results").innerHTML=q?'<table><thead><tr><th>日期</th><th>市集／場次</th><th>攤位</th><th>租金</th><th>繳費狀態</th><th>操作</th></tr></thead><tbody>'+a.sort((x,y)=>x.date.localeCompare(y.date)||(Number(x.slot)||999)-(Number(y.slot)||999)).map(x=>'<tr><td>'+x.date+'</td><td>'+esc(x.venue)+'</td><td>#'+(Number(x.slot)||"")+'</td><td>$'+x.fee+'</td><td>'+(x.status==="special"?"特殊":(x.paid?"已繳費":"未繳費"))+'</td><td><button type="button" class="secondary" data-toggle-paid="'+esc(x.id)+'">'+(x.paid?"改為未繳":"改為已繳")+'</button></td></tr>').join("")+'</tbody></table>':'';$("results").querySelectorAll("[data-toggle-paid]").forEach(btn=>btn.onclick=()=>{const item=data.find(x=>x.id===btn.dataset.togglePaid);if(!item)return;if(item.status==="special"){alert("這筆是特殊狀態，請在排班畫面修改。");return}item.paid=!item.paid;item.status=item.paid?"paid":"unpaid";if(save()){search();draw()}})}
-function textAttendance(){let a=data.filter(x=>x.date>=$("as").value&&x.date<=$("ae").value&&($("av").value==="all"||x.venue===$("av").value)).sort((x,y)=>x.date.localeCompare(y.date));let groups={};a.forEach(x=>{(groups[x.date]??=[]).push(x.vendor)});$("textout").textContent=Object.entries(groups).map(([date,names])=>"週"+"日一二三四五六"[dt(date).getDay()]+"\n"+names.join("\n")).join("\n\n")||"這個日期區間沒有排班資料。"}
+function textAttendance(){
+ const selected=$("av").value||"all";
+ const venueKey=name=>name==="天母午餐"||name==="天母晚餐"?"天母":name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name;
+ const a=data.filter(x=>x.date>=$("as").value&&x.date<=$("ae").value&&(selected==="all"||venueKey(x.venue)===selected)).sort((x,y)=>x.date.localeCompare(y.date)||(Number(x.slot)||999)-(Number(y.slot)||999));
+ const groups={};a.forEach(x=>{(groups[x.date]??=[]).push(x)});
+ const lines=Object.entries(groups).map(([date,items])=>{
+  const parts=["週"+"日一二三四五六"[dt(date).getDay()]];
+  const lunch=items.filter(x=>/早餐|午餐/.test(x.venue)).map(x=>x.vendor);
+  const dinner=items.filter(x=>/晚餐/.test(x.venue)).map(x=>x.vendor);
+  const other={};items.filter(x=>!/早餐|午餐|晚餐/.test(x.venue)).forEach(x=>{(other[x.venue]??=[]).push(x.vendor)});
+  if(lunch.length)parts.push("午餐 "+lunch.join("  "));
+  if(dinner.length)parts.push("晚餐 "+dinner.join("  "));
+  Object.entries(other).forEach(([venue,names])=>parts.push(venue+" "+names.join("  ")));
+  return parts.join("　");
+ });
+ $("textout").textContent=lines.join("\n\n")||"這個日期區間沒有排班資料。";
+}
 
 async function downloadCalendarPNG(){
  const value=$("am").value;
