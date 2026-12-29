@@ -653,9 +653,16 @@ async function flushPendingMarketRemovals(){
    if(bookingReadError)throw bookingReadError;
    if(remoteBookings?.length)throw new Error("雲端仍有排班資料，為保護紀錄，本次不會停用場次。請先處理排班後再重新確認。");
    const {data:updated,error}=await sb.from("market_sessions").update({is_active:false}).eq("id",item.sessionId).eq("is_active",true).select("id").maybeSingle();
-   if(error)throw error;if(!updated)throw new Error("雲端場次已被其他管理員變更或停用，請重新讀取雲端確認。");
-   pendingMarketRemovals=pendingMarketRemovals.filter(x=>x.sessionId!==item.sessionId);
-   if(!persistPendingMarketRemovals())return;
+   if(error)throw error;
+   if(!updated){
+    const {data:current,error:readError}=await sb.from("market_sessions").select("id,is_active").eq("id",item.sessionId).maybeSingle();
+    if(readError)throw readError;
+    if(!current||current.is_active!==false)throw new Error("雲端場次已被其他管理員變更，無法確認停用狀態；待辦已保留。");
+   }
+   const nextQueue=pendingMarketRemovals.filter(x=>x.sessionId!==item.sessionId);
+   try{localStorage.setItem("mm_pending_market_removals",JSON.stringify(nextQueue))}
+   catch(storageError){throw new Error("雲端已確認場次停用，但本機待辦紀錄尚未清除；下次連線會再次確認。")}
+   pendingMarketRemovals=nextQueue;
    cloudSessionsByVenue.delete(item.venue);
   }catch(err){$("cloudSyncStatus").textContent="市集「"+item.venue+"」待移除尚未完成："+(err.message||"請稍後重試")+"；待辦已保留，其他同步暫停。";return}
  }
