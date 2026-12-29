@@ -167,27 +167,37 @@ async function loadAdminUsers(){
 }
 $("refreshAdminUsers").onclick=loadAdminUsers;
 function venueLabel(marketName,sessionName){return sessionName==="一般場"?marketName:marketName+sessionName}
-function hasUnsyncedLocalChanges(){
- if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)return true;
+function getUnsyncedLocalChangeReasons(){
+ const reasons=[];
+ if(pendingCapacityChanges.length)reasons.push("尚有 "+pendingCapacityChanges.length+" 筆場次容量待同步");
+ if(pendingMarketSort)reasons.push("尚有市集排序待同步");
+ if(pendingMarketCreates.length)reasons.push("尚有 "+pendingMarketCreates.length+" 筆新增市集待同步");
+ if(pendingMarketRemovals.length)reasons.push("尚有 "+pendingMarketRemovals.length+" 筆市集移除待同步");
  const localIds=new Set(),baselineIds=new Set(cloudBookingBaseline.keys());
  for(const item of data){
   const id=String(item.id||"");
-  if(!id)return true;
+  if(!id){reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+(item.date||"未設定日期")+"」缺少雲端 ID");continue}
   localIds.add(id);
   const before=cloudBookingBaseline.get(id);
-  if(!before)return true;
+  if(!before){reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」尚無雲端基準");continue}
   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1,color:item.color||null};
-  if(Object.keys(desired).some(k=>desired[k]!==before[k]))return true;
+  const changed=Object.keys(desired).filter(k=>desired[k]!==before[k]);
+  if(changed.length)reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」欄位不同："+changed.join("、"));
  }
- for(const id of baselineIds)if(!localIds.has(id))return true;
+ for(const id of baselineIds)if(!localIds.has(id))reasons.push("雲端排班 "+id+" 在本機不存在，可能是待同步刪除");
  for(const rate of rates){
   const session=cloudSessionsByVenue.get(rate.name);
   if(!session)continue;
   const before=cloudRateBaseline.get(session.id);
-  if(!before||before.weekday!==(Number(rate.weekday)||0)||before.holiday!==(Number(rate.holiday)||0))return true;
+  if(!before){reasons.push("市集「"+rate.name+"」缺少雲端租金基準");continue}
+  const changed=[];
+  if(before.weekday!==(Number(rate.weekday)||0))changed.push("平日租金");
+  if(before.holiday!==(Number(rate.holiday)||0))changed.push("假日租金");
+  if(changed.length)reasons.push("市集「"+rate.name+"」"+changed.join("、")+"不同");
  }
- return false;
+ return [...new Set(reasons)];
 }
+function hasUnsyncedLocalChanges(){return getUnsyncedLocalChangeReasons().length>0;}
 async function loadCloudData(){
  let discardLocalChanges=false;
  if(cloudReady&&hasUnsyncedLocalChanges()){
@@ -277,8 +287,9 @@ function scheduleCloudRefresh(){
    $("cloudSyncStatus").textContent="雲端有更新；目前正在編輯或同步，稍後會自動讀取。";
    return;
   }
-  if(hasUnsyncedLocalChanges()){
-   $("cloudSyncStatus").textContent="雲端有更新；本機仍有未同步修改，為避免覆蓋資料，請先完成同步或手動確認重新讀取。";
+  const localReasons=getUnsyncedLocalChangeReasons();
+  if(localReasons.length){
+   $("cloudSyncStatus").textContent="雲端有更新；本機保護機制暫停自動覆蓋。待確認："+localReasons.slice(0,2).join("；")+(localReasons.length>2?"（另有 "+(localReasons.length-2)+" 項）":"");
    return;
   }
   await loadCloudData();
