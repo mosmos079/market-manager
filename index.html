@@ -153,12 +153,15 @@ async function loadAdminUsers(){
  if(!users?.length){out.textContent="目前沒有其他管理員帳號。";return}
  out.innerHTML=users.map(u=>'<div class="panel row between" style="align-items:center;gap:8px"><div style="min-width:0"><b>'+esc(u.display_name||"未設定名稱")+'</b><div class="muted">'+esc(u.role)+"｜"+(u.is_active?"啟用中":"尚未啟用")+'</div><small class="muted">'+esc(u.id)+'</small></div>'+(u.id===currentProfile.id?'<span class="muted">目前帳號</span>':'<button type="button" class="secondary" data-admin-id="'+esc(u.id)+'" data-admin-active="'+(!u.is_active)+'">'+(u.is_active?"停用":"啟用")+'</button>')+'</div>').join("");
  out.querySelectorAll("[data-admin-id]").forEach(btn=>btn.onclick=async()=>{
-  const id=btn.dataset.adminId,active=btn.dataset.adminActive==="true";
+  const id=btn.dataset.adminId,active=btn.dataset.adminActive==="true",expectedActive=!active;
   if(!confirm((active?"確定啟用":"確定停用")+"這個管理員？"))return;
   btn.disabled=true;
-  const {error}=await sb.from("profiles").update({is_active:active}).eq("id",id);
-  if(error){alert("更新失敗："+error.message);btn.disabled=false;return}
-  await loadAdminUsers();
+  try{
+   const {data:updated,error}=await sb.from("profiles").update({is_active:active}).eq("id",id).eq("is_active",expectedActive).select("id,is_active").maybeSingle();
+   if(error)throw error;
+   if(!updated)throw new Error("這個管理員的啟用狀態已被其他管理員變更，請重新整理清單後再試。");
+   await loadAdminUsers();
+  }catch(err){alert("管理員狀態更新失敗："+(err.message||"請稍後重試"));btn.disabled=false;}
  });
 }
 $("refreshAdminUsers").onclick=loadAdminUsers;
