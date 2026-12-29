@@ -185,6 +185,7 @@ async function loadAdminUsers(){
 }
 $("refreshAdminUsers").onclick=loadAdminUsers;
 function venueLabel(marketName,sessionName){return sessionName==="一般場"?marketName:marketName+sessionName}
+let cloudUnverifiedLocalBookingIds=new Set();
 function getUnsyncedLocalChangeReasons(){
  const reasons=[];
  if(pendingCapacityChanges.length)reasons.push("尚有 "+pendingCapacityChanges.length+" 筆場次容量待同步");
@@ -197,7 +198,9 @@ function getUnsyncedLocalChangeReasons(){
   if(!id){reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+(item.date||"未設定日期")+"」缺少雲端 ID");continue}
   localIds.add(id);
   const before=cloudBookingBaseline.get(id);
-  if(!before){reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」尚無雲端基準");continue}
+  // Unmatched local rows are quarantined during cloud reconciliation below.
+  // Keep them locally, but do not let them block unrelated cloud refreshes.
+  if(!before)continue;
   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1,color:item.color||null};
   const changed=Object.keys(desired).filter(k=>desired[k]!==before[k]);
   if(changed.length){const details=changed.map(k=>k==="vendor"?"攤商本機「"+(desired.vendor||"空白")+"」／雲端「"+(before.vendor||"空白")+"」":k==="color"?"顏色本機「"+(desired.color||"預設")+"」／雲端「"+(before.color||"預設")+"」":k+"本機「"+String(desired[k]??"空白")+"」／雲端「"+String(before[k]??"空白")+"」");reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」ID "+id.slice(0,8)+"… 不同："+details.join("；"));}
@@ -276,6 +279,7 @@ async function loadCloudData(){
     return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
    });
   });
+  cloudUnverifiedLocalBookingIds=new Set(localOnly.map(item=>String(item.id||"")).filter(Boolean));
   cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,color:row.color_override||null,version:Number(row.version)||1}]));
   const cloudData=(bookings||[]).map(row=>{
    const ses=sessionById.get(row.session_id);
@@ -303,7 +307,7 @@ async function loadCloudData(){
   refreshMarketViews();
   if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()});else queueCloudSync();
   status.textContent="雲端同步完成｜排班 "+cloudData.length+" 筆";
-  if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待同步";
+  if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待確認（保留本機、不自動上傳）";
  }catch(err){
   cloudReady=false;
   status.textContent="雲端讀取失敗："+(err.message||"請重新整理");
@@ -405,6 +409,7 @@ async function syncCloudData(){
   status.textContent="正在同步變更…";
   const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),nextBaseline=new Map(cloudBookingBaseline);
   for(const item of data){
+   if(cloudUnverifiedLocalBookingIds.has(String(item.id||"")))continue;
    const session=cloudSessionsByVenue.get(item.venue);
    if(!session)throw new Error("「"+item.venue+"」尚未建立雲端場次；本次變更保留在本機。");
    let id=String(item.id||"");
