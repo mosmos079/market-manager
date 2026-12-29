@@ -357,7 +357,20 @@ async function syncCloudData(){
     const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(created?.version)||1;
    }
   }
-  for(const row of rateRows){const existingRateId=cloudRateIdsBySession.get(row.session_id),result=existingRateId?await sb.from("rates").update({weekday_price:row.weekday_price,holiday_price:row.holiday_price}).eq("id",existingRateId):await sb.from("rates").insert(row);if(result.error)throw result.error;cloudRateBaseline.set(row.session_id,{weekday:row.weekday_price,holiday:row.holiday_price})}
+  for(const row of rateRows){
+   const existingRateId=cloudRateIdsBySession.get(row.session_id),before=cloudRateBaseline.get(row.session_id);
+   if(existingRateId&&before){
+    const {data:updated,error}=await sb.from("rates").update({weekday_price:row.weekday_price,holiday_price:row.holiday_price}).eq("id",existingRateId).eq("weekday_price",before.weekday).eq("holiday_price",before.holiday).select("id,weekday_price,holiday_price").maybeSingle();
+    if(error)throw error;
+    if(!updated)throw new Error("租金資料已被其他管理員修改。請重新讀取雲端後確認，避免覆蓋對方修改。");
+    cloudRateBaseline.set(row.session_id,{weekday:Number(updated.weekday_price)||0,holiday:Number(updated.holiday_price)||0});
+   }else{
+    const {data:created,error}=await sb.from("rates").insert(row).select("id,session_id,weekday_price,holiday_price").single();
+    if(error)throw error;
+    cloudRateIdsBySession.set(row.session_id,created.id);
+    cloudRateBaseline.set(row.session_id,{weekday:Number(created.weekday_price)||0,holiday:Number(created.holiday_price)||0});
+   }
+  }
   cloudBookingBaseline=nextBaseline;cloudKnownBookingIds=currentIds;
   cloudBookingSlots=new Map([...cloudBookingSlots,...rows.map(x=>[x.id,x.slot_number])]);
   localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));
@@ -436,7 +449,7 @@ n.addEventListener("input",()=>{if(n.value.trim())n.setAttribute("list","vendorN
  if(b)e.querySelector(".delete-booking").onclick=()=>{if(confirm("刪除這筆排班？")){pendingBookingDeletes.add(String(b.id));try{localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]))}catch(err){pendingBookingDeletes.delete(String(b.id));alert("刪除未執行：無法安全保存待同步刪除紀錄。"+(err.message||""));return}data=data.filter(x=>x.id!==b.id);if(save())draw()}};
  n.focus();
 }
-function ratesUI(){$("ratebox").innerHTML=rates.map((r,i)=>'<div class="panel"><b>'+r.name+'</b><div class="row"><label>平日 <input type="number" data-r="'+i+'|weekday" value="'+r.weekday+'"></label><label>假日 <input type="number" data-r="'+i+'|holiday" value="'+r.holiday+'"></label></div></div>').join("");$("ratebox").querySelectorAll("[data-r]").forEach(x=>x.onchange=()=>{let [i,k]=x.dataset.r.split("|");rates[i][k]=+x.value})}
+function ratesUI(){$("ratebox").innerHTML=rates.map((r,i)=>'<div class="panel"><b>'+r.name+'</b><div class="row"><label>平日 <input type="number" min="0" data-r="'+i+'|weekday" value="'+r.weekday+'"></label><label>假日 <input type="number" min="0" data-r="'+i+'|holiday" value="'+r.holiday+'"></label></div></div>').join("");$("ratebox").querySelectorAll("[data-r]").forEach(x=>x.onchange=()=>{let [i,k]=x.dataset.r.split("|"),value=Number(x.value);if(!Number.isFinite(value)||value<0){alert("租金請輸入不小於 0 的數字。");ratesUI();return}const previous=rates[Number(i)][k];rates[Number(i)][k]=value;if(!save()){rates[Number(i)][k]=previous;ratesUI();return} $("cloudSyncStatus").textContent="租金修改已儲存至本機，正在同步雲端…"})}
 function renderMarkets(){
  $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><div><b>'+String(i+1)+'. '+esc(v[0])+'</b><label>攤位數 <input type="number" min="1" max="100" value="'+v[1]+'" data-capacity="'+i+'" style="width:76px"></label></div><span><button class="secondary" data-up="'+i+'" '+(i===0?'disabled':'')+'>上移 ↑</button> <button class="secondary" data-down="'+i+'" '+(i===V.length-1?'disabled':'')+'>下移 ↓</button> <button class="secondary" data-remove="'+i+'">移除</button></span></div>').join("");
  $("marketList").querySelectorAll("[data-capacity]").forEach(input=>input.onchange=()=>updateMarketCapacity(Number(input.dataset.capacity),Number(input.value)));
@@ -460,9 +473,12 @@ async function updateMarketCapacity(i,newCapacity){
   if(!navigator.onLine){alert("目前離線，無法修改雲端攤位數量。");renderMarkets();return}
   const session=cloudSessionsByVenue.get(market[0]);
   if(!session){alert("找不到雲端場次，未修改容量。");renderMarkets();return}
-  const {error}=await sb.from("market_sessions").update({capacity:newCapacity}).eq("id",session.id);
-  if(error){alert("雲端修改容量失敗："+error.message);renderMarkets();return}
-  session.capacity=newCapacity;
+  try{
+   const {data:updated,error}=await sb.from("market_sessions").update({capacity:newCapacity}).eq("id",session.id).eq("capacity",Number(session.capacity)).eq("is_active",true).select("id,capacity").maybeSingle();
+   if(error)throw error;
+   if(!updated)throw new Error("場次容量已被其他管理員修改，請重新讀取雲端後再試。");
+   session.capacity=Number(updated.capacity);
+  }catch(err){alert("雲端修改容量失敗："+(err.message||"請稍後重試"));renderMarkets();return}
  }
  V[i][1]=newCapacity;
  if(save())refreshMarketViews();else V[i][1]=previous;
