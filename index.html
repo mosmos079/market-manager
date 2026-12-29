@@ -287,6 +287,11 @@ function subscribeCloudChanges(){
  cloudRealtimeChannel=sb.channel("market-manager-shared-"+cloudUserId)
   .on("postgres_changes",{event:"*",schema:"public",table:"bookings"},()=>markChanged("排班"))
   .on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>markChanged("租金"))
+  .on("postgres_changes",{event:"*",schema:"public",table:"markets"},()=>markChanged("市集"))
+  .on("postgres_changes",{event:"*",schema:"public",table:"market_sessions"},()=>markChanged("場次"))
+  .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>{
+   if(currentProfile?.role==="owner")loadAdminUsers();
+  })
   .subscribe((status)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")$("cloudSyncStatus").textContent="即時通知連線中斷；仍可手動重新讀取雲端。"});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloudRefreshPending)scheduleCloudRefresh()});
