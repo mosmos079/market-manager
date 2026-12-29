@@ -334,9 +334,6 @@ function subscribeCloudChanges(){
   .on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>markChanged("租金"))
   .on("postgres_changes",{event:"*",schema:"public",table:"markets"},()=>markChanged("市集"))
   .on("postgres_changes",{event:"*",schema:"public",table:"market_sessions"},()=>markChanged("場次"))
-  .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>{
-   if(currentProfile?.role==="owner")loadAdminUsers();
-  })
   .subscribe((status,err)=>{
    if(status==="SUBSCRIBED"){
     $("cloudRealtimeDiagnostic").textContent="即時通知診斷：連線成功（SUBSCRIBED）。";
