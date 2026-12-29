@@ -257,7 +257,7 @@ async function loadCloudData(){
   localStorage.setItem("mm_rates",JSON.stringify(rates));
   localStorage.setItem("mm_venues",JSON.stringify(V));
   refreshMarketViews();
-  if(pendingCapacityChanges.length)flushPendingCapacityChanges();
+  if(pendingCapacityChanges.length)flushPendingCapacityChanges().then(()=>{if(!pendingCapacityChanges.length)queueCloudSync()});else queueCloudSync();
   status.textContent="雲端同步完成｜排班 "+cloudData.length+" 筆";
   if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待同步";
  }catch(err){
@@ -911,5 +911,5 @@ $("checkCloudData").onclick=async()=>{
 $("zoomOut").onclick=()=>changeBoardZoom(-.1);$("zoomIn").onclick=()=>changeBoardZoom(.1);$("zoomReset").onclick=()=>{boardZoom=1;applyBoardZoom()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
 $("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
-window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>queueCloudSync())}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班與租金的本機變更會在恢復網路後重試。市集新增、場次容量／排序／移除等結構性操作目前不支援離線排隊，請連線後再操作。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
+window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>{if(!pendingCapacityChanges.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班與租金的本機變更會在恢復網路後重試。市集新增、場次容量／排序／移除等結構性操作目前不支援離線排隊，請連線後再操作。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 </script></html>
