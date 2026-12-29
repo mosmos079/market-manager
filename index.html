@@ -142,7 +142,7 @@ $("logoutButton").onclick=async()=>{await sb.auth.signOut();$("authGate").style.
 (async()=>{const {data,error}=await sb.auth.getSession();if(error){authMessage(error.message);return}await verifySession(data.session)})();
 sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recoveryMode){showRecovery();return}setTimeout(()=>verifySession(session),0)});
 const DEFAULT_V=[["奇岩",7,700,550],["唭哩岸",5,800,800],["唭哩岸早餐",3,0,0],["唭哩岸晚餐",5,850,850],["芝山",4,0,0],["天母午餐",2,0,0],["天母晚餐",3,850,850],["東新",2,0,0],["直敬",3,0,0]];let V=DEFAULT_V.map(v=>v.slice()),data=[],rates=V.map(v=>({name:v[0],weekday:v[2],holiday:v[3]}));try{data=JSON.parse(localStorage.getItem("mm_bookings")||"[]");V=JSON.parse(localStorage.getItem("mm_venues")||"null")||V;rates=JSON.parse(localStorage.getItem("mm_rates")||"null")||rates}catch(e){}
-let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false;
+let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false,cloudRefreshTimer=null;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>new Date(s+"T12:00:00"),monday=s=>{let d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},fmt=s=>{let d=dt(s);return (d.getMonth()+1)+"/"+d.getDate()},fee=(v,d)=>Number(rates.find(x=>x.name===v)?.[[0,6].includes(dt(d).getDay())?"holiday":"weekday"]||0),save=()=>{try{localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));localStorage.setItem("mm_venues",JSON.stringify(V));if(cloudReady)queueCloudSync();return true}catch(e){alert("儲存失敗，請使用 HTTPS 網址開啟。");return false}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 async function loadAdminUsers(){
@@ -252,14 +252,38 @@ async function loadCloudData(){
   status.textContent="雲端讀取失敗："+(err.message||"請重新整理");
  }
 }
+function scheduleCloudRefresh(){
+ if(!cloudReady||!cloudRefreshPending)return;
+ clearTimeout(cloudRefreshTimer);
+ cloudRefreshTimer=setTimeout(async()=>{
+  if(!cloudReady||!cloudRefreshPending)return;
+  if(!navigator.onLine){$("cloudSyncStatus").textContent="雲端有更新；目前離線，恢復連線後會自動讀取。";return}
+  if(document.hidden||cloudSyncBusy||document.querySelector(".editor")){
+   $("cloudSyncStatus").textContent="雲端有更新；目前正在編輯或同步，稍後會自動讀取。";
+   return;
+  }
+  if(hasUnsyncedLocalChanges()){
+   $("cloudSyncStatus").textContent="雲端有更新；本機仍有未同步修改，為避免覆蓋資料，請先完成同步或手動確認重新讀取。";
+   return;
+  }
+  await loadCloudData();
+ },700);
+}
 function subscribeCloudChanges(){
  if(!cloudReady||!cloudUserId)return;
  if(cloudRealtimeChannel){sb.removeChannel(cloudRealtimeChannel);cloudRealtimeChannel=null}
+ const markChanged=kind=>{
+  cloudRefreshPending=true;
+  $("cloudSyncStatus").textContent="偵測到雲端"+kind+"更新，準備自動同步…";
+  scheduleCloudRefresh();
+ };
  cloudRealtimeChannel=sb.channel("market-manager-shared-"+cloudUserId)
-  .on("postgres_changes",{event:"*",schema:"public",table:"bookings"},()=>{cloudRefreshPending=true;$("cloudSyncStatus").textContent="雲端排班有更新；點「重新讀取雲端」取得最新資料。"})
-  .on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>{cloudRefreshPending=true;$("cloudSyncStatus").textContent="雲端租金有更新；點「重新讀取雲端」取得最新資料。"})
-  .subscribe((status)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")$("cloudSyncStatus").textContent="即時通知未啟用；仍可手動重新讀取雲端。"});
+  .on("postgres_changes",{event:"*",schema:"public",table:"bookings"},()=>markChanged("排班"))
+  .on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>markChanged("租金"))
+  .subscribe((status)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")$("cloudSyncStatus").textContent="即時通知連線中斷；仍可手動重新讀取雲端。"});
 }
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloudRefreshPending)scheduleCloudRefresh()});
+
 $("refreshCloudButton").onclick=async()=>{
  if(!navigator.onLine){$("cloudSyncStatus").textContent="目前離線，無法讀取雲端。";return}
  if(cloudSyncBusy){$("cloudSyncStatus").textContent="同步進行中，請稍後再讀取。";return}
@@ -316,7 +340,7 @@ async function syncCloudData(){
   localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));
   status.textContent="雲端同步完成｜排班 "+cloudBookingBaseline.size+" 筆"+(rows.length?"｜本次更新 "+rows.length+" 筆":"");
  }catch(err){status.textContent="同步未完成（本機已保留）："+(err.message||"請稍後重試")}
- finally{cloudSyncBusy=false;if(cloudSyncAgain){cloudSyncAgain=false;queueCloudSync()}}
+ finally{cloudSyncBusy=false;if(cloudSyncAgain){cloudSyncAgain=false;queueCloudSync()}else if(cloudRefreshPending)scheduleCloudRefresh()}
 }
 const marketColorPalette=[["#D66D91","#FCEAF1"],["#4F91A6","#E8F4F7"],["#8A9B58","#F0F4E6"],["#A17AB5","#F3ECF7"],["#D18A4A","#FBF0E4"],["#6488B8","#EBF1FA"],["#B56F66","#F8EEEC"],["#599B83","#EAF5F0"]];
 function marketGroupName(label){return cloudSessionsByVenue.get(label)?.marketName||label}
