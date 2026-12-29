@@ -421,13 +421,37 @@ function removeMarket(i){
  V.splice(i,1);rates=rates.filter(r=>r.name!==venue[0]);
  if(save())refreshMarketViews();
 }
-function addMarket(){
+async function addMarket(){
  let name=$("newMarketName").value.trim(),cap=Number($("newMarketCap").value),weekday=Number($("newMarketWeekday").value)||0,holiday=Number($("newMarketHoliday").value)||0;
  if(!name)return alert("請輸入市集名稱");
  if(V.some(v=>v[0]===name))return alert("這個市集名稱已存在");
  if(!Number.isInteger(cap)||cap<1||cap>100)return alert("每日容量請輸入 1～100 的整數");
+ if(cloudReady){
+  if(!navigator.onLine)return alert("目前離線，無法建立雲端場次。請恢復網路後再新增。");
+  const button=$("addMarket");button.disabled=true;button.textContent="建立雲端場次中…";
+  let createdMarket=null,createdSession=null;
+  try{
+   const {data:existingMarkets,error:marketReadError}=await sb.from("markets").select("sort_order").eq("is_active",true).order("sort_order",{ascending:false}).limit(1);
+   if(marketReadError)throw marketReadError;
+   const marketSort=(Number(existingMarkets?.[0]?.sort_order)||0)+1;
+   const {data:market,error:marketError}=await sb.from("markets").insert({name,sort_order:marketSort,is_active:true}).select("id,name,sort_order,is_active").single();
+   if(marketError)throw marketError;createdMarket=market;
+   const {data:session,error:sessionError}=await sb.from("market_sessions").insert({market_id:market.id,name:"一般場",capacity:cap,sort_order:1,is_active:true}).select("id,market_id,name,capacity,sort_order,is_active").single();
+   if(sessionError)throw sessionError;createdSession=session;
+   const {data:rate,error:rateError}=await sb.from("rates").insert({session_id:session.id,weekday_price:weekday,holiday_price:holiday}).select("id,session_id,weekday_price,holiday_price").single();
+   if(rateError)throw rateError;
+   cloudSessionsByVenue.set(name,session);cloudRateIdsBySession.set(session.id,rate.id);cloudRateBaseline.set(session.id,{weekday,holiday});
+   V.push([name,cap,weekday,holiday]);rates.push({name,weekday,holiday});
+   $("newMarketName").value="";refreshMarketViews();$("cloudSyncStatus").textContent="新市集與場次已建立並儲存至雲端。";alert("已新增市集："+name);
+  }catch(err){
+   if(createdSession){const {error}=await sb.from("market_sessions").delete().eq("id",createdSession.id);if(error)console.error("回復新增場次失敗",error)}
+   if(createdMarket){const {error}=await sb.from("markets").delete().eq("id",createdMarket.id);if(error)console.error("回復新增市集失敗",error)}
+   alert("雲端新增市集失敗，沒有加入本機場次。原因："+(err.message||"請稍後重試"));
+  }finally{button.disabled=false;button.textContent="新增市集"}
+  return;
+ }
  V.push([name,cap,weekday,holiday]);rates.push({name,weekday,holiday});
- if(save()){ $("newMarketName").value="";refreshMarketViews();alert("已新增市集："+name)}
+ if(save()){$("newMarketName").value="";refreshMarketViews();alert("已新增市集："+name)}
 }
 function vacancy(){let s=$("vs").value,e=$("ve").value,h=[],selected=$("vacancyVenue").value;if(!s||!e)return;for(let d=dt(s);iso(d)<=e;d.setDate(d.getDate()+1))V.filter(v=>selected==="all"||v[0]===selected).forEach(v=>{let n=v[1]-data.filter(x=>x.date===iso(d)&&x.venue===v[0]).length;if(n>0)h.push('<tr><td>'+fmt(iso(d))+'</td><td>'+v[0]+'</td><td>'+n+'</td></tr>')});$("vac").innerHTML='<table>'+h.join("")+'</table>'}
 function search(){let q=$("q").value.trim();let a=data.filter(x=>x.vendor.includes(q));$("results").innerHTML=q?'<table>'+a.map(x=>'<tr><td>'+x.date+'</td><td>'+x.venue+'</td><td>$'+x.fee+'</td><td>'+(x.paid?'已繳':'未繳')+'</td></tr>').join("")+'</table>':''}
