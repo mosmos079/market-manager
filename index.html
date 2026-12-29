@@ -182,7 +182,7 @@ function getUnsyncedLocalChangeReasons(){
   if(!before){reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」尚無雲端基準");continue}
   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1,color:item.color||null};
   const changed=Object.keys(desired).filter(k=>desired[k]!==before[k]);
-  if(changed.length)reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」欄位不同："+changed.join("、"));
+  if(changed.length){const details=changed.map(k=>k==="vendor"?"攤商本機「"+(desired.vendor||"空白")+"」／雲端「"+(before.vendor||"空白")+"」":k==="color"?"顏色本機「"+(desired.color||"預設")+"」／雲端「"+(before.color||"預設")+"」":k+"本機「"+String(desired[k]??"空白")+"」／雲端「"+String(before[k]??"空白")+"」");reasons.push("排班「"+(item.vendor||"未命名攤商")+"／"+item.date+"」ID "+id.slice(0,8)+"… 不同："+details.join("；"));}
  }
  for(const id of baselineIds)if(!localIds.has(id))reasons.push("雲端排班 "+id+" 在本機不存在，可能是待同步刪除");
  for(const rate of rates){
