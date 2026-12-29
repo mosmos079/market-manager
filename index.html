@@ -328,6 +328,13 @@ async function syncCloudData(){
    nextBaseline.set(id,{...desired,version:before?.version||1});
   }
   for(const r of rates){const session=cloudSessionsByVenue.get(r.name);if(!session)continue;const desired={weekday:Number(r.weekday)||0,holiday:Number(r.holiday)||0},before=cloudRateBaseline.get(session.id);if(!before||before.weekday!==desired.weekday||before.holiday!==desired.holiday)rateRows.push({session_id:session.id,weekday_price:desired.weekday,holiday_price:desired.holiday})}
+  for(const [id,before] of cloudBookingBaseline){
+   if(currentIds.has(id))continue;
+   const {data:deleted,error}=await sb.from("bookings").delete().eq("id",id).eq("version",before.version).select("id").maybeSingle();
+   if(error)throw error;
+   if(!deleted)throw new Error("資料衝突：準備刪除的排班已被另一位管理員修改。請重新讀取雲端後確認。");
+   nextBaseline.delete(id);
+  }
   for(const row of rows){
    const before=cloudBookingBaseline.get(row.id);
    if(before){
