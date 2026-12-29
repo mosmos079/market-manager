@@ -247,6 +247,7 @@ async function loadCloudData(){
   for(const item of data)if(item.venue==="唭哩岸晚餐")item.fee=850;
   V=nextV;
   rates=nextRates;
+  for(const pending of pendingMarketCreates){if(!V.some(v=>v[0]===pending.name)){V.push([pending.name,Number(pending.capacity),Number(pending.weekday)||0,Number(pending.holiday)||0]);rates.push({name:pending.name,weekday:Number(pending.weekday)||0,holiday:Number(pending.holiday)||0})}}
   for(const pending of pendingCapacityChanges){const local=V.find(v=>v[0]===pending.venue);const session=cloudSessionsByVenue.get(pending.venue);if(local&&session&&session.id===pending.sessionId)local[1]=Number(pending.desired)}
   cloudKnownBookingIds=new Set((bookings||[]).map(x=>x.id));
   cloudUserId=user.id;
