@@ -885,48 +885,50 @@ async function downloadCalendarPNG(){
  const value=$("am").value;
  if(!value)return alert("請先選擇月份");
  if(!$("out").querySelector(".month-sheet"))attendance();
- const source=$("out").querySelectorAll(".month-sheet");
+ const source=[...$("out").querySelectorAll(".month-sheet")];
  if(!source.length)return alert("請先產生月曆圖表");
  if(typeof window.html2canvas!=="function")return alert("圖片匯出元件尚未載入，請重新整理頁面後再試。");
- const [,monthText]=value.split("-");
- const year=Number(value.slice(0,4)),month=Number(monthText);
- const days=new Date(year,month,0).getDate();
- const tableWidth=105+days*110;
- const stage=document.createElement("div");stage.id="pngExportStage";
- const title=document.createElement("h1");title.textContent="市集每月排班表｜"+value;title.style.cssText="width:"+tableWidth+"px;font-size:26px;text-align:center;color:#a94e70;margin:0 0 18px;font-weight:800;box-sizing:border-box";
- stage.appendChild(title);
- source.forEach(sheet=>{
-  const clone=sheet.cloneNode(true);
-  clone.style.cssText="display:block;overflow:visible;width:"+(tableWidth+22)+"px;min-width:"+(tableWidth+22)+"px;max-width:none;border:1px solid #eadfe4;border-radius:8px;padding:10px;background:#fff;margin:0 0 18px;box-sizing:border-box";
-  const table=clone.querySelector(".month-table");
-  if(table){
-   table.style.cssText="display:table;border-collapse:collapse;width:"+tableWidth+"px;min-width:"+tableWidth+"px;max-width:none;table-layout:fixed;font-size:12px";
-   table.querySelectorAll("tr").forEach(row=>{
-    Array.from(row.children).forEach((cell,index)=>{
-     cell.style.position="static";cell.style.width=(index===0?105:110)+"px";cell.style.minWidth=(index===0?105:110)+"px";cell.style.maxWidth=(index===0?105:110)+"px";cell.style.padding="6px";cell.style.whiteSpace="normal";cell.style.border="1px solid #eadfe4";cell.style.textAlign="center";cell.style.boxSizing="border-box";
-    });
-   });
-   table.querySelectorAll("th").forEach(cell=>cell.style.background="#f8eef2");
-   table.querySelectorAll(".lunch td").forEach(cell=>cell.style.background="#e9f6ee");
-   table.querySelectorAll(".dinner td").forEach(cell=>cell.style.background="#fff0d9");
-  }
-  const heading=clone.querySelector("h3");if(heading)heading.style.cssText="font-size:18px;margin:0 0 8px;color:#a94e70";
-  stage.appendChild(clone);
- });
- stage.style.cssText="position:fixed;left:0;top:0;width:"+(tableWidth+62)+"px;min-width:"+(tableWidth+62)+"px;box-sizing:border-box;padding:20px;background:#fff;color:#342a30;font-family:Arial,'Noto Sans TC',sans-serif;z-index:2147483647;pointer-events:none";
- document.body.appendChild(stage);
- const btn=$("downloadPNG");btn.disabled=true;const oldText=btn.textContent;btn.textContent="圖片產生中…";
+ const btn=$("downloadPNG"),oldText=btn.textContent;
+ btn.disabled=true;btn.textContent="兩張 PNG 產生中…";
+ const selected=$("calendarVenue").value||"all";
+ const venueName=selected==="all"?"全部場地":selected;
+ const downloaded=[];
  try{
   await document.fonts.ready;
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const canvas=await window.html2canvas(stage,{backgroundColor:"#ffffff",scale:1.5,useCORS:true,logging:false,windowWidth:tableWidth+100,windowHeight:Math.max(window.innerHeight,stage.scrollHeight),scrollX:0,scrollY:0});
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("圖片轉檔失敗")),"image/png"));
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  const selected=$("calendarVenue").value||"all";
-  a.href=url;a.download="市集月曆_"+value+"_"+(selected==="all"?"全部場地":selected)+".png";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
- }catch(err){console.error(err);alert("圖片產生失敗："+(err.message||"請稍後再試"))}
- finally{stage.remove();btn.disabled=false;btn.textContent=oldText}
+  for(let index=0;index<source.length;index++){
+   const clone=source[index].cloneNode(true);
+   const table=clone.querySelector(".month-table");
+   const columnCount=table?table.querySelectorAll("thead th").length:16;
+   const tableWidth=105+(columnCount-1)*110;
+   clone.style.cssText="display:block;overflow:visible;width:"+(tableWidth+22)+"px;min-width:"+(tableWidth+22)+"px;max-width:none;border:1px solid #eadfe4;border-radius:8px;padding:10px;background:#fff;margin:0;box-sizing:border-box";
+   if(table){
+    table.style.cssText="display:table;border-collapse:collapse;width:"+tableWidth+"px;min-width:"+tableWidth+"px;max-width:none;table-layout:fixed;font-size:12px";
+    table.querySelectorAll("tr").forEach(row=>{
+     Array.from(row.children).forEach((cell,col)=>{
+      cell.style.position="static";cell.style.width=(col===0?105:110)+"px";cell.style.minWidth=(col===0?105:110)+"px";cell.style.maxWidth=(col===0?105:110)+"px";cell.style.padding="6px";cell.style.whiteSpace="normal";cell.style.border="1px solid #eadfe4";cell.style.textAlign="center";cell.style.boxSizing="border-box";
+     });
+    });
+    table.querySelectorAll("th").forEach(cell=>cell.style.background="#f8eef2");
+    table.querySelectorAll(".lunch td").forEach(cell=>cell.style.background="#e9f6ee");
+    table.querySelectorAll(".dinner td").forEach(cell=>cell.style.background="#fff0d9");
+   }
+   const heading=clone.querySelector("h3");if(heading)heading.style.cssText="font-size:18px;margin:0 0 8px;color:#a94e70";
+   const stage=document.createElement("div");
+   stage.style.cssText="position:fixed;left:0;top:0;width:"+(tableWidth+62)+"px;box-sizing:border-box;padding:20px;background:#fff;color:#342a30;font-family:Arial,'Noto Sans TC',sans-serif;z-index:2147483647;pointer-events:none";
+   const title=document.createElement("h1");title.textContent="市集每月排班表｜"+value+"｜"+(index===0?"上半月":"下半月");title.style.cssText="width:"+tableWidth+"px;font-size:24px;text-align:center;color:#a94e70;margin:0 0 14px;font-weight:800;box-sizing:border-box";
+   stage.appendChild(title);stage.appendChild(clone);document.body.appendChild(stage);
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const canvas=await window.html2canvas(stage,{backgroundColor:"#ffffff",scale:1.5,useCORS:true,logging:false,windowWidth:tableWidth+100,windowHeight:Math.max(window.innerHeight,stage.scrollHeight),scrollX:0,scrollY:0});
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("圖片轉檔失敗")),"image/png"));
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="市集月曆_"+value+"_"+venueName+"_"+(index===0?"上半月_1-15日":"下半月_16-"+Number(value.slice(5,7) ? new Date(Number(value.slice(0,4)),Number(value.slice(5,7)),0).getDate() : 31)+"日")+".png";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   downloaded.push(index+1);stage.remove();
+   await new Promise(resolve=>setTimeout(resolve,350));
+  }
+  if(source.length>2)alert("已輸出 "+downloaded.length+" 張圖表。");
+ }catch(err){console.error(err);alert("PNG 圖片產生失敗："+(err.message||"請稍後再試"))}
+ finally{document.querySelectorAll("body > div").forEach(node=>{if(node.style.position==="fixed"&&node.querySelector(".month-sheet"))node.remove()});btn.disabled=false;btn.textContent=oldText}
 }
 
 function attendance(){
