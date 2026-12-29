@@ -163,27 +163,6 @@ const DEFAULT_V=[["奇岩",7,700,550],["唭哩岸",5,800,800],["唭哩岸早餐"
 let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false,cloudRefreshTimer=null,cloudRealtimeReconnectTimer=null,cloudLastRealtimeEventAt=0,cloudLastRealtimeKind="";let pendingBookingDeletes=new Set(),pendingCapacityChanges=[],pendingMarketSort=null,pendingMarketCreates=[],pendingMarketRemovals=[];try{pendingBookingDeletes=new Set(JSON.parse(localStorage.getItem("mm_pending_booking_deletes")||"[]").map(String))}catch(_){pendingBookingDeletes=new Set()}try{const saved=JSON.parse(localStorage.getItem("mm_pending_capacity_changes")||"[]");pendingCapacityChanges=Array.isArray(saved)?saved.filter(x=>x&&typeof x.venue==="string"&&typeof x.sessionId==="string"&&Number.isInteger(Number(x.before))&&Number.isInteger(Number(x.desired))):[]}catch(_){pendingCapacityChanges=[]}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_sort")||"null");pendingMarketSort=saved&&Array.isArray(saved.items)?saved:null}catch(_){pendingMarketSort=null}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_creates")||"[]");pendingMarketCreates=Array.isArray(saved)?saved.filter(x=>x&&typeof x.name==="string"&&Number.isInteger(Number(x.capacity))):[]}catch(_){pendingMarketCreates=[]}try{const saved=JSON.parse(localStorage.getItem("mm_pending_market_removals")||"[]");pendingMarketRemovals=Array.isArray(saved)?saved.filter(x=>x&&typeof x.venue==="string"&&typeof x.sessionId==="string"):[]}catch(_){pendingMarketRemovals=[]}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>new Date(s+"T12:00:00"),monday=s=>{let d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},fmt=s=>{let d=dt(s);return (d.getMonth()+1)+"/"+d.getDate()},fee=(v,d)=>Number(rates.find(x=>x.name===v)?.[[0,6].includes(dt(d).getDay())?"holiday":"weekday"]||0),save=()=>{try{localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));localStorage.setItem("mm_venues",JSON.stringify(V));if(cloudReady)queueCloudSync();return true}catch(e){alert("儲存失敗，請使用 HTTPS 網址開啟。");return false}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-async function loadAdminUsers(){
- if(currentProfile?.role!=="owner")return;
- const out=$("adminUsersResult");out.textContent="正在載入…";
- const {data:users,error}=await sb.from("profiles").select("id,display_name,role,is_active,created_at").order("created_at",{ascending:true});
- if(error){out.textContent="讀取失敗："+error.message;return}
- if(!users?.length){out.textContent="目前沒有其他管理員帳號。";return}
- out.innerHTML=users.map(u=>'<div class="panel row between" style="align-items:center;gap:8px"><div style="min-width:0"><b>'+esc(u.display_name||"未設定名稱")+'</b><div class="muted">'+esc(u.role)+"｜"+(u.is_active?"啟用中":"尚未啟用")+'</div><small class="muted">'+esc(u.id)+'</small></div>'+(u.id===currentProfile.id?'<span class="muted">目前帳號</span>':'<button type="button" class="secondary" data-admin-id="'+esc(u.id)+'" data-admin-active="'+(!u.is_active)+'">'+(u.is_active?"停用":"啟用")+'</button>')+'</div>').join("");
- out.querySelectorAll("[data-admin-id]").forEach(btn=>btn.onclick=async()=>{
-  const id=btn.dataset.adminId,active=btn.dataset.adminActive==="true",expectedActive=!active;
-  if(!confirm((active?"確定啟用":"確定停用")+"這個管理員？"))return;
-  if(!navigator.onLine){alert("目前離線，管理員狀態變更尚不支援離線排隊。請恢復網路後再試；雲端及其他裝置資料不會變更。");return}
-  btn.disabled=true;
-  try{
-   const {data:updated,error}=await sb.from("profiles").update({is_active:active}).eq("id",id).eq("is_active",expectedActive).select("id,is_active").maybeSingle();
-   if(error)throw error;
-   if(!updated)throw new Error("這個管理員的啟用狀態已被其他管理員變更，請重新整理清單後再試。");
-   await loadAdminUsers();
-  }catch(err){alert("管理員狀態更新失敗："+(err.message||"請稍後重試"));btn.disabled=false;}
- });
-}
-$("refreshAdminUsers").onclick=loadAdminUsers;
 function venueLabel(marketName,sessionName){return sessionName==="一般場"?marketName:marketName+sessionName}
 let cloudUnverifiedLocalBookingIds=new Set();
 function getUnsyncedLocalChangeReasons(){
@@ -592,7 +571,7 @@ async function renameMarket(i){
   if((matches||[]).some(x=>x.id!==session.market_id))throw new Error("雲端已存在相同名稱的市集。");
   const {data:updated,error}=await sb.from("markets").update({name}).eq("id",session.market_id).eq("name",oldName).eq("is_active",true).select("id,name").maybeSingle();
   if(error)throw error;
-  if(!updated)throw new Error("市集名稱已被其他管理員修改，請重新讀取雲端後再試。");
+  if(!updated)throw new Error("市集名稱已被其他裝置修改，請重新讀取雲端後再試。");
   const nextSessionMap=new Map();
   for(const [label,item] of cloudSessionsByVenue){const nextLabel=label===oldName?name:label;nextSessionMap.set(nextLabel,item.market_id===session.market_id?{...item,marketName:name}:item)}
   cloudSessionsByVenue=nextSessionMap;
@@ -626,7 +605,7 @@ async function flushPendingCapacityChanges(){
    if(!confirmed){
     const {data:current,error:readError}=await sb.from("market_sessions").select("id,capacity,is_active").eq("id",pending.sessionId).maybeSingle();
     if(readError)throw readError;
-    if(!current||current.is_active!==true||Number(current.capacity)!==Number(pending.desired))throw new Error("雲端容量已被其他管理員修改，為避免覆蓋，本次停止同步。");
+    if(!current||current.is_active!==true||Number(current.capacity)!==Number(pending.desired))throw new Error("雲端容量已被其他裝置修改，為避免覆蓋，本次停止同步。");
     confirmed=current;
    }
    session.capacity=Number(confirmed.capacity);
@@ -667,7 +646,7 @@ async function updateMarketCapacity(i,newCapacity){
   try{
    const {data:updated,error}=await sb.from("market_sessions").update({capacity:newCapacity}).eq("id",session.id).eq("capacity",Number(session.capacity)).eq("is_active",true).select("id,capacity").maybeSingle();
    if(error)throw error;
-   if(!updated)throw new Error("場次容量已被其他管理員修改，請重新讀取雲端後再試。");
+   if(!updated)throw new Error("場次容量已被其他裝置修改，請重新讀取雲端後再試。");
    session.capacity=Number(updated.capacity);
   }catch(err){alert("雲端修改容量失敗："+(err.message||"請稍後重試"));renderMarkets();return}
  }
@@ -693,7 +672,7 @@ async function flushPendingMarketSort(){
    item.currentSortOrder=Number(confirmed.sort_order);
    if(!persistPendingMarketSort())throw new Error("排序進度已在雲端更新，但本機待辦進度儲存失敗；下次重試會先核對雲端狀態。");
   };
-  for(const item of queue.items)await applySort(item,item.temporarySortOrder,"「"+item.label+"」排序已被其他管理員修改，停止同步並保留待辦。");
+  for(const item of queue.items)await applySort(item,item.temporarySortOrder,"「"+item.label+"」排序已被其他裝置修改，停止同步並保留待辦。");
   for(const item of queue.items)await applySort(item,item.desiredSortOrder,"「"+item.label+"」排序發生衝突，停止同步並保留待辦。");
   for(const item of queue.items){const session=cloudSessionsByVenue.get(item.label);if(session)session.sort_order=item.desiredSortOrder}
   pendingMarketSort=null;
@@ -718,7 +697,7 @@ async function moveMarket(i,step){
  const changed=[];
  const rollback=async()=>{let failed=false;for(const item of [...changed].reverse()){if(item.currentSortOrder===item.previousSortOrder)continue;try{const {data:restored,error}=await sb.from("market_sessions").update({sort_order:item.previousSortOrder}).eq("id",item.id).eq("sort_order",item.currentSortOrder).select("id,sort_order").maybeSingle();if(error||!restored){failed=true;continue}item.currentSortOrder=Number(restored.sort_order)}catch(_){failed=true}}return !failed};
  try{
-  for(let index=0;index<ordered.length;index++){const item=ordered[index],temporary=10000+index+1;const {data:updated,error}=await sb.from("market_sessions").update({sort_order:temporary}).eq("id",item.id).eq("sort_order",item.previousSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();if(error)throw error;if(!updated)throw new Error("場次順序已被其他管理員修改，已停止本次排序。");item.currentSortOrder=Number(updated.sort_order);changed.push(item)}
+  for(let index=0;index<ordered.length;index++){const item=ordered[index],temporary=10000+index+1;const {data:updated,error}=await sb.from("market_sessions").update({sort_order:temporary}).eq("id",item.id).eq("sort_order",item.previousSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();if(error)throw error;if(!updated)throw new Error("場次順序已被其他裝置修改，已停止本次排序。");item.currentSortOrder=Number(updated.sort_order);changed.push(item)}
   for(const item of ordered){const {data:updated,error}=await sb.from("market_sessions").update({sort_order:item.sort_order}).eq("id",item.id).eq("sort_order",item.currentSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();if(error)throw error;if(!updated)throw new Error("排序過程中雲端資料又被修改，已停止本次排序。");item.currentSortOrder=Number(updated.sort_order)}
   for(const item of ordered){const session=cloudSessionsByVenue.get(item.label);if(session)session.sort_order=item.sort_order}
   V=next;save();refreshMarketViews();$("cloudSyncStatus").textContent="場次順序已儲存至雲端。";
