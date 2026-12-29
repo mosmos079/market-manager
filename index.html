@@ -484,8 +484,14 @@ async function flushPendingCapacityChanges(){
   try{
    const {data:updated,error}=await sb.from("market_sessions").update({capacity:Number(pending.desired)}).eq("id",pending.sessionId).eq("capacity",Number(pending.before)).eq("is_active",true).select("id,capacity").maybeSingle();
    if(error)throw error;
-   if(!updated)throw new Error("雲端容量已被其他管理員修改，為避免覆蓋，本次停止同步。");
-   session.capacity=Number(updated.capacity);
+   let confirmed=updated;
+   if(!confirmed){
+    const {data:current,error:readError}=await sb.from("market_sessions").select("id,capacity,is_active").eq("id",pending.sessionId).maybeSingle();
+    if(readError)throw readError;
+    if(!current||current.is_active!==true||Number(current.capacity)!==Number(pending.desired))throw new Error("雲端容量已被其他管理員修改，為避免覆蓋，本次停止同步。");
+    confirmed=current;
+   }
+   session.capacity=Number(confirmed.capacity);
    pendingCapacityChanges=pendingCapacityChanges.filter(x=>!(x.sessionId===pending.sessionId&&x.venue===pending.venue));
    if(!persistPendingCapacityChanges()){pendingCapacityChanges.push(pending);return}
   }catch(err){
