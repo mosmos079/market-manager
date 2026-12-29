@@ -478,9 +478,10 @@ async function renameMarket(i){
  if(V.some((v,index)=>index!==i&&v[0]===name)||pendingMarketCreates.some(x=>x.name===name)){alert("新名稱已存在或正在等待新增同步，請換一個名稱。");return}
  if(!cloudReady){alert("目前尚未連接雲端，為避免只改到單一裝置，請先連線後再改名。");return}
  if(!navigator.onLine){alert("目前離線，市集改名尚不支援離線排隊。請恢復網路後再試。");return}
- if(pendingCapacityChanges.some(x=>x.venue===oldName)||pendingMarketSort?.items.some(x=>x.label===oldName)||pendingMarketRemovals.some(x=>x.venue===oldName)){alert("這個市集還有未完成的結構性同步待辦，請先完成同步後再改名。");return}
+ if(hasUnsyncedLocalChanges()){alert("目前有尚未同步的排班、租金或市集變更。請先完成同步，再進行改名，避免影響其他待同步資料。");return}
  const session=cloudSessionsByVenue.get(oldName);
  if(!session){alert("找不到對應的雲端場次，沒有修改。請重新讀取雲端。");return}
+ if([...cloudSessionsByVenue.values()].filter(item=>item.market_id===session.market_id).length!==1){alert("此市集包含多個場次。為避免只更新部分顯示名稱，目前暫不支援此情況的改名；原資料完全不會變更。");return}
  try{
   const {data:matches,error:readError}=await sb.from("markets").select("id,name").eq("is_active",true).eq("name",name);
   if(readError)throw readError;
