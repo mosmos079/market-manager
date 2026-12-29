@@ -938,9 +938,10 @@ function attendance(){
  const venueKey=name=>name==="唭哩岸早餐"||name==="唭哩岸晚餐"?"唭哩岸":name==="天母午餐"||name==="天母晚餐"?"天母":name;
  if(selectedVenue!=="all"){for(let i=venues.length-1;i>=0;i--){if(venues[i][0]!==selectedVenue)venues.splice(i,1)}}
  const weekday="日一二三四五六";
- const sheet=(title,rows,kind="")=>{
-  let html='<div class="month-sheet"><h3>'+title+'</h3><table class="month-table"><thead><tr><th>場次名稱</th>'+dates.map(d=>'<th>'+fmt(d)+'<br>（'+weekday[dt(d).getDay()]+'）</th>').join("")+'</tr></thead><tbody>';
-  rows.forEach(row=>{html+='<tr class="'+(row.kind||kind)+'"><td>'+row.label+'</td>'+dates.map(d=>{let x=row.items.find(b=>b.date===d);return '<td class="'+(x?'vendor-cell':'month-empty')+'">'+(x?esc(x.vendor):'—')+'</td>'}).join("")+'</tr>'});
+ const periods=[dates.slice(0,15),dates.slice(15)];
+ const sheet=(title,rows,periodDates)=>{
+  let html='<div class="month-sheet"><h3>'+title+'｜'+Number(periodDates[0].slice(8,10))+'-'+Number(periodDates[periodDates.length-1].slice(8,10))+'日</h3><table class="month-table"><thead><tr><th>場次名稱</th>'+periodDates.map(d=>'<th>'+fmt(d)+'<br>（'+weekday[dt(d).getDay()]+'）</th>').join("")+'</tr></thead><tbody>';
+  rows.forEach(row=>{html+='<tr class="'+(row.kind||'')+'"><td>'+row.label+'</td>'+periodDates.map(d=>{let x=row.items.find(b=>b.date===d);return '<td class="'+(x?'vendor-cell':'month-empty')+'">'+(x?esc(x.vendor):'—')+'</td>'}).join("")+'</tr>'});
   return html+'</tbody></table></div>';
  };
  let html="";
@@ -953,11 +954,11 @@ function attendance(){
    const morning=data.filter(x=>x.venue===morningName),evening=data.filter(x=>x.venue===eveningName),rows=[];
    for(let i=0;i<morningCap;i++)rows.push({label:morningLabel+"第"+(i+1)+"攤",kind:"lunch",items:dates.map(d=>morning.filter(x=>x.date===d)[i]).filter(Boolean)});
    for(let i=0;i<eveningCap;i++)rows.push({label:"晚餐第"+(i+1)+"攤",kind:"dinner",items:dates.map(d=>evening.filter(x=>x.date===d)[i]).filter(Boolean)});
-   html+=sheet(isQi?"唭哩岸｜早餐＋晚餐":"天母｜午餐＋晚餐",rows);
+   periods.forEach(periodDates=>{if(periodDates.length)html+=sheet(isQi?"唭哩岸｜早餐＋晚餐":"天母｜午餐＋晚餐",rows,periodDates)});
    return;
   }
   const rows=Array.from({length:cap},(_,i)=>({label:"第"+(i+1)+"攤",items:dates.map(d=>data.filter(x=>x.venue===name&&x.date===d)[i]).filter(Boolean)}));
-  html+=sheet(name,rows);
+  periods.forEach(periodDates=>{if(periodDates.length)html+=sheet(name,rows,periodDates)});
  });
  $("out").innerHTML=html||'<p class="muted">這個月份尚無排班資料。</p>';
 }
