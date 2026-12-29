@@ -142,7 +142,7 @@ $("logoutButton").onclick=async()=>{await sb.auth.signOut();$("authGate").style.
 (async()=>{const {data,error}=await sb.auth.getSession();if(error){authMessage(error.message);return}await verifySession(data.session)})();
 sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recoveryMode){showRecovery();return}setTimeout(()=>verifySession(session),0)});
 const DEFAULT_V=[["奇岩",7,700,550],["唭哩岸",5,800,800],["唭哩岸早餐",3,0,0],["唭哩岸晚餐",5,850,850],["芝山",4,0,0],["天母午餐",2,0,0],["天母晚餐",3,850,850],["東新",2,0,0],["直敬",3,0,0]];let V=DEFAULT_V.map(v=>v.slice()),data=[],rates=V.map(v=>({name:v[0],weekday:v[2],holiday:v[3]}));try{data=JSON.parse(localStorage.getItem("mm_bookings")||"[]");V=JSON.parse(localStorage.getItem("mm_venues")||"null")||V;rates=JSON.parse(localStorage.getItem("mm_rates")||"null")||rates}catch(e){}
-let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false,cloudRefreshTimer=null;
+let cloudReady=false,cloudUserId=null,cloudSessionsByVenue=new Map(),cloudKnownBookingIds=new Set(),cloudBookingSlots=new Map(),cloudRateIdsBySession=new Map(),cloudBookingBaseline=new Map(),cloudRateBaseline=new Map(),cloudSyncBusy=false,cloudSyncAgain=false;let cloudRealtimeChannel=null,cloudRefreshPending=false,cloudRefreshTimer=null;let pendingBookingDeletes=new Set();try{pendingBookingDeletes=new Set(JSON.parse(localStorage.getItem("mm_pending_booking_deletes")||"[]").map(String))}catch(_){pendingBookingDeletes=new Set()}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>new Date(s+"T12:00:00"),monday=s=>{let d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},fmt=s=>{let d=dt(s);return (d.getMonth()+1)+"/"+d.getDate()},fee=(v,d)=>Number(rates.find(x=>x.name===v)?.[[0,6].includes(dt(d).getDay())?"holiday":"weekday"]||0),save=()=>{try{localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));localStorage.setItem("mm_venues",JSON.stringify(V));if(cloudReady)queueCloudSync();return true}catch(e){alert("儲存失敗，請使用 HTTPS 網址開啟。");return false}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 async function loadAdminUsers(){
@@ -328,12 +328,16 @@ async function syncCloudData(){
    nextBaseline.set(id,{...desired,version:before?.version||1});
   }
   for(const r of rates){const session=cloudSessionsByVenue.get(r.name);if(!session)continue;const desired={weekday:Number(r.weekday)||0,holiday:Number(r.holiday)||0},before=cloudRateBaseline.get(session.id);if(!before||before.weekday!==desired.weekday||before.holiday!==desired.holiday)rateRows.push({session_id:session.id,weekday_price:desired.weekday,holiday_price:desired.holiday})}
-  for(const [id,before] of cloudBookingBaseline){
-   if(currentIds.has(id))continue;
-   const {data:deleted,error}=await sb.from("bookings").delete().eq("id",id).eq("version",before.version).select("id").maybeSingle();
-   if(error)throw error;
-   if(!deleted)throw new Error("資料衝突：準備刪除的排班已被另一位管理員修改。請重新讀取雲端後確認。");
-   nextBaseline.delete(id);
+  for(const id of [...pendingBookingDeletes]){
+   const before=cloudBookingBaseline.get(id);
+   if(before){
+    const {data:deleted,error}=await sb.from("bookings").delete().eq("id",id).eq("version",before.version).select("id").maybeSingle();
+    if(error)throw error;
+    if(!deleted)throw new Error("資料衝突：準備刪除的排班已被另一位管理員修改。請重新讀取雲端後確認。");
+    nextBaseline.delete(id);
+   }
+   pendingBookingDeletes.delete(id);
+   localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
   }
   for(const row of rows){
    const before=cloudBookingBaseline.get(row.id);
@@ -424,7 +428,7 @@ n.addEventListener("input",()=>{if(n.value.trim())n.setAttribute("list","vendorN
   data=b?data.map(x=>x.id===b.id?item:x):[...data,item];
   if(save())draw();
  };
- if(b)e.querySelector(".delete-booking").onclick=()=>{if(confirm("刪除這筆排班？")){data=data.filter(x=>x.id!==b.id);if(save())draw()}};
+ if(b)e.querySelector(".delete-booking").onclick=()=>{if(confirm("刪除這筆排班？")){pendingBookingDeletes.add(String(b.id));try{localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]))}catch(err){pendingBookingDeletes.delete(String(b.id));alert("刪除未執行：無法安全保存待同步刪除紀錄。"+(err.message||""));return}data=data.filter(x=>x.id!==b.id);if(save())draw()}};
  n.focus();
 }
 function ratesUI(){$("ratebox").innerHTML=rates.map((r,i)=>'<div class="panel"><b>'+r.name+'</b><div class="row"><label>平日 <input type="number" data-r="'+i+'|weekday" value="'+r.weekday+'"></label><label>假日 <input type="number" data-r="'+i+'|holiday" value="'+r.holiday+'"></label></div></div>').join("");$("ratebox").querySelectorAll("[data-r]").forEach(x=>x.onchange=()=>{let [i,k]=x.dataset.r.split("|");rates[i][k]=+x.value})}
