@@ -805,13 +805,45 @@ async function addMarket(){
   const button=$("addMarket");button.disabled=true;button.textContent="建立雲端場次中…";
   let createdMarket=null,createdSession=null,createdRate=null;
   try{
-   const {data:existingMarkets,error:marketReadError}=await sb.from("markets").select("id,name,sort_order").eq("is_active",true).order("sort_order",{ascending:false});
-   if(marketReadError)throw marketReadError;if((existingMarkets||[]).some(m=>String(m.name||"").trim()===name))throw new Error("雲端已存在相同名稱的市集，請重新讀取雲端後再新增。");
-   const marketSort=(Number(existingMarkets?.[0]?.sort_order)||0)+1;
-   const {data:market,error:marketError}=await sb.from("markets").insert({name,sort_order:marketSort,is_active:true}).select("id,name,sort_order,is_active").single();if(marketError)throw marketError;createdMarket=market;
-   const {data:session,error:sessionError}=await sb.from("market_sessions").insert({market_id:market.id,name:"一般場",capacity:cap,sort_order:1,is_active:true}).select("id,market_id,name,capacity,sort_order,is_active").single();if(sessionError)throw sessionError;createdSession=session;
-   const {data:rate,error:rateError}=await sb.from("rates").insert({session_id:session.id,weekday_price:weekday,holiday_price:holiday}).select("id,session_id,weekday_price,holiday_price").single();if(rateError)throw rateError;createdRate=rate;
-   cloudSessionsByVenue.set(name,session);cloudRateIdsBySession.set(session.id,rate.id);cloudRateBaseline.set(session.id,{weekday,holiday});V.push([name,cap,weekday,holiday]);rates.push({name,weekday,holiday});$("newMarketName").value="";refreshMarketViews();$("cloudSyncStatus").textContent="新市集、場次與租金已建立並儲存至雲端。";alert("已新增市集："+name);
+   const {data:existingMarket,error:marketReadError}=await sb.from("markets").select("id,name,sort_order,is_active").eq("name",name).maybeSingle();
+   if(marketReadError)throw marketReadError;
+   let market=existingMarket;
+   if(market?.is_active===true)throw new Error("雲端已存在相同名稱的啟用中市集，請先重新讀取雲端。");
+   if(market){
+    const {data:restoredMarket,error:restoreMarketError}=await sb.from("markets").update({is_active:true}).eq("id",market.id).eq("is_active",false).select("id,name,sort_order,is_active").maybeSingle();
+    if(restoreMarketError)throw restoreMarketError;
+    if(!restoredMarket)throw new Error("找到同名的舊市集，但無法安全重新啟用；請重新讀取雲端後再試。");
+    market=restoredMarket;
+   }else{
+    const {data:existingMarkets,error:activeReadError}=await sb.from("markets").select("id,name,sort_order").eq("is_active",true).order("sort_order",{ascending:false});
+    if(activeReadError)throw activeReadError;
+    const marketSort=(Number(existingMarkets?.[0]?.sort_order)||0)+1;
+    const {data:newMarket,error:marketError}=await sb.from("markets").insert({name,sort_order:marketSort,is_active:true}).select("id,name,sort_order,is_active").single();
+    if(marketError)throw marketError;market=newMarket;createdMarket=newMarket;
+   }
+   const {data:existingSession,error:sessionReadError}=await sb.from("market_sessions").select("id,market_id,name,capacity,sort_order,is_active").eq("market_id",market.id).eq("name","一般場").maybeSingle();
+   if(sessionReadError)throw sessionReadError;
+   let session=existingSession;
+   if(session){
+    const {data:restoredSession,error:restoreSessionError}=await sb.from("market_sessions").update({capacity:cap,is_active:true}).eq("id",session.id).select("id,market_id,name,capacity,sort_order,is_active").maybeSingle();
+    if(restoreSessionError)throw restoreSessionError;
+    if(!restoredSession)throw new Error("舊市集已找到，但一般場次無法重新啟用；請重新讀取雲端。");
+    session=restoredSession;
+   }else{
+    const {data:newSession,error:sessionError}=await sb.from("market_sessions").insert({market_id:market.id,name:"一般場",capacity:cap,sort_order:1,is_active:true}).select("id,market_id,name,capacity,sort_order,is_active").single();
+    if(sessionError)throw sessionError;session=newSession;createdSession=newSession;
+   }
+   const {data:existingRate,error:rateReadError}=await sb.from("rates").select("id,session_id,weekday_price,holiday_price").eq("session_id",session.id).maybeSingle();
+   if(rateReadError)throw rateReadError;
+   let rate=existingRate;
+   if(rate){
+    const {data:updatedRate,error:rateUpdateError}=await sb.from("rates").update({weekday_price:weekday,holiday_price:holiday}).eq("id",rate.id).select("id,session_id,weekday_price,holiday_price").maybeSingle();
+    if(rateUpdateError)throw rateUpdateError;if(!updatedRate)throw new Error("市集已恢復，但租金設定未能確認；請重新讀取雲端。");rate=updatedRate;
+   }else{
+    const {data:newRate,error:rateError}=await sb.from("rates").insert({session_id:session.id,weekday_price:weekday,holiday_price:holiday}).select("id,session_id,weekday_price,holiday_price").single();
+    if(rateError)throw rateError;rate=newRate;createdRate=newRate;
+   }
+   cloudSessionsByVenue.set(name,session);cloudRateIdsBySession.set(session.id,rate.id);cloudRateBaseline.set(session.id,{weekday:Number(rate.weekday_price)||0,holiday:Number(rate.holiday_price)||0});V.push([name,cap,weekday,holiday]);rates.push({name,weekday,holiday});$("newMarketName").value="";refreshMarketViews();$("cloudSyncStatus").textContent=existingMarket?"已重新啟用先前停用的市集「"+name+"」，並更新場次容量與租金。":"新市集、場次與租金已建立並儲存至雲端。";alert(existingMarket?"已恢復市集："+name:"已新增市集："+name);
   }catch(err){
    const cleanupErrors=[];
    if(createdRate){try{const {error}=await sb.from("rates").delete().eq("id",createdRate.id).eq("session_id",createdSession.id);if(error)throw error}catch(e){cleanupErrors.push("租金："+(e.message||"刪除失敗"))}}
