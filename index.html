@@ -343,6 +343,10 @@ async function syncCloudData(){
     if(error)throw error;
     if(!deleted)throw new Error("資料衝突：準備刪除的排班已被另一位管理員修改。請重新讀取雲端後確認。");
     nextBaseline.delete(id);
+    cloudBookingBaseline.delete(id);
+   }else{
+    nextBaseline.delete(id);
+    cloudBookingBaseline.delete(id);
    }
    pendingBookingDeletes.delete(id);
    localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
@@ -353,11 +357,11 @@ async function syncCloudData(){
     const {data:updated,error}=await sb.from("bookings").update({session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId}).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
     if(error)throw error;
     if(!updated)throw new Error("資料衝突：這筆排班已被另一位管理員修改。請重新整理雲端資料，確認後再編輯。");
-    const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(updated.version)||before.version+1;
+    const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(updated.version)||before.version+1;cloudBookingBaseline.set(row.id,{...baseline})}
    }else{
     const {data:created,error}=await sb.from("bookings").insert(row).select("id,version").maybeSingle();
     if(error)throw error;
-    const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(created?.version)||1;
+    const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(created?.version)||1;cloudBookingBaseline.set(row.id,{...baseline})}
    }
   }
   for(const row of rateRows){
