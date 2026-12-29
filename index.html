@@ -250,6 +250,7 @@ async function loadCloudData(){
   rates=nextRates;
   for(const pending of pendingMarketCreates){if(!V.some(v=>v[0]===pending.name)){V.push([pending.name,Number(pending.capacity),Number(pending.weekday)||0,Number(pending.holiday)||0]);rates.push({name:pending.name,weekday:Number(pending.weekday)||0,holiday:Number(pending.holiday)||0})}}for(const pending of pendingMarketRemovals){V=V.filter(v=>v[0]!==pending.venue);rates=rates.filter(r=>r.name!==pending.venue)}
   for(const pending of pendingCapacityChanges){const local=V.find(v=>v[0]===pending.venue);const session=cloudSessionsByVenue.get(pending.venue);if(local&&session&&session.id===pending.sessionId)local[1]=Number(pending.desired)}
+  if(pendingMarketSort?.items?.length){const desiredOrder=new Map(pendingMarketSort.items.map(item=>[item.label,Number(item.desiredSortOrder)]));V.sort((a,b)=>(desiredOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(desiredOrder.get(b[0])??Number.MAX_SAFE_INTEGER));const rateOrder=new Map(V.map((item,index)=>[item[0],index]));rates.sort((a,b)=>(rateOrder.get(a.name)??Number.MAX_SAFE_INTEGER)-(rateOrder.get(b.name)??Number.MAX_SAFE_INTEGER))}
   cloudKnownBookingIds=new Set((bookings||[]).map(x=>x.id));
   cloudUserId=user.id;
   cloudReady=true;
