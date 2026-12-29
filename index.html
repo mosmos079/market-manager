@@ -873,10 +873,10 @@ function textAttendance(){
   const lunch=items.filter(x=>/早餐|午餐/.test(x.venue)).map(x=>x.vendor);
   const dinner=items.filter(x=>/晚餐/.test(x.venue)).map(x=>x.vendor);
   const other={};items.filter(x=>!/早餐|午餐|晚餐/.test(x.venue)).forEach(x=>{(other[x.venue]??=[]).push(x.vendor)});
-  if(lunch.length)parts.push("午餐\\n"+lunch.join("\\n"));
-  if(dinner.length)parts.push("晚餐\\n"+dinner.join("\\n"));
-  Object.entries(other).forEach(([venue,names])=>parts.push(venue+"\\n"+names.join("\\n")));
-  return parts.join("\\n");
+  if(lunch.length)parts.push("午餐\n"+lunch.join("\n"));
+  if(dinner.length)parts.push("晚餐\n"+dinner.join("\n"));
+  Object.entries(other).forEach(([venue,names])=>parts.push(venue+"\n"+names.join("\n")));
+  return parts.join("\n");
  });
  $("textout").textContent=lines.join("\n\n")||"這個日期區間沒有排班資料。";
 }
