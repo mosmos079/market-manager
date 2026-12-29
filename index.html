@@ -575,10 +575,26 @@ async function flushPendingMarketSort(){
  if(!cloudReady||!navigator.onLine||!pendingMarketSort)return;
  const queue=pendingMarketSort;
  try{
-  for(const item of queue.items){if(item.currentSortOrder!==item.temporarySortOrder){const {data:updated,error}=await sb.from("market_sessions").update({sort_order:item.temporarySortOrder}).eq("id",item.sessionId).eq("sort_order",item.currentSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();if(error)throw error;if(!updated)throw new Error("「"+item.label+"」排序已被其他管理員修改，停止同步並保留待辦。");item.currentSortOrder=Number(updated.sort_order);if(!persistPendingMarketSort())return}}
-  for(const item of queue.items){if(item.currentSortOrder!==item.desiredSortOrder){const {data:updated,error}=await sb.from("market_sessions").update({sort_order:item.desiredSortOrder}).eq("id",item.sessionId).eq("sort_order",item.currentSortOrder).eq("is_active",true).select("id,sort_order").maybeSingle();if(error)throw error;if(!updated)throw new Error("「"+item.label+"」排序發生衝突，停止同步並保留待辦。");item.currentSortOrder=Number(updated.sort_order);if(!persistPendingMarketSort())return}}
+  const applySort=async(item,target,conflictMessage)=>{
+   if(Number(item.currentSortOrder)===Number(target))return;
+   const {data:updated,error}=await sb.from("market_sessions").update({sort_order:Number(target)}).eq("id",item.sessionId).eq("sort_order",Number(item.currentSortOrder)).eq("is_active",true).select("id,sort_order").maybeSingle();
+   if(error)throw error;
+   let confirmed=updated;
+   if(!confirmed){
+    const {data:current,error:readError}=await sb.from("market_sessions").select("id,sort_order,is_active").eq("id",item.sessionId).maybeSingle();
+    if(readError)throw readError;
+    if(!current||current.is_active!==true||Number(current.sort_order)!==Number(target))throw new Error(conflictMessage);
+    confirmed=current;
+   }
+   item.currentSortOrder=Number(confirmed.sort_order);
+   if(!persistPendingMarketSort())throw new Error("排序進度已在雲端更新，但本機待辦進度儲存失敗；下次重試會先核對雲端狀態。");
+  };
+  for(const item of queue.items)await applySort(item,item.temporarySortOrder,"「"+item.label+"」排序已被其他管理員修改，停止同步並保留待辦。");
+  for(const item of queue.items)await applySort(item,item.desiredSortOrder,"「"+item.label+"」排序發生衝突，停止同步並保留待辦。");
   for(const item of queue.items){const session=cloudSessionsByVenue.get(item.label);if(session)session.sort_order=item.desiredSortOrder}
-  pendingMarketSort=null;persistPendingMarketSort();$("cloudSyncStatus").textContent="離線場次排序已同步至雲端。";
+  pendingMarketSort=null;
+  if(!persistPendingMarketSort()){pendingMarketSort=queue;return}
+  $("cloudSyncStatus").textContent="離線場次排序已同步至雲端。";
  }catch(err){$("cloudSyncStatus").textContent="場次排序尚未同步："+(err.message||"請稍後重試")+"；本機待辦已保留。"}
 }
 async function moveMarket(i,step){
