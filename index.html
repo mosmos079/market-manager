@@ -587,8 +587,10 @@ async function removeMarket(i){
    if(pendingMarketRemovals.some(x=>x.sessionId===session.id)){alert("這個市集已在待移除佇列中。");return}
    const item={venue:venue[0],sessionId:session.id};pendingMarketRemovals.push(item);
    if(!persistPendingMarketRemovals()){pendingMarketRemovals.pop();return}
+   const previousV=V.map(v=>v.slice()),previousRates=rates.map(r=>({...r}));
    V.splice(i,1);rates=rates.filter(r=>r.name!==venue[0]);
-   try{localStorage.setItem("mm_venues",JSON.stringify(V));localStorage.setItem("mm_rates",JSON.stringify(rates))}catch(err){pendingMarketRemovals.pop();persistPendingMarketRemovals();alert("本機儲存失敗，已取消移除。");return}
+   try{localStorage.setItem("mm_venues",JSON.stringify(V));localStorage.setItem("mm_rates",JSON.stringify(rates))}
+   catch(err){V=previousV;rates=previousRates;pendingMarketRemovals=pendingMarketRemovals.filter(x=>x.sessionId!==session.id);persistPendingMarketRemovals();try{localStorage.setItem("mm_venues",JSON.stringify(V));localStorage.setItem("mm_rates",JSON.stringify(rates))}catch(_){}alert("本機儲存失敗，已還原畫面資料並取消移除。"+(err.message||""));return}
    refreshMarketViews();$("cloudSyncStatus").textContent="「"+venue[0]+"」已加入待移除佇列；恢復網路後會先檢查雲端是否仍有排班，有排班就不會停用。";return;
   }
   if(!session){alert("找不到對應的雲端場次，為保護資料，本次沒有移除。");return}
