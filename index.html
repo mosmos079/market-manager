@@ -171,7 +171,7 @@ function hasUnsyncedLocalChanges(){
   localIds.add(id);
   const before=cloudBookingBaseline.get(id);
   if(!before)return true;
-  const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0};
+  const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1};
   if(Object.keys(desired).some(k=>desired[k]!==before[k]))return true;
  }
  for(const id of baselineIds)if(!localIds.has(id))return true;
@@ -221,13 +221,13 @@ async function loadCloudData(){
    const ses=sessionById.get(remote.session_id);if(!ses)return false;
    return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
   }));
-  cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0),version:Number(row.version)||1}]));
+  cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,version:Number(row.version)||1}]));
   const cloudData=(bookings||[]).map(row=>{
    const ses=sessionById.get(row.session_id);
    if(!ses)throw new Error("排班關聯到不存在或停用的場次，ID："+row.id);
    const status=row.payment_status||"unpaid";
    cloudBookingSlots.set(row.id,Number(row.slot_number)||1);
-   return {id:row.id,date:row.booking_date,venue:ses.label,vendor:row.vendor_name_snapshot||"",paid:status==="paid",status,note:row.notes||"",fee:Number(row.rent_amount||0)};
+   return {id:row.id,date:row.booking_date,venue:ses.label,vendor:row.vendor_name_snapshot||"",paid:status==="paid",status,note:row.notes||"",fee:Number(row.rent_amount||0),slot:Number(row.slot_number)||1};
   });
   const used=new Set(cloudData.map(x=>x.date+"|"+x.venue+"|"+x.vendor));
   const retained=localOnly.filter(x=>!used.has(x.date+"|"+x.venue+"|"+x.vendor));
@@ -280,13 +280,16 @@ async function syncCloudData(){
    let id=String(item.id||"");
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){id=await migrationUuid(id||[item.date,item.venue,item.vendor].join("|"));item.id=id}
    currentIds.add(id);
-   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0};
+   const desired={date:item.date,venue:item.venue,vendor:item.vendor||"",status:item.status||(item.paid?"paid":"unpaid"),note:item.note||"",fee:Number(item.fee)||0,slot:Number(item.slot)||1};
    const before=cloudBookingBaseline.get(id),changed=!before||Object.keys(desired).some(k=>desired[k]!==before[k]);
    if(!changed)continue;
    const key=session.id+"|"+item.date;
    if(!usedSlots.has(key)){const {data:existing,error}=await sb.from("bookings").select("id,slot_number").eq("session_id",session.id).eq("booking_date",item.date);if(error)throw error;usedSlots.set(key,new Map((existing||[]).map(x=>[x.id,Number(x.slot_number)])))}
-   const occupied=usedSlots.get(key);let slot=occupied.get(id);
-   if(!slot){const taken=new Set([...occupied.values()]);slot=1;while(taken.has(slot)&&slot<=Number(session.capacity))slot++;if(slot>Number(session.capacity))throw new Error("場次已滿："+item.date+"／"+item.venue);occupied.set(id,slot)}
+   const occupied=usedSlots.get(key);let slot=Number(desired.slot)||occupied.get(id);
+   const taken=new Set([...occupied.entries()].filter(([otherId])=>otherId!==id).map(([,n])=>n));
+   if(!Number.isInteger(slot)||slot<1||slot>Number(session.capacity))throw new Error("攤位編號超出容量："+item.date+"／"+item.venue);
+   if(taken.has(slot))throw new Error("攤位 "+slot+" 已被使用："+item.date+"／"+item.venue);
+   occupied.set(id,slot);
    rows.push({id,session_id:session.id,booking_date:item.date,slot_number:slot,rent_amount:desired.fee,payment_status:desired.status,notes:desired.note,vendor_name_snapshot:desired.vendor,created_by:cloudUserId,updated_by:cloudUserId});
    nextBaseline.set(id,{...desired,version:before?.version||1});
   }
@@ -323,7 +326,7 @@ const collapsedMarkets=new Set();
 let boardZoom=1;
 function applyBoardZoom(){const grid=$("board").querySelector(".grid");if(grid)grid.style.zoom=String(boardZoom);$("zoomValue").textContent=Math.round(boardZoom*100)+"%"}
 function changeBoardZoom(delta){boardZoom=Math.max(.5,Math.min(1.3,Math.round((boardZoom+delta)*100)/100));applyBoardZoom()}
-function draw(){let s=monday($("week").value),ds=Array.from({length:7},(_,i)=>{let d=dt(s);d.setDate(d.getDate()+i);return iso(d)}),h='<div class="grid"><div class="head">市集</div>'+ds.map(d=>'<div class="head">'+fmt(d)+'（'+'日一二三四五六'[dt(d).getDay()]+'）</div>').join("");V.forEach((v,rowIndex)=>{const collapsed=collapsedMarkets.has(v[0]);h+='<div class="venue"'+marketStyle(v[0],rowIndex+2,1)+'><button type="button" class="market-collapse" data-toggle-market="'+esc(v[0])+'" aria-expanded="'+(!collapsed)+'">'+(collapsed?'＋':'－')+'</button><b>'+v[0]+'</b><div class="muted">每日容量 '+v[1]+' 格</div></div>';ds.forEach((d,dayIndex)=>{let a=data.filter(x=>x.venue===v[0]&&x.date===d);h+='<div class="day"'+marketStyle(v[0],rowIndex+2,dayIndex+2)+' data-day="'+d+'" data-venue="'+esc(v[0])+'"'+(collapsed?' style="display:none"':'')+'>'+a.map(x=>'<button class="slot '+(x.status==="special"?'noted ':(x.paid?'paid ':''))+'" data-edit="'+x.id+'">'+esc(x.vendor)+'<small class="muted"><br>$'+x.fee+'・'+(x.status==="special"?'特殊':(x.paid?'已繳費':'未繳費'))+(x.note?.trim()?'<br>備註：'+esc(x.note):'')+'</small></button>').join("")+Array.from({length:Math.max(0,v[1]-a.length)},(_,i)=>'<button class="empty" data-add="'+d+'|'+v[0]+'">＋ 空位 '+(a.length+i+1)+'</button>').join("")+'<div class="muted">'+a.length+'/'+v[1]+' 格'+(a.length===v[1]?'・已滿':'')+'</div></div>'})});$("board").innerHTML=h+'</div>';applyBoardZoom();$("board").querySelectorAll("[data-toggle-market]").forEach(b=>{b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const name=b.getAttribute("data-toggle-market"),isCollapsed=collapsedMarkets.has(name);if(isCollapsed)collapsedMarkets.delete(name);else collapsedMarkets.add(name);$("board").querySelectorAll(".day[data-venue]").forEach(cell=>{if(cell.getAttribute("data-venue")===name)cell.hidden=!isCollapsed});b.textContent=isCollapsed?"－":"＋";b.setAttribute("aria-expanded",String(isCollapsed))},{passive:false})});
+function draw(){let s=monday($("week").value),ds=Array.from({length:7},(_,i)=>{let d=dt(s);d.setDate(d.getDate()+i);return iso(d)}),h='<div class="grid"><div class="head">市集</div>'+ds.map(d=>'<div class="head">'+fmt(d)+'（'+'日一二三四五六'[dt(d).getDay()]+'）</div>').join("");V.forEach((v,rowIndex)=>{const collapsed=collapsedMarkets.has(v[0]);h+='<div class="venue"'+marketStyle(v[0],rowIndex+2,1)+'><button type="button" class="market-collapse" data-toggle-market="'+esc(v[0])+'" aria-expanded="'+(!collapsed)+'">'+(collapsed?'＋':'－')+'</button><b>'+v[0]+'</b><div class="muted">每日容量 '+v[1]+' 格</div></div>';ds.forEach((d,dayIndex)=>{let a=data.filter(x=>x.venue===v[0]&&x.date===d).sort((x,y)=>(Number(x.slot)||999)-(Number(y.slot)||999));h+='<div class="day"'+marketStyle(v[0],rowIndex+2,dayIndex+2)+' data-day="'+d+'" data-venue="'+esc(v[0])+'"'+(collapsed?' style="display:none"':'')+'>'+a.map(x=>'<button class="slot '+(x.status==="special"?'noted ':(x.paid?'paid ':''))+'" data-edit="'+x.id+'">'+esc(x.vendor)+'<small class="muted"><br>$'+x.fee+'・'+(x.status==="special"?'特殊':(x.paid?'已繳費':'未繳費'))+(x.note?.trim()?'<br>備註：'+esc(x.note):'')+'</small></button>').join("")+Array.from({length:Math.max(0,v[1]-a.length)},(_,i)=>'<button class="empty" data-add="'+d+'|'+v[0]+'">＋ 空位 '+(a.length+i+1)+'</button>').join("")+'<div class="muted">'+a.length+'/'+v[1]+' 格'+(a.length===v[1]?'・已滿':'')+'</div></div>'})});$("board").innerHTML=h+'</div>';applyBoardZoom();$("board").querySelectorAll("[data-toggle-market]").forEach(b=>{b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const name=b.getAttribute("data-toggle-market"),isCollapsed=collapsedMarkets.has(name);if(isCollapsed)collapsedMarkets.delete(name);else collapsedMarkets.add(name);$("board").querySelectorAll(".day[data-venue]").forEach(cell=>{if(cell.getAttribute("data-venue")===name)cell.hidden=!isCollapsed});b.textContent=isCollapsed?"－":"＋";b.setAttribute("aria-expanded",String(isCollapsed))},{passive:false})});
 $("board").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>edit(b.parentElement,null,...b.dataset.add.split("|")));
 $("board").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{if(window.__skipBookingClick){window.__skipBookingClick=false;return}edit(b.parentElement,data.find(x=>x.id===b.dataset.edit))});
 let pressTimer=null,dragId=null,dragTarget=null,startX=0,startY=0,dragStarted=false,dragPointerId=null,dragGhost=null,dragX=0,dragY=0,autoScrollFrame=0;
@@ -340,10 +343,13 @@ $("board").onpointercancel=clearBookingDrag;
 function edit(day,b,d,v){
  day.querySelector(".editor")?.remove();
  let e=document.createElement("div");e.className="editor";
- e.innerHTML=(b?'<label>移動到其他日期 <input class="move-date" type="date"></label>':'')+'<input class="vendor-name" list="vendorNameSuggestions" placeholder="輸入攤商名稱" maxlength="60" autocomplete="off"><datalist id="vendorNameSuggestions"></datalist><select class="status"><option value="unpaid">未繳費</option><option value="paid">已繳費</option><option value="special">特殊（黃色）</option></select><div class="note-wrap" style="display:none"><textarea placeholder="特殊狀態備註內容（選填）"></textarea></div><div class="row"><button>直接儲存</button><button class="secondary">取消</button></div>'+(b?'<button class="secondary">刪除</button>':'');
+ e.innerHTML=(b?'<label>移動到其他日期 <input class="move-date" type="date"></label>':'')+'<input class="vendor-name" list="vendorNameSuggestions" placeholder="輸入攤商名稱" maxlength="60" autocomplete="off"><label>攤位位置 <select class="slot-number"></select></label><datalist id="vendorNameSuggestions"></datalist><select class="status"><option value="unpaid">未繳費</option><option value="paid">已繳費</option><option value="special">特殊（黃色）</option></select><div class="note-wrap" style="display:none"><textarea placeholder="特殊狀態備註內容（選填）"></textarea></div><div class="row"><button>直接儲存</button><button class="secondary">取消</button></div>'+(b?'<button class="secondary">刪除</button>':'');
  day.prepend(e);
  let n=e.querySelector('input:not(.move-date)'),p=e.querySelector("select"),note=e.querySelector("textarea"),noteWrap=e.querySelector(".note-wrap"),dateInput=e.querySelector(".move-date");
  n.value=b?.vendor||"";p.value=b?.status||(b?.paid?"paid":"unpaid");note.value=b?.note||"";
+ const slotSelect=e.querySelector(".slot-number"),capacity=Number(V.find(x=>x[0]===(b?.venue||v))?.[1]||1),occupiedSlots=new Set(data.filter(x=>x.id!==b?.id&&x.date===(b?.date||d)&&x.venue===(b?.venue||v)).map(x=>Number(x.slot)||0));
+ const preferredSlot=Number(b?.slot)||Array.from({length:capacity},(_,i)=>i+1).find(x=>!occupiedSlots.has(x))||1;
+ slotSelect.innerHTML=Array.from({length:capacity},(_,i)=>i+1).map(num=>'<option value="'+num+'" '+(num===preferredSlot?'selected':'')+(occupiedSlots.has(num)?' disabled':'')+'>'+('第 '+num+' 攤')+(occupiedSlots.has(num)?'（已安排）':'')+'</option>').join("");
  const vendorOptions=[...new Set(data.map(x=>(x.vendor||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
  const vendorList=e.querySelector("#vendorNameSuggestions");
  vendorList.innerHTML=vendorOptions.map(name=>'<option value="'+esc(name)+'"></option>').join("");
@@ -359,9 +365,11 @@ function edit(day,b,d,v){
   if(duplicate.length){let places=[...new Set(duplicate.map(x=>x.venue))].join("、");if(!confirm("提醒：「"+vendor+"」在 "+targetDate+" 已排在 "+places+"。仍要移動／儲存嗎？"))return}
   const targetMarket=V.find(x=>x[0]===targetVenue);
   if(!targetMarket){alert("找不到原本的市集，請重新整理後再試。");return}
-  const occupied=data.filter(x=>x.id!==b?.id&&x.date===targetDate&&x.venue===targetVenue).length;
-  if(occupied>=targetMarket[1]){alert("目標日期「"+targetVenue+"」已滿額，無法移動。");return}
-  let item={id:b?.id||("id"+Date.now()+Math.random()),date:targetDate,venue:targetVenue,vendor,paid:p.value==="paid",status:p.value,note:note.value.trim(),fee:fee(targetVenue,targetDate)};
+  const sameDay=data.filter(x=>x.id!==b?.id&&x.date===targetDate&&x.venue===targetVenue);
+  if(sameDay.length>=targetMarket[1]){alert("目標日期「"+targetVenue+"」已滿額，無法新增。");return}
+  const chosenSlot=Number(slotSelect.value),takenSlots=new Set(sameDay.map(x=>Number(x.slot)||0));
+  if(!Number.isInteger(chosenSlot)||chosenSlot<1||chosenSlot>targetMarket[1]||takenSlots.has(chosenSlot)){alert("這個攤位位置無效或已被使用，請重新選擇。");return}
+  let item={id:b?.id||("id"+Date.now()+Math.random()),date:targetDate,venue:targetVenue,vendor,paid:p.value==="paid",status:p.value,note:note.value.trim(),fee:fee(targetVenue,targetDate),slot:chosenSlot};
   data=b?data.map(x=>x.id===b.id?item:x):[...data,item];
   if(save())draw();
  };
@@ -370,7 +378,8 @@ function edit(day,b,d,v){
 }
 function ratesUI(){$("ratebox").innerHTML=rates.map((r,i)=>'<div class="panel"><b>'+r.name+'</b><div class="row"><label>平日 <input type="number" data-r="'+i+'|weekday" value="'+r.weekday+'"></label><label>假日 <input type="number" data-r="'+i+'|holiday" value="'+r.holiday+'"></label></div></div>').join("");$("ratebox").querySelectorAll("[data-r]").forEach(x=>x.onchange=()=>{let [i,k]=x.dataset.r.split("|");rates[i][k]=+x.value})}
 function renderMarkets(){
- $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><b>'+String(i+1)+'. '+esc(v[0])+'（容量 '+v[1]+'）</b><span><button class="secondary" data-up="'+i+'" '+(i===0?'disabled':'')+'>上移 ↑</button> <button class="secondary" data-down="'+i+'" '+(i===V.length-1?'disabled':'')+'>下移 ↓</button> <button class="secondary" data-remove="'+i+'">移除</button></span></div>').join("");
+ $("marketList").innerHTML=V.map((v,i)=>'<div class="panel row between"><div><b>'+String(i+1)+'. '+esc(v[0])+'</b><label>攤位數 <input type="number" min="1" max="100" value="'+v[1]+'" data-capacity="'+i+'" style="width:76px"></label></div><span><button class="secondary" data-up="'+i+'" '+(i===0?'disabled':'')+'>上移 ↑</button> <button class="secondary" data-down="'+i+'" '+(i===V.length-1?'disabled':'')+'>下移 ↓</button> <button class="secondary" data-remove="'+i+'">移除</button></span></div>').join("");
+ $("marketList").querySelectorAll("[data-capacity]").forEach(input=>input.onchange=()=>updateMarketCapacity(Number(input.dataset.capacity),Number(input.value)));
  $("marketList").querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>moveMarket(Number(b.dataset.up),-1));
  $("marketList").querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>moveMarket(Number(b.dataset.down),1));
  $("marketList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removeMarket(Number(b.dataset.remove)));
@@ -379,6 +388,24 @@ function refreshMarketViews(){
  $("av").innerHTML='<option value="all">全部市集</option>'+V.map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+'</option>').join("");
  $("vacancyVenue").innerHTML='<option value="all">全部場次</option>'+V.map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+'</option>').join("");
  draw();ratesUI();vacancy();renderMarkets();
+}
+async function updateMarketCapacity(i,newCapacity){
+ const market=V[i];if(!market)return;
+ if(!Number.isInteger(newCapacity)||newCapacity<1||newCapacity>100){alert("攤位數量請輸入 1～100 的整數。");renderMarkets();return}
+ if(newCapacity===Number(market[1]))return;
+ const affected=data.filter(x=>x.venue===market[0]&&(Number(x.slot)||1)>newCapacity);
+ if(affected.length){alert("目前有 "+affected.length+" 筆排班使用超出新容量的位置，請先調整這些攤位，再縮小容量。");renderMarkets();return}
+ const previous=market[1];
+ if(cloudReady){
+  if(!navigator.onLine){alert("目前離線，無法修改雲端攤位數量。");renderMarkets();return}
+  const session=cloudSessionsByVenue.get(market[0]);
+  if(!session){alert("找不到雲端場次，未修改容量。");renderMarkets();return}
+  const {error}=await sb.from("market_sessions").update({capacity:newCapacity}).eq("id",session.id);
+  if(error){alert("雲端修改容量失敗："+error.message);renderMarkets();return}
+  session.capacity=newCapacity;
+ }
+ V[i][1]=newCapacity;
+ if(save())refreshMarketViews();else V[i][1]=previous;
 }
 async function moveMarket(i,step){
  let j=i+step;if(j<0||j>=V.length)return;
