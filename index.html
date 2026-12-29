@@ -348,9 +348,10 @@ function edit(day,b,d,v){
  day.prepend(e);
  let n=e.querySelector('input:not(.move-date)'),p=e.querySelector(".status"),note=e.querySelector("textarea"),noteWrap=e.querySelector(".note-wrap"),dateInput=e.querySelector(".move-date");
  n.value=b?.vendor||"";p.value=b?.status||(b?.paid?"paid":"unpaid");note.value=b?.note||"";e.querySelector(".color-override").value=b?.color||"";const colorSelect=e.querySelector(".color-override"),paintSwatches=()=>e.querySelectorAll(".color-swatch").forEach(btn=>btn.classList.toggle("selected",btn.dataset.color===colorSelect.value));e.querySelectorAll(".color-swatch").forEach(btn=>btn.onclick=()=>{colorSelect.value=btn.dataset.color;paintSwatches()});paintSwatches();
- const slotSelect=e.querySelector(".slot-number"),capacity=Number(V.find(x=>x[0]===(b?.venue||v))?.[1]||1),occupiedSlots=new Set(data.filter(x=>x.id!==b?.id&&x.date===(b?.date||d)&&x.venue===(b?.venue||v)).map(x=>Number(x.slot)||0));
- const preferredSlot=Number(b?.slot)||Array.from({length:capacity},(_,i)=>i+1).find(x=>!occupiedSlots.has(x))||1;
- slotSelect.innerHTML=Array.from({length:capacity},(_,i)=>i+1).map(num=>'<option value="'+num+'" '+(num===preferredSlot?'selected':'')+(occupiedSlots.has(num)?' disabled':'')+'>'+('第 '+num+' 攤')+(occupiedSlots.has(num)?'（已安排）':'')+'</option>').join("");
+ const slotSelect=e.querySelector(".slot-number"),capacity=Number(V.find(x=>x[0]===(b?.venue||v))?.[1]||1);
+ const refreshSlotOptions=(targetDate,preferred)=>{const occupied=new Set(data.filter(x=>x.id!==b?.id&&x.date===targetDate&&x.venue===(b?.venue||v)).map(x=>Number(x.slot)||0));const firstFree=Array.from({length:capacity},(_,i)=>i+1).find(x=>!occupied.has(x));const chosen=preferred&&!occupied.has(Number(preferred))?Number(preferred):(firstFree||1);slotSelect.innerHTML=Array.from({length:capacity},(_,i)=>i+1).map(num=>'<option value="'+num+'" '+(num===chosen?'selected':'')+(occupied.has(num)?' disabled':'')+'>'+('第 '+num+' 攤')+(occupied.has(num)?'（已安排）':'')+'</option>').join("");};
+ refreshSlotOptions(b?.date||d,Number(b?.slot)||1);
+ if(dateInput)dateInput.addEventListener("change",()=>refreshSlotOptions(dateInput.value,Number(slotSelect.value)||Number(b?.slot)||1));
  const vendorOptions=[...new Set(data.map(x=>(x.vendor||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
  const vendorList=e.querySelector("#vendorNameSuggestions");
  vendorList.innerHTML=vendorOptions.map(name=>'<option value="'+esc(name)+'"></option>').join("");
