@@ -94,7 +94,11 @@ $("forgotPasswordButton").onclick=async()=>{const email=$("loginEmail").value.tr
 $("recoveryForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("newPassword").value,confirm=$("confirmNewPassword").value;if(p.length<8){authMessage("新密碼至少需要 8 個字元。");return}if(p!==confirm){authMessage("兩次輸入的密碼不一致。");return}const button=$("saveNewPassword");button.disabled=true;button.textContent="更新中…";try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;recoveryMode=false;authMessage("密碼已更新，請使用新密碼登入。");$("recoveryForm").reset();await sb.auth.signOut();$("recoveryForm").style.display="none";$("loginForm").style.display="block";$("loginPassword").value="";$("authGate").style.display="grid";document.body.classList.add("app-locked")}catch(err){authMessage(err.message||"更新密碼失敗，請重新寄送重設信。")}finally{button.disabled=false;button.textContent="更新密碼"}});
 async function verifySession(session){
  if(recoveryMode){$("authGate").style.display="grid";document.body.classList.add("app-locked");return true}
- if(!session){$("authGate").style.display="grid";document.body.classList.add("app-locked");return false}
+ if(!session){cloudReady=false;cloudUserId=null;$("authGate").style.display="grid";document.body.classList.add("app-locked");return false}
+ // Returning to a mobile tab can emit another signed-in/session event.
+ // If this is already the active cloud user, keep the current in-memory
+ // baselines and local view; do not reload and misclassify cached rows as new.
+ if(cloudReady&&cloudUserId===session.user.id&&!document.body.classList.contains("app-locked"))return true;
  const {data:profile,error}=await sb.from("profiles").select("display_name,role,is_active").eq("id",session.user.id).maybeSingle();
  if(error||!profile||!profile.is_active||!["owner","manager"].includes(profile.role)){
   await sb.auth.signOut();$("authGate").style.display="grid";document.body.classList.add("app-locked");authMessage("此帳號尚未獲得市集管家使用權限，請聯絡 Owner 啟用。");return false;
