@@ -69,3 +69,4 @@
 - 正式資料、正式部署與不可逆資料操作需另行確認。
 
 | AI-09 | AI 回傳結構防護 | entries 超過 100 筆、entry 不是物件、date／venue 不是字串、vendors 不是字串陣列，或 questions／notes 不是字串陣列時，Edge Function 回傳 HTTP 502；有效結構才進入既有日期、場次及攤商清理流程 |
+| AI-10 | 前端 AI 回傳防護 | 前端收到 null／陣列 entry、錯誤欄位型態、非字串 vendors／questions／notes 或超過 100 筆 entries 時，停止預覽並顯示格式錯誤；不得因存取錯誤欄位而發生未捕捉例外 |
