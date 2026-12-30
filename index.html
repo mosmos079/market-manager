@@ -1191,7 +1191,7 @@ async function voiceAIParse(){
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
   if(result?.error)throw new Error(result.error);
   const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
-  const valid=entries.filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)&&V.some(v=>v[0]===x.venue)&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim()));
+  const valid=entries.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&V.some(v=>v[0]===x.venue)&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim()));
   const unresolved=questions.length||valid.length!==entries.length||!valid.length;
   let html="";
   for(const entry of valid){
