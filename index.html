@@ -157,7 +157,7 @@ nav button.is-active{background:#f9e7ee!important;color:#a94e70!important;box-sh
  <div class="row between"><b>AI 語音排班</b><span class="muted">語音＋文字</span></div>
  <p class="muted">可分多段語音輸入：按「開始語音」說一段，再按「停止語音」；再次開始會接續累積。全部說完後按「整理排班」，確認預覽才會新增。</p>
  <label for="voiceScheduleText">排班內容</label>
- <textarea id="voiceScheduleText" rows="4" maxlength="1000" placeholder="例如：明天奇岩排阿明雞排、胖胖滷味" style="width:100%;margin:7px 0;resize:vertical"></textarea>
+ <textarea id="voiceScheduleText" rows="4" maxlength="1200" placeholder="例如：明天奇岩排阿明雞排、胖胖滷味" style="width:100%;margin:7px 0;resize:vertical"></textarea>
  <label for="voiceScheduleImage" style="display:block;margin-top:10px">或上傳排班截圖／照片</label>
  <input id="voiceScheduleImage" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;margin:7px 0">
  <div id="voiceScheduleImagePreview" class="muted" style="margin:6px 0">可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。</div>
@@ -1256,6 +1256,7 @@ let voiceAIEntries=null,voiceAIRequestId=0;
 async function voiceAIParse(){
  const requestId=++voiceAIRequestId;
  const raw=$("voiceScheduleText").value.trim();
+ if(raw.length>1200){voiceStatus("語音與文字累積超過 1200 字，請分批整理；目前 "+raw.length+" 字。");return}
  const imageFile=$("voiceScheduleImage")?.files?.[0]||null;
  if(!raw&&!imageFile){voiceStatus("請輸入排班內容，或上傳排班截圖。");return}
  if(imageFile&&imageFile.size>5*1024*1024){voiceStatus("圖片太大，請使用 5MB 以下的截圖。");return}
