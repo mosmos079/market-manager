@@ -1274,7 +1274,9 @@ $("voiceConfirmButton").onclick=()=>{
 r.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租金名單"))};$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
 window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 
-/* Capture-phase fallback diagnostics: confirms whether clicks reach the voice button. */
+/* Capture-phase voice handler: independent state avoids lexical-scope coupling. */
+window.__voiceCaptureRecognition = window.__voiceCaptureRecognition || null;
+window.__voiceCaptureListening = window.__voiceCaptureListening || false;
 document.addEventListener("click",function(event){
  const button=event.target&&event.target.closest?event.target.closest("#voiceStartButton"):null;
  if(!button)return;
@@ -1285,16 +1287,17 @@ document.addEventListener("click",function(event){
  say("已收到按鈕點擊，正在檢查語音辨識支援…");
  console.info("[市集管家語音] capture handler is starting speech recognition");
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){say("此瀏覽器未提供語音辨識。請使用 Chrome 網址列旁的網站設定，允許麥克風；若仍不支援，可先使用文字輸入。");return}
- if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
+ if(!Speech){say("此瀏覽器未提供語音辨識。請使用 Chrome 麥克風權限設定，或先使用文字輸入。");return}
+ if(window.__voiceCaptureListening&&window.__voiceCaptureRecognition){window.__voiceCaptureRecognition.stop();return}
  try{
-  voiceRecognition=new Speech();
-  voiceRecognition.lang="zh-TW";
-  voiceRecognition.continuous=false;
-  voiceRecognition.interimResults=true;
+  const recognition=new Speech();
+  window.__voiceCaptureRecognition=recognition;
+  recognition.lang="zh-TW";
+  recognition.continuous=false;
+  recognition.interimResults=true;
   let finalText="";
-  voiceRecognition.onstart=()=>{voiceListening=true;button.textContent="停止錄音";say("正在聆聽，請說出日期、場次及攤商名稱…")};
-  voiceRecognition.onresult=e=>{
+  recognition.onstart=()=>{window.__voiceCaptureListening=true;button.textContent="停止錄音";say("正在聆聽，請說出日期、場次及攤商名稱…")};
+  recognition.onresult=e=>{
    let interim="";
    for(let i=e.resultIndex;i<e.results.length;i++){
     const phrase=e.results[i][0].transcript;
@@ -1303,18 +1306,18 @@ document.addEventListener("click",function(event){
    const input=document.getElementById("voiceScheduleText");
    if(input)input.value=(finalText+interim).trim();
   };
-  voiceRecognition.onerror=e=>{
+  recognition.onerror=e=>{
    say("語音辨識未完成："+(e.error==="not-allowed"?"請允許麥克風權限。":e.error==="no-speech"?"沒有聽到語音，請再試一次。":e.error));
-   voiceListening=false;button.textContent="🎙️ 開始語音";
+   window.__voiceCaptureListening=false;button.textContent="🎙️ 開始語音";
   };
-  voiceRecognition.onend=()=>{
-   voiceListening=false;button.textContent="🎙️ 開始語音";
+  recognition.onend=()=>{
+   window.__voiceCaptureListening=false;button.textContent="🎙️ 開始語音";
    const input=document.getElementById("voiceScheduleText");
    if(input&&input.value.trim())say("語音轉文字完成，請按「整理排班」檢查內容。");
   };
-  voiceRecognition.start();
+  recognition.start();
  }catch(err){
-  voiceListening=false;button.textContent="🎙️ 開始語音";
+  window.__voiceCaptureListening=false;button.textContent="🎙️ 開始語音";
   say("無法啟動麥克風："+(err&&err.message?err.message:"請檢查瀏覽器權限。"));
   console.error("[市集管家語音] start failed",err);
  }
