@@ -233,20 +233,39 @@ Deno.serve(async (req) => {
     if (!parsed || !Array.isArray(parsed.entries)) {
       return json({ error: "AI 回傳資料缺少排班清單，請再試一次。" }, 502);
     }
-    const cleanEntries = (parsed.entries || []).map((entry: any) => {
+    // Structured Outputs should enforce this shape, but validate again at the
+    // trust boundary so malformed provider data cannot become a misleading draft.
+    const isRecord = (value: unknown): value is Record<string, unknown> =>
+      !!value && typeof value === "object" && !Array.isArray(value);
+    if (
+      parsed.entries.length > 100 ||
+      !Array.isArray(parsed.questions) ||
+      !Array.isArray(parsed.notes) ||
+      !parsed.questions.every((item: unknown) => typeof item === "string") ||
+      !parsed.notes.every((item: unknown) => typeof item === "string") ||
+      !parsed.entries.every((entry: unknown) =>
+        isRecord(entry) &&
+        typeof entry.date === "string" &&
+        typeof entry.venue === "string" &&
+        Array.isArray(entry.vendors) &&
+        entry.vendors.every((vendor: unknown) => typeof vendor === "string")
+      )
+    ) {
+      return json({ error: "AI 回傳資料格式不正確，請重新辨識或分批輸入。" }, 502);
+    }
+    const cleanEntries = parsed.entries.map((entry: any) => {
       const venue = venues.includes(entry.venue) ? entry.venue : "";
-      const dateCandidate = String(entry.date ?? "");
+      const dateCandidate = entry.date;
       const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateCandidate) ? new Date(dateCandidate + "T12:00:00Z") : null;
       const date = parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === dateCandidate ? dateCandidate : "";
       // Preserve repeated names so the frontend can flag possible duplicate
       // recognition instead of silently hiding it before the user reviews the draft.
-      const vendors = Array.isArray(entry.vendors)
-        ? entry.vendors.map((x: unknown) => String(x).trim()).filter((x: string) => x && x.length <= 80)
-        : [];
+      const vendors = entry.vendors
+        .map((x: string) => x.trim()).filter((x: string) => x && x.length <= 80);
       return { date, venue, vendors };
     });
-    const questions = Array.isArray(parsed.questions) ? parsed.questions.map(String).slice(0, 8) : [];
-    const notes = Array.isArray(parsed.notes) ? parsed.notes.map(String).slice(0, 8) : [];
+    const questions = parsed.questions.slice(0, 8);
+    const notes = parsed.notes.slice(0, 8);
     return json({ entries: cleanEntries, questions, notes });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "AI 排班處理失敗。" }, 500);
