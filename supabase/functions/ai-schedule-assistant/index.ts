@@ -155,8 +155,10 @@ Deno.serve(async (req) => {
       const dateCandidate = String(entry.date ?? "");
       const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateCandidate) ? new Date(dateCandidate + "T12:00:00Z") : null;
       const date = parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === dateCandidate ? dateCandidate : "";
+      // Preserve repeated names so the frontend can flag possible duplicate
+      // recognition instead of silently hiding it before the user reviews the draft.
       const vendors = Array.isArray(entry.vendors)
-        ? [...new Set(entry.vendors.map((x: unknown) => String(x).trim()).filter((x: string) => x && x.length <= 80))]
+        ? entry.vendors.map((x: unknown) => String(x).trim()).filter((x: string) => x && x.length <= 80)
         : [];
       return { date, venue, vendors };
     });
