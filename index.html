@@ -1289,16 +1289,16 @@ document.addEventListener("click", function(event) {
  const status = document.getElementById("voiceScheduleStatus");
  const say = message => { if (status) status.textContent = message; };
  try {
-  const parse = window.__marketVoiceParseCommand;
-  const render = window.__marketVoiceRenderPreview;
-  if (typeof parse !== "function" || typeof render !== "function") {
-   say("排班解析模組尚未載入，請重新整理頁面後再試。");
-   console.error("[市集管家語音] parser module unavailable", {parse:typeof parse,render:typeof render});
-   return;
-  }
   const raw = input ? input.value : "";
   if (!raw.trim()) { say("請先輸入或錄下排班內容。"); return; }
-  render(parse(raw));
+  // This listener is registered in the same classic script as the parser.
+  // Call lexical functions directly instead of relying on window exports.
+  if (typeof voiceParseCommand !== "function" || typeof voiceRenderPreview !== "function") {
+   say("排班解析功能初始化失敗，請重新整理頁面；若仍發生請回報畫面。");
+   console.error("[市集管家語音] parser functions unavailable");
+   return;
+  }
+  voiceRenderPreview(voiceParseCommand(raw));
  } catch (error) {
   say("整理排班發生錯誤："+(error && error.message ? error.message : String(error)));
   console.error("[市集管家語音] parse click failed", error);
