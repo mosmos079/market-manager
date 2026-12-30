@@ -513,7 +513,14 @@ async function syncCloudData(){
    if(before){
     const {data:deleted,error}=await sb.from("bookings").delete().eq("id",id).eq("version",before.version).select("id").maybeSingle();
     if(error)throw error;
-    if(!deleted)throw new Error("資料衝突：待刪除排班（ID "+id.slice(0,8)+"…）已被修改，或版本已變更。待刪除紀錄已保留；請重新讀取雲端確認。");
+    if(!deleted){
+     // A previous attempt may already have deleted this row before a later
+     // operation failed. Verify the exact ID before deciding whether this is
+     // an idempotent success or a genuine concurrent modification.
+     const {data:remote,error:readError}=await sb.from("bookings").select("id,version").eq("id",id).maybeSingle();
+     if(readError)throw readError;
+     if(remote)throw new Error("資料衝突：待刪除排班（ID "+id.slice(0,8)+"…）已被修改，或版本已變更。待刪除紀錄已保留；請重新讀取雲端確認。");
+    }
    }
    // No matching cloud row means it was already deleted; only then clear the pending item.
    nextBaseline.delete(id);
