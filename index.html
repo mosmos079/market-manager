@@ -1322,4 +1322,30 @@ document.addEventListener("click",function(event){
   console.error("[市集管家語音] start failed",err);
  }
 },true);
+
+/* Robust capture-phase handler for the voice parser button. */
+document.addEventListener("click",function(event){
+ const button=event.target&&event.target.closest?event.target.closest("#voiceParseButton"):null;
+ if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const status=document.getElementById("voiceScheduleStatus");
+ const say=message=>{if(status)status.textContent=message};
+ const input=document.getElementById("voiceScheduleText");
+ const preview=document.getElementById("voiceSchedulePreview");
+ const confirmButton=document.getElementById("voiceConfirmButton");
+ try{
+  say("已收到整理指令，正在解析排班內容…");
+  if(!input||!preview||!confirmButton)throw new Error("找不到語音排班必要欄位");
+  if(typeof voiceParseCommand!=="function")throw new Error("排班解析函式尚未載入");
+  if(typeof voiceRenderPreview!=="function")throw new Error("預覽函式尚未載入");
+  const parsed=voiceParseCommand(input.value);
+  voiceRenderPreview(parsed);
+  console.info("[市集管家語音] parse completed",parsed);
+ }catch(error){
+  if(confirmButton)confirmButton.disabled=true;
+  say("整理排班發生錯誤："+(error&&error.message?error.message:"未知錯誤"));
+  console.error("[市集管家語音] parse button failed",error);
+ }
+},true);
 </script></html>
