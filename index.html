@@ -1388,7 +1388,13 @@ async function voiceAIParse(){
    throw new Error("AI 回傳資料格式不正確，請重新辨識或分批輸入。");
   }
   const entries=result.entries,questions=result.questions,notes=result.notes;
-  const validRaw=entries.filter(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date))return false;const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue&&x.venue!=="唭哩岸")&&x.vendors.length&&x.vendors.every(n=>n.trim())});const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue&&x.venue!=="唭哩岸")&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim())});
+  const validRaw=entries.filter(entry=>{
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(entry.date))return false;
+   const date=new Date(entry.date+"T12:00:00");
+   const validDate=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")===entry.date;
+   const validVenue=V.some(venue=>venue[0]===entry.venue&&entry.venue!=="唭哩岸");
+   return validDate&&validVenue&&entry.vendors.length>0&&entry.vendors.every(name=>name.trim());
+  });
   // Merge repeated date/venue blocks before capacity checks so one session cannot
   // receive duplicate slot numbers or bypass its capacity through split entries.
   const grouped=new Map();
