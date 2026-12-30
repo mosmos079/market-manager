@@ -1207,7 +1207,7 @@ function voiceParseCommand(raw){
  vendorText=vendorText.replace(/20\d{2}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?/g," ");
  vendorText=vendorText.replace(/\d{1,2}\s*月\s*\d{1,2}\s*日/g," ");
  vendorText=vendorText.replace(/\d{1,2}\s*[\/.-]\s*\d{1,2}/g," ");
- vendorText=vendorText.replace(/今天|明天|後天|后天|下週|下周|下星期|下禮拜|下礼拜|本週|本周|這週|这周|這星期|这星期|星期[日天一二三四五六]/g," ");
+ vendorText=vendorText.replace(/今天|明天|後天|后天|(?:下星期|下週|下周|下禮拜|下礼拜|本星期|本週|本周|這星期|这星期|這週|这周|星期|週|周|禮拜|礼拜)[日天一二三四五六]/g," ");
  vendorText=vendorText.split(venue).join(" ");
  vendorText=vendorText.replace(/幫我|帮我|請|请|安排|排班|排入|排到|排在|市集|場次|场次|攤商|摊商/g," ");
  vendorText=vendorText.replace(/^\s*排\s*/," ");
