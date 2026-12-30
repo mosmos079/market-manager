@@ -1309,7 +1309,35 @@ async function voiceAIParse(){
  }catch(err){if(requestId!==voiceAIRequestId)return;voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
  finally{if(requestId===voiceAIRequestId)$("voiceParseButton").disabled=false}
 }
-$("voiceSchedulePreview")?.addEventListener("input",event=>{const field=event.target.closest("[data-ai-entry][data-ai-vendor]");if(!field||!voiceAIEntries)return;const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;voiceAIEntries[ei].vendors[vi]=field.value;const blank=voiceAIEntries.some(entry=>entry.vendors.some(name=>!String(name).trim()));const duplicate=voiceAIEntries.some(entry=>{const names=entry.vendors.map(name=>String(name).trim().toLocaleLowerCase());return new Set(names).size!==names.length});const capacity=voiceAIEntries.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));const blocked=blank||duplicate||capacity;$("voiceConfirmButton").disabled=blocked;voiceStatus(blank?"攤商名稱不可留白，請補上名稱。":duplicate?"同一日期與場次有重複攤商名稱，請修正後再新增。":capacity?"場次空位不足，請減少攤商或調整場次。":"已修改攤商名稱；確認無誤後即可新增排班。");});
+function refreshVoiceSameDayWarnings(){
+ if(!voiceAIEntries)return;
+ const warnings=[],seen=new Set();
+ for(const entry of voiceAIEntries)for(const rawName of entry.vendors){
+  const name=String(rawName).trim(),key=entry.date+"|"+name.toLocaleLowerCase();
+  if(!name)continue;
+  if(seen.has(key))warnings.push(entry.date+" "+name+"（本次內容在不同場次重複安排）");
+  seen.add(key);
+  if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLocaleLowerCase()===name.toLocaleLowerCase()))
+   warnings.push(entry.date+" "+name+"（目前排班已有同日紀錄）");
+ }
+ let panel=$("voiceSameDayWarningPanel");
+ if(!warnings.length){panel?.remove();return}
+ if(!panel){panel=document.createElement("div");panel.id="voiceSameDayWarningPanel";panel.className="panel";panel.style.borderColor="#d8b86a";$("voiceSchedulePreview")?.append(panel)}
+ panel.innerHTML='<b>同日排班提醒</b>'+[...new Set(warnings)].map(q=>'<p>• '+esc(q)+'</p>').join("")+'<p class="muted">這些提醒不會自動刪除資料；確認前請檢查是否為刻意安排。</p>';
+}
+$("voiceSchedulePreview")?.addEventListener("input",event=>{
+ const field=event.target.closest("[data-ai-entry][data-ai-vendor]");
+ if(!field||!voiceAIEntries)return;
+ const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);
+ if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;
+ voiceAIEntries[ei].vendors[vi]=field.value;
+ const blank=voiceAIEntries.some(entry=>entry.vendors.some(name=>!String(name).trim()));
+ const duplicate=voiceAIEntries.some(entry=>{const names=entry.vendors.map(name=>String(name).trim().toLocaleLowerCase());return new Set(names).size!==names.length});
+ const capacity=voiceAIEntries.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));
+ $("voiceConfirmButton").disabled=blank||duplicate||capacity;
+ voiceStatus(blank?"攤商名稱不可留白，請補上名稱。":duplicate?"同一日期與場次有重複攤商名稱，請修正後再新增。":capacity?"場次空位不足，請減少攤商或調整場次。":"已修改攤商名稱；確認無誤後即可新增排班。");
+ refreshVoiceSameDayWarnings();
+});
 function voiceAICommit(){
  if(!voiceAIEntries)return false;
  if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：不允許寫入正式 Supabase。");return true}
