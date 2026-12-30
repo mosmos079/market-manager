@@ -80,9 +80,22 @@
  .grid .venue{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:7px 2px;min-width:0;text-align:center}
  .grid .venue .market-collapse{flex:0 0 auto;margin:0;width:25px;height:25px;min-height:25px}
  .grid .venue>b{display:block;writing-mode:vertical-rl;text-orientation:upright;white-space:normal;line-height:1.35;letter-spacing:1px;font-size:14px;max-height:190px;overflow-wrap:anywhere}
-}</style><div id="authGate" class="auth-gate"><div class="auth-card"><h2>市集管家</h2><p class="muted">管理人員登入</p><form id="loginForm"><label>電子郵件<input id="loginEmail" type="email" autocomplete="username" required placeholder="管理者 Email"></label><label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="登入密碼"></label><button id="loginButton" type="submit">登入</button><button id="forgotPasswordButton" class="secondary" type="button" style="margin-top:8px">忘記密碼／寄送重設信</button></form><form id="recoveryForm" style="display:none"><p>請設定新的登入密碼</p><label>新密碼<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="再次輸入新密碼"></label><button id="saveNewPassword" type="submit">更新密碼</button></form><div id="authMessage" class="auth-error" role="alert"></div></div></div>
-<header><h1>市集管家</h1><div class="muted">排班・租金・收款・出席名單｜管理者正式版</div><details class="account-tools"><summary>帳號與同步設定</summary><div class="auth-user"><span id="signedInUser" class="muted"></span><span id="cloudSyncStatus" class="muted" role="status">雲端尚未同步</span><div id="cloudRealtimeDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">即時通知診斷：尚未取得錯誤。</div><div id="cloudTimingDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">同步時間診斷：尚無測試紀錄；完成同步後會保留最後一次結果。</div><div id="cloudDeleteDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">排班刪除診斷：尚無待測試刪除。</div><button id="refreshCloudButton" class="secondary" type="button" style="padding:6px 10px">重新讀取雲端</button><button id="backupDataButton" class="secondary" type="button">備份資料</button><button id="importDataButton" class="secondary" type="button">匯入備份</button><input id="importDataFile" type="file" accept="application/json,.json" hidden><button id="changePasswordButton" class="secondary" type="button">修改密碼</button><button id="logoutButton" class="secondary" type="button">登出</button></div></details></header><div id="passwordPanel" class="password-panel"><div class="password-card"><h2>修改登入密碼</h2><form id="changePasswordForm"><label>目前密碼<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>新密碼<input id="changeNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="changeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><div id="changePasswordMessage" class="auth-error" role="alert"></div><button id="saveChangedPassword" type="submit">儲存新密碼</button><button id="cancelChangePassword" class="secondary" type="button">取消</button></form></div></div><nav><button data-tab="schedule">排班</button><button data-tab="vacancy">可排場次</button><button data-tab="search">攤商搜尋</button><button data-tab="rates">租金設定</button><button data-tab="attendance">出席名單</button><button data-tab="market">市集管理</button></nav><main>
+}@media(max-width:700px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#voiceSchedule textarea{font:inherit;border:1px solid #dacbd2;border-radius:10px;padding:11px;min-height:100px}
+.voice-preview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #eadfe4;border-radius:9px;margin:6px 0;background:#fffafd}
+</style><div id="authGate" class="auth-gate"><div class="auth-card"><h2>市集管家</h2><p class="muted">管理人員登入</p><form id="loginForm"><label>電子郵件<input id="loginEmail" type="email" autocomplete="username" required placeholder="管理者 Email"></label><label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="登入密碼"></label><button id="loginButton" type="submit">登入</button><button id="forgotPasswordButton" class="secondary" type="button" style="margin-top:8px">忘記密碼／寄送重設信</button></form><form id="recoveryForm" style="display:none"><p>請設定新的登入密碼</p><label>新密碼<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="再次輸入新密碼"></label><button id="saveNewPassword" type="submit">更新密碼</button></form><div id="authMessage" class="auth-error" role="alert"></div></div></div>
+<header><h1>市集管家</h1><div class="muted">排班・租金・收款・出席名單｜管理者正式版</div><details class="account-tools"><summary>帳號與同步設定</summary><div class="auth-user"><span id="signedInUser" class="muted"></span><span id="cloudSyncStatus" class="muted" role="status">雲端尚未同步</span><div id="cloudRealtimeDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">即時通知診斷：尚未取得錯誤。</div><div id="cloudTimingDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">同步時間診斷：尚無測試紀錄；完成同步後會保留最後一次結果。</div><div id="cloudDeleteDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">排班刪除診斷：尚無待測試刪除。</div><button id="refreshCloudButton" class="secondary" type="button" style="padding:6px 10px">重新讀取雲端</button><button id="backupDataButton" class="secondary" type="button">備份資料</button><button id="importDataButton" class="secondary" type="button">匯入備份</button><input id="importDataFile" type="file" accept="application/json,.json" hidden><button id="changePasswordButton" class="secondary" type="button">修改密碼</button><button id="logoutButton" class="secondary" type="button">登出</button></div></details></header><div id="passwordPanel" class="password-panel"><div class="password-card"><h2>修改登入密碼</h2><form id="changePasswordForm"><label>目前密碼<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>新密碼<input id="changeNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="changeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><div id="changePasswordMessage" class="auth-error" role="alert"></div><button id="saveChangedPassword" type="submit">儲存新密碼</button><button id="cancelChangePassword" class="secondary" type="button">取消</button></form></div></div><nav><button data-tab="schedule">排班</button><button data-tab="vacancy">可排場次</button><button data-tab="search">攤商搜尋</button><button data-tab="rates">租金設定</button><button data-tab="attendance">出席名單</button><button data-tab="market">市集管理</button><button data-tab="voiceSchedule">語音排班</button></nav><main>
 <section id="schedule"><div class="panel"><b>每週排班</b><div class="schedule-controls" style="display:grid;display:-webkit-grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:6px;align-items:center;width:100%;min-width:0;margin:10px 0"><button id="prev" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">上週</button><input type="date" id="week" style="display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:8px 3px"><button id="next" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">下週</button></div><div class="board-zoom-controls" aria-label="排班縮放"><button type="button" id="zoomOut" class="secondary" aria-label="縮小">－</button><span id="zoomValue" class="muted">100%</span><button type="button" id="zoomIn" class="secondary" aria-label="放大">＋</button><button type="button" id="zoomReset" class="secondary">重設</button></div><div id="board" class="gridwrap"></div></div></section>
+<section id="voiceSchedule" class="panel hidden">
+ <div class="row between"><b>AI 語音排班</b><span class="muted">語音＋文字</span></div>
+ <p class="muted">說出日期、場次及攤商名稱，例如：「12月31日奇岩，阿明雞排、胖胖滷味」。辨識後先預覽，確認才會新增。</p>
+ <label for="voiceScheduleText">排班內容</label>
+ <textarea id="voiceScheduleText" rows="4" maxlength="1000" placeholder="例如：明天奇岩排阿明雞排、胖胖滷味" style="width:100%;margin:7px 0;resize:vertical"></textarea>
+ <div class="row"><button id="voiceStartButton" type="button">🎙️ 開始語音</button><button id="voiceParseButton" type="button" class="secondary">整理排班</button><button id="voiceClearButton" type="button" class="secondary">清除</button></div>
+ <div id="voiceScheduleStatus" class="muted" role="status" aria-live="polite" style="margin:9px 0">尚未輸入排班內容。</div>
+ <div id="voiceSchedulePreview"></div>
+ <button id="voiceConfirmButton" type="button" disabled style="width:100%;margin-top:10px">確認新增排班</button>
+</section>
 <section id="vacancy" class="panel hidden"><b>可排班場次</b><div class="row"><label>開始日期 <input type="date" id="vs"></label><label>結束日期 <input type="date" id="ve"></label><label>場次分類 <select id="vacancyVenue"><option value="all">全部場次</option></select></label></div><div id="vac"></div></section>
 <section id="search" class="panel hidden"><b>攤商搜尋</b><p><input id="q" placeholder="輸入攤商名稱"></p><div id="results"></div></section>
 <section id="rates" class="panel hidden"><b>租金設定（平日／假日）</b><div id="ratebox"></div><button id="saveRates">儲存租金</button></section>
@@ -1162,6 +1175,93 @@ $("checkCloudData").onclick=async()=>{
 };
 $("zoomOut").onclick=()=>changeBoardZoom(-.1);$("zoomIn").onclick=()=>changeBoardZoom(.1);$("zoomReset").onclick=()=>{boardZoom=1;applyBoardZoom()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
-$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeUnpaid").onclick=unpaidRentReport;$("copyUnpaid").onclick=()=>{if(!window.unpaidRentText)unpaidRentReport();if(window.unpaidRentText)navigator.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租金名單"))};$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
+$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeUnpaid").onclick=unpaidRentReport;$("copyUnpaid").onclick=()=>{if(!window.unpaidRentText)unpaidRentReport();if(window.unpaidRentText)navigato
+/* Voice scheduling MVP: browser speech-to-text + explicit preview/confirmation.
+   Uses the existing V2 booking array, save(), fee(), V and draw() paths. */
+let voiceDraft=null,voiceRecognition=null,voiceListening=false;
+function voiceStatus(message){const el=$("voiceScheduleStatus");if(el)el.textContent=message}
+function voiceIsoDate(y,m,d){const date=new Date(y,m-1,d,12);if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)return null;return iso(date)}
+function voiceResolveDate(raw){
+ const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),today=iso(base);
+ let m=raw.match(/(20\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/);
+ if(m)return voiceIsoDate(+m[1],+m[2],+m[3]);
+ m=raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+ if(m){let y=base.getFullYear(),candidate=voiceIsoDate(y,+m[1],+m[2]);if(candidate&&candidate<today)candidate=voiceIsoDate(y+1,+m[1],+m[2]);return candidate}
+ m=raw.match(/(?:^|\D)(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?:\D|$)/);
+ if(m){let y=base.getFullYear(),candidate=voiceIsoDate(y,+m[1],+m[2]);if(candidate&&candidate<today)candidate=voiceIsoDate(y+1,+m[1],+m[2]);return candidate}
+ if(/今天/.test(raw))return today;
+ if(/明天/.test(raw)){base.setDate(base.getDate()+1);return iso(base)}
+ if(/後天|后天/.test(raw)){base.setDate(base.getDate()+2);return iso(base)}
+ const dayMap={"日":0,"天":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6};
+ m=raw.match(/(下週|下周|下星期|下禮拜|下礼拜|本週|本周|這週|这周|這星期|这星期)?星期([日天一二三四五六])/);
+ if(m){const target=dayMap[m[2]],offset=(target-base.getDay()+7)%7;let add=offset;if(/下週|下周|下星期|下禮拜|下礼拜/.test(m[1]||""))add=offset+7;else if(add===0&&m[1]!=="本週"&&m[1]!=="本周"&&m[1]!=="這週"&&m[1]!=="这周"&&m[1]!=="這星期"&&m[1]!=="这星期")add=7;base.setDate(base.getDate()+add);return iso(base)}
+ return null;
+}
+function voiceParseCommand(raw){
+ const text=String(raw||"").trim().replace(/[，、；;。！？!?]/g,"、");
+ if(!text)return {error:"請先說出或輸入排班內容。"};
+ const date=voiceResolveDate(text);if(!date)return {error:"無法辨識日期。請說明「明天」、「12月31日」或「2026/12/31」。"};
+ const venue=V.map(x=>x[0]).sort((a,b)=>b.length-a.length).find(name=>text.includes(name));
+ if(!venue)return {error:"無法辨識場次。請使用目前市集管家中的場次名稱："+V.map(x=>x[0]).join("、")};
+ let vendorText=text;
+ vendorText=vendorText.replace(/20\d{2}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?/g," ");
+ vendorText=vendorText.replace(/\d{1,2}\s*月\s*\d{1,2}\s*日/g," ");
+ vendorText=vendorText.replace(/\d{1,2}\s*[\/.-]\s*\d{1,2}/g," ");
+ vendorText=vendorText.replace(/今天|明天|後天|后天|下週|下周|下星期|下禮拜|下礼拜|本週|本周|這週|这周|這星期|这星期|星期[日天一二三四五六]/g," ");
+ vendorText=vendorText.split(venue).join(" ");
+ vendorText=vendorText.replace(/幫我|帮我|請|请|安排|排班|排入|排到|排在|排|市集|場次|场次|攤商|摊商|的|有|放|到|在/g," ");
+ const names=vendorText.split(/、|,|\s+和\s*|和|跟|以及|及|與|与|\s+/).map(x=>x.trim()).filter(Boolean);
+ const vendors=[...new Set(names)];
+ if(!vendors.length)return {error:"沒有辨識到攤商名稱，請在日期及場次後面說出攤商，例如「阿明雞排、胖胖滷味」。"};
+ return {date,venue,vendors};
+}
+function voiceRenderPreview(parsed){
+ const box=$("voiceSchedulePreview"),confirmButton=$("voiceConfirmButton");
+ voiceDraft=null;confirmButton.disabled=true;
+ if(parsed.error){box.innerHTML='<div class="panel" style="border-color:#e5b5bd;color:#a33">'+esc(parsed.error)+'</div>';voiceStatus("需要補充或修正內容。");return}
+ const cap=Number(V.find(x=>x[0]===parsed.venue)?.[1]||0);
+ const occupied=data.filter(x=>x.date===parsed.date&&x.venue===parsed.venue);
+ const free=Math.max(0,cap-occupied.length);
+ const duplicates=parsed.vendors.filter(name=>data.some(x=>x.date===parsed.date&&(x.vendor||"").trim().toLowerCase()===name.toLowerCase()));
+ const over=parsed.vendors.length>free;
+ box.innerHTML='<div class="panel"><div class="row between"><b>'+esc(parsed.date)+'・'+esc(parsed.venue)+'</b><span class="muted">'+occupied.length+'/'+cap+' 格已使用</span></div>'+
+ parsed.vendors.map((name,i)=>'<div class="voice-preview-row"><div><b>'+esc(name)+'</b><small>新增第 '+(i+1)+' 筆'+(duplicates.includes(name)?'・同日已有排班，需留意':'')+'</small></div><span>'+(duplicates.includes(name)?'⚠️':'✓')+'</span></div>').join("")+
+ (over?'<p style="color:#b34b4b">可用空位只有 '+free+' 格，這次有 '+parsed.vendors.length+' 攤，無法一次新增。</p>':'<p class="muted">預計新增 '+parsed.vendors.length+' 攤；租金依原本設定計算，預設未繳費。</p>')+'</div>';
+ voiceDraft=over?null:parsed;confirmButton.disabled=!voiceDraft;
+ voiceStatus(over?"場次容量不足，請減少攤商或調整場次。":"請核對日期、場次及攤商名稱，確認無誤後再儲存。");
+}
+$("voiceParseButton").onclick=()=>voiceRenderPreview(voiceParseCommand($("voiceScheduleText").value));
+$("voiceClearButton").onclick=()=>{$("voiceScheduleText").value="";$("voiceSchedulePreview").innerHTML="";voiceDraft=null;$("voiceConfirmButton").disabled=true;voiceStatus("已清除，尚未輸入排班內容。")};
+$("voiceStartButton").onclick=()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){voiceStatus("此瀏覽器未提供語音辨識。請使用手機鍵盤上的麥克風輸入，辨識文字會出現在上方文字框。");return}
+ if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
+ try{
+  voiceRecognition=new Speech();voiceRecognition.lang="zh-TW";voiceRecognition.continuous=false;voiceRecognition.interimResults=true;
+  let finalText="";
+  voiceRecognition.onstart=()=>{voiceListening=true;$("voiceStartButton").textContent="停止錄音";voiceStatus("正在聆聽，請說出日期、場次及攤商名稱…")};
+  voiceRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}$("voiceScheduleText").value=(finalText+interim).trim()};
+  voiceRecognition.onerror=e=>{voiceStatus("語音辨識未完成："+(e.error==="not-allowed"?"請允許麥克風權限。":e.error==="no-speech"?"沒有聽到語音，請再試一次。":e.error));voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音"};
+  voiceRecognition.onend=()=>{voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音";if($("voiceScheduleText").value.trim())voiceStatus("語音轉文字完成，請按「整理排班」檢查內容。")};
+  voiceRecognition.start();
+ }catch(err){voiceStatus("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"))}
+};
+$("voiceConfirmButton").onclick=()=>{
+ if(!voiceDraft)return;
+ const parsed=voiceDraft,capacity=Number(V.find(x=>x[0]===parsed.venue)?.[1]||0);
+ const current=data.filter(x=>x.date===parsed.date&&x.venue===parsed.venue);
+ if(current.length+parsed.vendors.length>capacity){voiceRenderPreview({error:"儲存前再次檢查發現場次已滿，請重新整理排班後再試。"});return}
+ const duplicate=parsed.vendors.filter(name=>data.some(x=>x.date===parsed.date&&(x.vendor||"").trim().toLowerCase()===name.toLowerCase()));
+ if(duplicate.length&&!confirm("以下攤商同一天已經有排班：\n"+duplicate.join("、")+" \n仍要新增到 "+parsed.venue+" 嗎？"))return;
+ const used=new Set(current.map(x=>Number(x.slot)||0)),items=[];
+ for(const vendor of parsed.vendors){let slot=Array.from({length:capacity},(_,i)=>i+1).find(n=>!used.has(n));if(!slot){alert("可用攤位不足，沒有寫入任何資料。");return}used.add(slot);items.push({id:"id"+Date.now()+Math.random().toString(36).slice(2),date:parsed.date,venue:parsed.venue,vendor,paid:false,status:"unpaid",note:"",fee:fee(parsed.venue,parsed.date),slot,color:null})}
+ const previous=data;data=[...data,...items];
+ if(!save()){data=previous;return}
+ const weekStart=monday(parsed.date);if($("week").value!==weekStart)$("week").value=weekStart;
+ draw();voiceDraft=null;$("voiceConfirmButton").disabled=true;
+ $("voiceSchedulePreview").innerHTML='<div class="panel" style="border-color:#9bc9aa;color:#286c43">已新增 '+items.length+' 筆排班，正在依 V2 原有流程同步雲端。</div>';
+ voiceStatus("排班已儲存；請留意上方雲端同步狀態。");
+};
+r.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租金名單"))};$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
 window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 </script></html>
