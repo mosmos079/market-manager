@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     if ((!transcript && !image) || transcript.length > 1200) {
       return json({ error: "請輸入排班內容或上傳排班截圖（文字最多 1200 字）。" }, 400);
     }
-    if (image && (!/^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 7_000_000)) {
+    if (image && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 7_000_000)) {
       return json({ error: "圖片格式不支援或檔案太大，請使用 5MB 以下的 PNG、JPG 或 WebP 截圖。" }, 400);
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) {
