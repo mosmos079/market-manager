@@ -1186,7 +1186,7 @@ async function voiceAIParse(){
  voiceDraft=null;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
  voiceStatus("AI 正在理解你的排班指令…");$("voiceParseButton").disabled=true;
  try{
-  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value||"";const today=part("year")+"-"+part("month")+"-"+part("day");
   const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0])}});
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
   if(result?.error)throw new Error(result.error);
