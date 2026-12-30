@@ -1318,9 +1318,25 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
   if(parse){
    ev.preventDefault();ev.stopImmediatePropagation();
    try{
-    const fn=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
-    if(typeof fn!=="function"||typeof render!=="function"){status("排班解析模組尚未初始化，請重新整理頁面；若仍出現，請回報此訊息。");console.error("[市集管家語音] parser globals missing",{parse:typeof fn,render:typeof render});return}
-    render(fn(byId("voiceScheduleText")?.value||""));
+    const raw=byId("voiceScheduleText")?.value||"";
+    const parse=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
+    if(typeof parse==="function"&&typeof render==="function"){render(parse(raw));return}
+    const V=["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"];
+    const base=new Date();base.setHours(12,0,0,0);
+    const isoDate=(y,m,d)=>{const x=new Date(y,m-1,d,12);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x.getFullYear()+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"):null};
+    let m=raw.match(/(20\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/),date=null;
+    if(m)date=isoDate(+m[1],+m[2],+m[3]);
+    else if((m=raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/))){let y=base.getFullYear();date=isoDate(y,+m[1],+m[2]);if(date&&date<base.getFullYear()+"-"+String(base.getMonth()+1).padStart(2,"0")+"-"+String(base.getDate()).padStart(2,"0"))date=isoDate(y+1,+m[1],+m[2])}
+    else if(/今天/.test(raw))date=isoDate(base.getFullYear(),base.getMonth()+1,base.getDate());
+    else if(/明天/.test(raw)){base.setDate(base.getDate()+1);date=isoDate(base.getFullYear(),base.getMonth()+1,base.getDate())}
+    else if(/後天|后天/.test(raw)){base.setDate(base.getDate()+2);date=isoDate(base.getFullYear(),base.getMonth()+1,base.getDate())}
+    const venue=V.find(x=>raw.includes(x));
+    let vendors=[];
+    if(date&&venue){let s=raw.replace(/20\d{2}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?/g," ").replace(/\d{1,2}\s*月\s*\d{1,2}\s*日/g," ").replace(/今天|明天|後天|后天/g," ").split(venue).join(" ").replace(/幫我|帮我|請|请|安排|排班|排入|排到|排在|市集|場次|场次|攤商|摊商/g," ");vendors=[...new Set(s.split(/[、，,；;\s]+|和|跟|以及|及|與|与/).map(x=>x.trim()).filter(Boolean))]}
+    const box=byId("voiceSchedulePreview"),confirm=byId("voiceConfirmButton");if(confirm)confirm.disabled=true;
+    if(!date||!venue||!vendors.length){box.textContent=!date?"無法辨識日期，請說明明天或12月31日。":!venue?"無法辨識場次，請使用現有場次名稱。":"沒有辨識到攤商名稱。";status("請修正內容後重新整理排班。");return}
+    box.innerHTML='<div class="panel"><b>'+date+'・'+venue+'</b><p>辨識到 '+vendors.length+' 攤：</p>'+vendors.map((v,i)=>'<div class="voice-preview-row"><b>'+(i+1)+'. '+v.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</b></div>').join("")+'<p style="color:#a33">目前為獨立解析預覽；正式新增仍需主程式完成初始化，暫不開放寫入。</p></div>';
+    status("已完成文字解析預覽；目前安全模式不會寫入正式排班。");
    }catch(err){status("整理排班失敗："+(err.message||"未知錯誤"));console.error("[市集管家語音] isolated parse failed",err)}
    return;
   }
