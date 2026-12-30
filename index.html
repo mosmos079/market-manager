@@ -722,7 +722,15 @@ function bindMarketLongPress(){
    if(!wasDragging||!Number.isInteger(targetIndex)||targetIndex===state.index)return;
    const step=targetIndex>state.index?1:-1;
    let current=state.index;
-   while(current!==targetIndex){await moveMarket(current,step);current+=step}
+   while(current!==targetIndex){
+    const expected=V.map(item=>item[0]);
+    [expected[current],expected[current+step]]=[expected[current+step],expected[current]];
+    await moveMarket(current,step);
+    // moveMarket can reject a cloud conflict or roll back a failed write.
+    // Stop here rather than applying later steps to an unchanged list.
+    if(V.length!==expected.length||V.some((item,index)=>item[0]!==expected[index]))break;
+    current+=step;
+   }
   };
   card.onpointerup=finish;
   card.onpointercancel=()=>clearMarketDrag();
