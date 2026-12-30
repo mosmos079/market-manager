@@ -1374,12 +1374,12 @@ async function voiceAIParse(){
   }
   voiceStatus("AI 正在理解你的排班指令…");
   const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value||"";const today=part("year")+"-"+part("month")+"-"+part("day");
-  const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0]),image:imageDataUrl}});
+  const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0]).filter(name=>name!=="唭哩岸"),image:imageDataUrl}});
   if(requestId!==voiceAIRequestId)return;
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
   if(result?.error)throw new Error(result.error);
   const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
-  const validRaw=entries.filter(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))return false;const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue)&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim())});
+  const validRaw=entries.filter(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))return false;const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue&&x.venue!=="唭哩岸")&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim())});
   // Merge repeated date/venue blocks before capacity checks so one session cannot
   // receive duplicate slot numbers or bypass its capacity through split entries.
   const grouped=new Map();
