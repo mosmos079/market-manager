@@ -1226,7 +1226,7 @@ async function voiceAIParse(){
  }catch(err){voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
  finally{$("voiceParseButton").disabled=false}
 }
-$("voiceSchedulePreview")?.addEventListener("input",event=>{const field=event.target.closest("[data-ai-entry][data-ai-vendor]");if(!field||!voiceAIEntries)return;const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;voiceAIEntries[ei].vendors[vi]=field.value.trim();const valid=voiceAIEntries.every(entry=>entry.vendors.every(name=>name.trim()));$("voiceConfirmButton").disabled=!valid;voiceStatus(valid?"已修改攤商名稱；確認無誤後即可新增排班。":"攤商名稱不可留白，請補上名稱。");});
+$("voiceSchedulePreview")?.addEventListener("input",event=>{const field=event.target.closest("[data-ai-entry][data-ai-vendor]");if(!field||!voiceAIEntries)return;const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;voiceAIEntries[ei].vendors[vi]=field.value;const blank=voiceAIEntries.some(entry=>entry.vendors.some(name=>!String(name).trim()));const duplicate=voiceAIEntries.some(entry=>{const names=entry.vendors.map(name=>String(name).trim().toLocaleLowerCase());return new Set(names).size!==names.length});const capacity=voiceAIEntries.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));const blocked=blank||duplicate||capacity;$("voiceConfirmButton").disabled=blocked;voiceStatus(blank?"攤商名稱不可留白，請補上名稱。":duplicate?"同一日期與場次有重複攤商名稱，請修正後再新增。":capacity?"場次空位不足，請減少攤商或調整場次。":"已修改攤商名稱；確認無誤後即可新增排班。");});
 function voiceAICommit(){
  if(!voiceAIEntries)return false;
  if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：不允許寫入正式 Supabase。");return true}
@@ -1244,7 +1244,7 @@ function voiceAICommit(){
    used.add(slot);additions.push({id:"id"+Date.now()+Math.random().toString(36).slice(2),date:entry.date,venue:entry.venue,vendor:vendor.trim(),paid:false,status:"unpaid",note:"",fee:fee(entry.venue,entry.date),slot,color:null});
   }
  }
- if(warnings.length&&!confirm("以下攤商同一天已有排班，仍要新增嗎？\\n"+warnings.join("、")))return true;
+ if(warnings.length&&!confirm("以下攤商同一天已有排班，仍要新增嗎？\n"+warnings.join("、")))return true;
  const previous=data;data=[...data,...additions];if(!save()){data=previous;return true}
  const weekStart=monday(plan[0].date);if($("week").value!==weekStart)$("week").value=weekStart;
  draw();voiceAIEntries=null;$("voiceConfirmButton").disabled=true;
