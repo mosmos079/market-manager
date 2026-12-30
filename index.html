@@ -1179,6 +1179,57 @@ $("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7
 /* Voice scheduling MVP: browser speech-to-text + explicit preview/confirmation.
    Uses the existing V2 booking array, save(), fee(), V and draw() paths. */
 let voiceDraft=null,voiceRecognition=null,voiceListening=false;
+let voiceAIEntries=null;
+async function voiceAIParse(){
+ const raw=$("voiceScheduleText").value.trim();
+ if(!raw){voiceStatus("請先說出或輸入排班內容。");return}
+ voiceDraft=null;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
+ voiceStatus("AI 正在理解你的排班指令…");$("voiceParseButton").disabled=true;
+ try{
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0])}});
+  if(error)throw new Error(error.message||"無法連線 AI 排班服務");
+  if(result?.error)throw new Error(result.error);
+  const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
+  const valid=entries.filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)&&V.some(v=>v[0]===x.venue)&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim()));
+  const unresolved=questions.length||valid.length!==entries.length||!valid.length;
+  let html="";
+  for(const entry of valid){
+   const cap=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),occupied=data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length,free=Math.max(0,cap-occupied),over=entry.vendors.length>free;
+   html+='<div class="panel"><div class="row between"><b>'+esc(entry.date)+'・'+esc(entry.venue)+'</b><span class="muted">'+occupied+'/'+cap+' 格已使用</span></div>'+entry.vendors.map((name,i)=>'<div class="voice-preview-row"><b>'+esc(name)+'</b><span>'+(i+1)+'/'+entry.vendors.length+'</span></div>').join("")+(over?'<p style="color:#b34b4b">空位不足：剩餘 '+free+' 格，指令要求 '+entry.vendors.length+' 攤。</p>':'')+'</div>';
+  }
+  if(questions.length)html+='<div class="panel" style="border-color:#d8b86a"><b>需要你補充</b>'+questions.map(q=>'<p>• '+esc(q)+'</p>').join("")+'</div>';
+  if(notes.length)html+='<div class="muted">'+notes.map(n=>esc(n)).join("；")+'</div>';
+  $("voiceSchedulePreview").innerHTML=html||'<div class="panel">AI 沒有辨識到完整排班資料，請補充日期、場次及攤商。</div>';
+  const capacityIssue=valid.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));
+  voiceAIEntries=(!unresolved&&!capacityIssue)?valid:null;$("voiceConfirmButton").disabled=!voiceAIEntries;
+  voiceStatus(voiceAIEntries?"AI 已整理完成，請逐筆核對；確認後才會新增排班。":"資料不完整或場次空位不足，請依提示補充後重新整理。");
+ }catch(err){voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
+ finally{$("voiceParseButton").disabled=false}
+}
+function voiceAICommit(){
+ if(!voiceAIEntries)return false;
+ if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：不允許寫入正式 Supabase。");return true}
+ const plan=voiceAIEntries,additions=[],warnings=[];
+ for(const entry of plan){
+  const capacity=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),current=data.filter(x=>x.date===entry.date&&x.venue===entry.venue),used=new Set(current.map(x=>Number(x.slot)||0));
+  if(current.length+entry.vendors.length>capacity){voiceStatus(entry.date+" "+entry.venue+" 空位不足，未寫入任何資料。");return true}
+  for(const vendor of entry.vendors){
+   if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLowerCase()===vendor.trim().toLowerCase()))warnings.push(entry.date+" "+vendor);
+   const slot=Array.from({length:capacity},(_,i)=>i+1).find(n=>!used.has(n));
+   if(!slot){voiceStatus("場次空位不足，未寫入任何資料。");return true}
+   used.add(slot);additions.push({id:"id"+Date.now()+Math.random().toString(36).slice(2),date:entry.date,venue:entry.venue,vendor:vendor.trim(),paid:false,status:"unpaid",note:"",fee:fee(entry.venue,entry.date),slot,color:null});
+  }
+ }
+ if(warnings.length&&!confirm("以下攤商同一天已有排班，仍要新增嗎？\\n"+warnings.join("、")))return true;
+ const previous=data;data=[...data,...additions];if(!save()){data=previous;return true}
+ const weekStart=monday(plan[0].date);if($("week").value!==weekStart)$("week").value=weekStart;
+ draw();voiceAIEntries=null;$("voiceConfirmButton").disabled=true;
+ $("voiceSchedulePreview").innerHTML='<div class="panel" style="border-color:#9bc9aa;color:#286c43">已新增 '+additions.length+' 筆排班，正在依 V2 原有流程同步雲端。</div>';
+ voiceStatus("排班已儲存；請留意上方雲端同步狀態。");return true;
+}
+window.__marketVoiceAIParse=voiceAIParse;window.__marketVoiceAICommit=voiceAICommit;
+
 function voiceStatus(message){const el=$("voiceScheduleStatus");if(el)el.textContent=message}
 function voiceIsoDate(y,m,d){const date=new Date(y,m-1,d,12);if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)return null;return iso(date)}
 function voiceResolveDate(raw){
@@ -1314,11 +1365,11 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
    }catch(err){active=false;start.textContent="🎙️ 開始語音";status("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"));console.error("[市集管家語音] start exception",err)}
    return;
   }
-  const parse=ev.target&&ev.target.closest?ev.target.closest("#voiceParseButton"):null;
+  const confirmAI=ev.target&&ev.target.closest?ev.target.closest("#voiceConfirmButton"):null;\n  if(confirmAI&&typeof window.__marketVoiceAICommit==="function"&&window.__marketVoiceAICommit()){ev.preventDefault();ev.stopImmediatePropagation();return}\n  const parse=ev.target&&ev.target.closest?ev.target.closest("#voiceParseButton"):null;
   if(parse){
    ev.preventDefault();ev.stopImmediatePropagation();
    try{
-    const raw=byId("voiceScheduleText")?.value||"";
+    const aiParse=window.__marketVoiceAIParse;if(typeof aiParse==="function"){aiParse();return}\n    const raw=byId("voiceScheduleText")?.value||"";
     const parse=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
     if(typeof parse==="function"&&typeof render==="function"){render(parse(raw));return}
     const V=["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"];
