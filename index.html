@@ -1394,12 +1394,14 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
     const client=window.__marketSupabaseClient;
     if(client?.functions?.invoke){
      const raw=byId("voiceScheduleText")?.value?.trim()||"";
-     if(!raw){status("請先輸入排班內容。");return}
-     status("AI 正在理解你的排班指令…");
+     const file=byId("voiceScheduleImage")?.files?.[0]||null;
+     if(!raw&&!file){status("請輸入排班內容或上傳排班截圖。");return}
+     status(file?"正在讀取排班圖片…":"AI 正在理解你的排班指令…");
      const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
      const part=k=>parts.find(x=>x.type===k)?.value||"";
      const today=part("year")+"-"+part("month")+"-"+part("day");
-     client.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"]}}).then(({data,error})=>{
+     const readImage=file?new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("圖片讀取失敗，請重新選擇。"));reader.readAsDataURL(file)}):Promise.resolve(null);
+     readImage.then(image=>{status("AI 正在辨識日期、場次及攤商…");return client.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"],image}})}).then(({data,error})=>{
       if(error)throw error;if(data?.error)throw new Error(data.error);
       const entries=Array.isArray(data?.entries)?data.entries:[];
       const escText=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
