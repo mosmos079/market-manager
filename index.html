@@ -1279,33 +1279,6 @@ r.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租�
 window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 
 
-/* Independent, capture-phase voice controls: keep controls usable if the main app handler fails. */
-document.addEventListener("click", function(event) {
- const button = event.target && event.target.closest ? event.target.closest("#voiceParseButton") : null;
- if (!button) return;
- event.preventDefault();
- event.stopImmediatePropagation();
- const input = document.getElementById("voiceScheduleText");
- const status = document.getElementById("voiceScheduleStatus");
- const say = message => { if (status) status.textContent = message; };
- try {
-  const raw = input ? input.value : "";
-  if (!raw.trim()) { say("請先輸入或錄下排班內容。"); return; }
-  // This listener is registered in the same classic script as the parser.
-  // Call lexical functions directly instead of relying on window exports.
-  if (typeof voiceParseCommand !== "function" || typeof voiceRenderPreview !== "function") {
-   say("排班解析功能初始化失敗，請重新整理頁面；若仍發生請回報畫面。");
-   console.error("[市集管家語音] parser functions unavailable");
-   return;
-  }
-  voiceRenderPreview(voiceParseCommand(raw));
- } catch (error) {
-  say("整理排班發生錯誤："+(error && error.message ? error.message : String(error)));
-  console.error("[市集管家語音] parse click failed", error);
- }
-}, true);
-
-/* Independent, capture-phase speech control; avoids app lexical-state coupling. */
 window.__marketVoiceRecognition = window.__marketVoiceRecognition || null;
 window.__marketVoiceActive = false;
 document.addEventListener("click", function(event) {
