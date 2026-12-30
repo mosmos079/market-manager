@@ -1230,12 +1230,15 @@ $("voiceSchedulePreview")?.addEventListener("input",event=>{const field=event.ta
 function voiceAICommit(){
  if(!voiceAIEntries)return false;
  if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：不允許寫入正式 Supabase。");return true}
- const plan=voiceAIEntries,additions=[],warnings=[];
+ const plan=voiceAIEntries,additions=[],warnings=[],plannedVendorKeys=new Set();
  for(const entry of plan){
   const capacity=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),current=data.filter(x=>x.date===entry.date&&x.venue===entry.venue),used=new Set(current.map(x=>Number(x.slot)||0));
   if(current.length+entry.vendors.length>capacity){voiceStatus(entry.date+" "+entry.venue+" 空位不足，未寫入任何資料。");return true}
   for(const vendor of entry.vendors){
-   if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLowerCase()===vendor.trim().toLowerCase()))warnings.push(entry.date+" "+vendor);
+   const vendorKey=entry.date+"|"+vendor.trim().toLocaleLowerCase();
+   if(plannedVendorKeys.has(vendorKey))warnings.push(entry.date+" "+vendor+"（本次辨識結果重複安排）");
+   plannedVendorKeys.add(vendorKey);
+   if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLowerCase()===vendor.trim().toLowerCase()))warnings.push(entry.date+" "+vendor+"（當天已有排班）");
    const slot=Array.from({length:capacity},(_,i)=>i+1).find(n=>!used.has(n));
    if(!slot){voiceStatus("場次空位不足，未寫入任何資料。");return true}
    used.add(slot);additions.push({id:"id"+Date.now()+Math.random().toString(36).slice(2),date:entry.date,venue:entry.venue,vendor:vendor.trim(),paid:false,status:"unpaid",note:"",fee:fee(entry.venue,entry.date),slot,color:null});
