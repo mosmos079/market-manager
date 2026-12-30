@@ -691,6 +691,7 @@ function bindMarketLongPress(){
    if(e.pointerType==="mouse"&&e.button!==0)return;
    if(e.pointerType==="touch"&&!e.target.closest(".market-drag-handle"))return;
    if(e.target.closest("button,input,label"))return;
+   try{card.setPointerCapture(e.pointerId)}catch(_){}
    const index=Number(card.dataset.marketCard);
    marketLongPress={card,index,startY:e.clientY,lastY:e.clientY,active:false,targetIndex:index,timer:setTimeout(()=>{
     if(!marketLongPress||marketLongPress.card!==card)return;
@@ -725,6 +726,7 @@ function bindMarketLongPress(){
   };
   card.onpointerup=finish;
   card.onpointercancel=()=>clearMarketDrag();
+  card.onlostpointercapture=()=>{if(marketLongPress?.card===card)clearMarketDrag()};
  });
 }
 function renderMarkets(){
