@@ -1348,7 +1348,7 @@ function voiceAICommit(){
   // Refuse to build on inconsistent legacy slots; the cloud sync layer also
   // requires every slot to be unique and within the session capacity.
   for(const booking of current){
-   const slot=Number(booking.slot)||1;
+   const slot=Number(booking.slot);
    if(!Number.isInteger(slot)||slot<1||slot>capacity||used.has(slot)){
     voiceStatus(entry.date+" "+entry.venue+" 現有攤位編號有異常或重複（"+slot+"），為避免新增後雲端同步失敗，這次未寫入資料。請先檢查該場次。");
     return true;
