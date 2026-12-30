@@ -1378,8 +1378,17 @@ async function voiceAIParse(){
   if(requestId!==voiceAIRequestId)return;
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
   if(result?.error)throw new Error(result.error);
-  const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
-  const validRaw=entries.filter(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))return false;const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue&&x.venue!=="唭哩岸")&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim())});
+  const isAIRecord=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
+  const isAIStringArray=value=>Array.isArray(value)&&value.every(item=>typeof item==="string");
+  if(!isAIRecord(result)||!Array.isArray(result.entries)||result.entries.length>100||
+     !isAIStringArray(result.questions)||!isAIStringArray(result.notes)||
+     !result.entries.every(entry=>isAIRecord(entry)&&typeof entry.date==="string"&&
+       typeof entry.venue==="string"&&Array.isArray(entry.vendors)&&
+       entry.vendors.every(vendor=>typeof vendor==="string"))){
+   throw new Error("AI 回傳資料格式不正確，請重新辨識或分批輸入。");
+  }
+  const entries=result.entries,questions=result.questions,notes=result.notes;
+  const validRaw=entries.filter(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date))return false;const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue&&x.venue!=="唭哩岸")&&x.vendors.length&&x.vendors.every(n=>n.trim())});const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue&&x.venue!=="唭哩岸")&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim())});
   // Merge repeated date/venue blocks before capacity checks so one session cannot
   // receive duplicate slot numbers or bypass its capacity through split entries.
   const grouped=new Map();
