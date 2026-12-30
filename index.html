@@ -155,7 +155,7 @@ nav button.is-active{background:#f9e7ee!important;color:#a94e70!important;box-sh
 <section id="schedule"><div class="panel"><b>每週排班</b><div class="schedule-controls" style="display:grid;display:-webkit-grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:6px;align-items:center;width:100%;min-width:0;margin:10px 0"><button id="prev" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">上週</button><input type="date" id="week" style="display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:8px 3px"><button id="next" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">下週</button></div><div class="board-zoom-controls" aria-label="排班縮放"><button type="button" id="zoomOut" class="secondary" aria-label="縮小">－</button><span id="zoomValue" class="muted">100%</span><button type="button" id="zoomIn" class="secondary" aria-label="放大">＋</button><button type="button" id="zoomReset" class="secondary">重設</button></div><div id="board" class="gridwrap"></div></div></section>
 <section id="voiceSchedule" class="panel hidden">
  <div class="row between"><b>AI 語音排班</b><span class="muted">語音＋文字</span></div>
- <p class="muted">說出日期、場次及攤商名稱，例如：「12月31日奇岩，阿明雞排、胖胖滷味」。辨識後先預覽，確認才會新增。</p>
+ <p class="muted">可分多段語音輸入：按「開始語音」說一段，再按「停止語音」；再次開始會接續累積。全部說完後按「整理排班」，確認預覽才會新增。</p>
  <label for="voiceScheduleText">排班內容</label>
  <textarea id="voiceScheduleText" rows="4" maxlength="1000" placeholder="例如：明天奇岩排阿明雞排、胖胖滷味" style="width:100%;margin:7px 0;resize:vertical"></textarea>
  <label for="voiceScheduleImage" style="display:block;margin-top:10px">或上傳排班截圖／照片</label>
@@ -1423,18 +1423,17 @@ $("voiceClearButton").onclick=()=>{
  voiceStatus("已清除，尚未輸入排班內容。");
 };
 $("voiceStartButton").onclick=()=>{
- voiceStatus("已收到語音啟動指令，正在檢查瀏覽器語音功能…");
- console.info("[市集管家語音] 已收到開始語音按鈕點擊");
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech){voiceStatus("此瀏覽器未提供語音辨識。請使用手機鍵盤上的麥克風輸入，辨識文字會出現在上方文字框。");return}
  if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
  try{
-  voiceRecognition=new Speech();voiceRecognition.lang="zh-TW";voiceRecognition.continuous=false;voiceRecognition.interimResults=true;
+  voiceRecognition=new Speech();voiceRecognition.lang="zh-TW";voiceRecognition.continuous=true;voiceRecognition.interimResults=true;
+  const input=$("voiceScheduleText"),baseText=input.value.trim();
   let finalText="";
-  voiceRecognition.onstart=()=>{voiceListening=true;$("voiceStartButton").textContent="停止錄音";voiceStatus("正在聆聽，請說出日期、場次及攤商名稱…")};
-  voiceRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}const input=$("voiceScheduleText");input.value=(finalText+interim).trim();input.dispatchEvent(new Event("input",{bubbles:true}))};
+  voiceRecognition.onstart=()=>{voiceListening=true;$("voiceStartButton").textContent="⏹ 停止語音";voiceStatus("正在聆聽；說完這段按停止，之後可再次開始，內容會接續累積。")};
+  voiceRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}input.value=[baseText,finalText+interim].filter(Boolean).join("\n");input.dispatchEvent(new Event("input",{bubbles:true}))};
   voiceRecognition.onerror=e=>{voiceStatus("語音辨識未完成："+(e.error==="not-allowed"?"請允許麥克風權限。":e.error==="no-speech"?"沒有聽到語音，請再試一次。":e.error));voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音"};
-  voiceRecognition.onend=()=>{voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音";if($("voiceScheduleText").value.trim())voiceStatus("語音轉文字完成，請按「整理排班」檢查內容。")};
+  voiceRecognition.onend=()=>{voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音";if(input.value.trim())voiceStatus("這段語音已加入排班內容；可以再次開始追加，全部說完再按「整理排班」。")};
   voiceRecognition.start();
  }catch(err){voiceStatus("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"))}
 };
