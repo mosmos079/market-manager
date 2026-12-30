@@ -184,7 +184,14 @@ Deno.serve(async (req) => {
       }),
     });
 
-    const payload = await response.json();
+    let payload: any;
+    try {
+      payload = await response.json();
+    } catch {
+      // A proxy or upstream outage may return HTML or an empty body. Treat it
+      // as an upstream failure instead of leaking a JSON parse exception as 500.
+      return json({ error: "AI 服務暫時無法讀取回應，請稍後再試。" }, 502);
+    }
     if (!response.ok) {
       const message = payload?.error?.message || "OpenAI API 呼叫失敗。";
       return json({ error: message }, response.status === 429 ? 429 : 502);
