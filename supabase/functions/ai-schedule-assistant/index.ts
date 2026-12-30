@@ -99,7 +99,10 @@ Deno.serve(async (req) => {
     if (image && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 7_000_000)) {
       return json({ error: "圖片格式不支援或檔案太大，請使用 5MB 以下的 PNG、JPG 或 WebP 截圖。" }, 400);
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+    const todayDate = /^\d{4}-\d{2}-\d{2}$/.test(today)
+      ? new Date(today + "T00:00:00Z")
+      : null;
+    if (!todayDate || Number.isNaN(todayDate.getTime()) || todayDate.toISOString().slice(0, 10) !== today) {
       return json({ error: "缺少有效的台灣當地日期，請重新整理後再試。" }, 400);
     }
     if (!venues.length) return json({ error: "目前沒有可用場次清單。" }, 400);
