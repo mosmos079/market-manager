@@ -1,0 +1,4 @@
+# Supabase local/deployment configuration.
+# The Edge Function also verifies the caller and Owner profile itself.
+[functions.ai-schedule-assistant]
+verify_jwt = true

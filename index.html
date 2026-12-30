@@ -80,9 +80,92 @@
  .grid .venue{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:7px 2px;min-width:0;text-align:center}
  .grid .venue .market-collapse{flex:0 0 auto;margin:0;width:25px;height:25px;min-height:25px}
  .grid .venue>b{display:block;writing-mode:vertical-rl;text-orientation:upright;white-space:normal;line-height:1.35;letter-spacing:1px;font-size:14px;max-height:190px;overflow-wrap:anywhere}
-}</style><div id="authGate" class="auth-gate"><div class="auth-card"><h2>市集管家</h2><p class="muted">管理人員登入</p><form id="loginForm"><label>電子郵件<input id="loginEmail" type="email" autocomplete="username" required placeholder="管理者 Email"></label><label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="登入密碼"></label><button id="loginButton" type="submit">登入</button><button id="forgotPasswordButton" class="secondary" type="button" style="margin-top:8px">忘記密碼／寄送重設信</button></form><form id="recoveryForm" style="display:none"><p>請設定新的登入密碼</p><label>新密碼<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="再次輸入新密碼"></label><button id="saveNewPassword" type="submit">更新密碼</button></form><div id="authMessage" class="auth-error" role="alert"></div></div></div>
-<header><h1>市集管家</h1><div class="muted">排班・租金・收款・出席名單｜管理者正式版</div><details class="account-tools"><summary>帳號與同步設定</summary><div class="auth-user"><span id="signedInUser" class="muted"></span><span id="cloudSyncStatus" class="muted" role="status">雲端尚未同步</span><div id="cloudRealtimeDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">即時通知診斷：尚未取得錯誤。</div><div id="cloudTimingDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">同步時間診斷：尚無測試紀錄；完成同步後會保留最後一次結果。</div><div id="cloudDeleteDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">排班刪除診斷：尚無待測試刪除。</div><button id="refreshCloudButton" class="secondary" type="button" style="padding:6px 10px">重新讀取雲端</button><button id="backupDataButton" class="secondary" type="button">備份資料</button><button id="importDataButton" class="secondary" type="button">匯入備份</button><input id="importDataFile" type="file" accept="application/json,.json" hidden><button id="changePasswordButton" class="secondary" type="button">修改密碼</button><button id="logoutButton" class="secondary" type="button">登出</button></div></details></header><div id="passwordPanel" class="password-panel"><div class="password-card"><h2>修改登入密碼</h2><form id="changePasswordForm"><label>目前密碼<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>新密碼<input id="changeNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="changeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><div id="changePasswordMessage" class="auth-error" role="alert"></div><button id="saveChangedPassword" type="submit">儲存新密碼</button><button id="cancelChangePassword" class="secondary" type="button">取消</button></form></div></div><nav><button data-tab="schedule">排班</button><button data-tab="vacancy">可排場次</button><button data-tab="search">攤商搜尋</button><button data-tab="rates">租金設定</button><button data-tab="attendance">出席名單</button><button data-tab="market">市集管理</button></nav><main>
+}@media(max-width:700px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.voice-image-thumb{display:block;width:100%;max-height:240px;object-fit:contain;margin:8px 0;border:1px solid #eadfe4;border-radius:12px;background:#f8f5f6}.voice-image-info{font-size:12px;color:#81747b;overflow-wrap:anywhere}.voice-image-error{color:#b42318;font-weight:700}
+#voiceSchedule textarea{font:inherit;border:1px solid #dacbd2;border-radius:10px;padding:11px;min-height:100px}
+.voice-preview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #eadfe4;border-radius:9px;margin:6px 0;background:#fffafd}
+
+/* V3 native-app visual shell: presentation only; existing IDs and workflows stay intact. */
+:root{--app-bg:#f6f3f5;--app-card:#fff;--app-ink:#30272c;--app-muted:#81747b;--app-accent:#d66d91;--app-line:#eee4e9}
+body{background:var(--app-bg);color:var(--app-ink)}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--app-line);box-shadow:0 3px 18px #30272c0a}
+header h1{font-size:clamp(21px,2vw,27px);letter-spacing:.5px}
+main{padding-top:18px;padding-bottom:30px}
+main section:not(.hidden){animation:appSectionIn .16s ease-out}
+@keyframes appSectionIn{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:var(--app-card);border:1px solid var(--app-line);border-radius:18px;box-shadow:0 5px 20px #30272c08;padding:16px}
+main section>.panel:first-child{min-height:120px}
+button{border-radius:12px;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+button:active{transform:scale(.98)}
+button:not(.secondary){box-shadow:0 3px 8px #d66d9126}
+button.secondary{background:#f4edf1;color:#694b59;border:1px solid #eee2e8}
+input,select,textarea{border-radius:11px;border-color:#e7dce2;background:#fff}
+nav{background:rgba(255,255,255,.97);border:1px solid var(--app-line);border-radius:16px;box-shadow:0 8px 28px #30272c12}
+nav button{background:transparent;color:#776873;border-radius:12px;box-shadow:none!important}nav button:first-child{background:#f9e7ee;color:#a94e70}
+nav button[style*="#473640"]{background:#f9e7ee!important;color:#a94e70!important}
+#voiceSchedule{border:1px solid #efc6d5;background:linear-gradient(180deg,#fffafd 0%,#fff 45%);box-shadow:0 8px 28px #d66d9110}
+#voiceSchedule> .row:first-child b{font-size:19px;color:#a94e70}
+#voiceSchedule textarea{min-height:116px;background:#fff;border:1px solid #e8cbd6}
+#voiceConfirmButton{min-height:48px;font-size:16px;border-radius:13px}
+@media(min-width:701px){
+ header{padding:17px max(20px,calc((100vw - 1200px)/2))}
+ nav{position:sticky;top:0;z-index:30;max-width:1200px;margin:10px auto 0;padding:8px;display:flex;justify-content:center;gap:8px}
+ nav button{flex:1;max-width:190px;min-height:42px}
+ main{padding-top:14px}
+}
+@media(max-width:700px){
+ body{background:#f7f4f6;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ header{padding:10px 14px 9px;border-radius:0 0 16px 16px}
+ header h1{font-size:22px;font-weight:800}
+ header>.muted{font-size:10px;color:#93858d}
+ .account-tools{border-radius:12px;background:#fff;border-color:#f0e5ea}
+ nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));border-radius:17px 17px 0 0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px #30272c12}
+ nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 1px;font-size:10px;line-height:1.15;letter-spacing:-.3px;white-space:normal}
+ nav button:before{display:block;font-size:18px;line-height:1.1}
+ nav button:nth-child(1):before{content:"▦"}
+ nav button:nth-child(2):before{content:"＋"}
+ nav button:nth-child(3):before{content:"⌕"}
+ nav button:nth-child(4):before{content:"＄"}
+ nav button:nth-child(5):before{content:"☷"}
+ nav button:nth-child(6):before{content:"⚙"}
+ nav button:nth-child(7):before{content:"✦"}
+ nav button[style*="#473640"]{background:#f9e7ee!important;color:#a94e70!important}
+ main{padding:10px 10px 20px}
+ .panel{padding:14px;border-radius:16px;margin-bottom:11px}
+ #schedule>.panel{padding:12px 10px}
+ #voiceSchedule{padding:16px 13px}
+ .voice-preview-row{border-radius:12px;padding:11px;background:#fff}
+}
+
+/* V3 page identity and adaptive app navigation */
+.app-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 12px;padding:2px 4px 8px;max-width:1200px}
+.app-page-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#b47790}
+.app-page-heading h2{font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin:3px 0 4px;color:#44343d}
+.app-page-heading p{font-size:12px;color:#897b83;margin:0}
+.app-page-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#f8e8ef;color:#b45c7d;font-size:12px;font-weight:900;letter-spacing:.5px;border:1px solid #efd5df}
+nav button.is-active{background:#f9e7ee!important;color:#a94e70!important;box-shadow:inset 0 0 0 1px #f0d2de!important}
+@media(max-width:700px){
+ .app-page-heading{padding:4px 4px 7px;margin-bottom:8px}
+ .app-page-heading h2{font-size:21px;margin:2px 0 3px}
+ .app-page-heading p{font-size:11px}
+ .app-page-mark{width:38px;height:38px;border-radius:13px}
+}
+</style><div id="authGate" class="auth-gate"><div class="auth-card"><h2>市集管家</h2><p class="muted">管理人員登入</p><form id="loginForm"><label>電子郵件<input id="loginEmail" type="email" autocomplete="username" required placeholder="管理者 Email"></label><label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="登入密碼"></label><button id="loginButton" type="submit">登入</button><button id="forgotPasswordButton" class="secondary" type="button" style="margin-top:8px">忘記密碼／寄送重設信</button></form><form id="recoveryForm" style="display:none"><p>請設定新的登入密碼</p><label>新密碼<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="再次輸入新密碼"></label><button id="saveNewPassword" type="submit">更新密碼</button></form><div id="authMessage" class="auth-error" role="alert"></div></div></div>
+<header><h1>市集管家</h1><div class="muted">排班・租金・收款・出席名單｜V3 AI 智慧排班測試版</div><details class="account-tools"><summary>帳號與同步設定</summary><div class="auth-user"><span id="signedInUser" class="muted"></span><span id="cloudSyncStatus" class="muted" role="status">雲端尚未同步</span><div id="cloudRealtimeDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">即時通知診斷：尚未取得錯誤。</div><div id="cloudTimingDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">同步時間診斷：尚無測試紀錄；完成同步後會保留最後一次結果。</div><div id="cloudDeleteDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">排班刪除診斷：尚無待測試刪除。</div><button id="refreshCloudButton" class="secondary" type="button" style="padding:6px 10px">重新讀取雲端</button><button id="backupDataButton" class="secondary" type="button">備份資料</button><button id="importDataButton" class="secondary" type="button">匯入備份</button><input id="importDataFile" type="file" accept="application/json,.json" hidden><button id="changePasswordButton" class="secondary" type="button">修改密碼</button><button id="logoutButton" class="secondary" type="button">登出</button></div></details></header><div id="passwordPanel" class="password-panel"><div class="password-card"><h2>修改登入密碼</h2><form id="changePasswordForm"><label>目前密碼<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>新密碼<input id="changeNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="changeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><div id="changePasswordMessage" class="auth-error" role="alert"></div><button id="saveChangedPassword" type="submit">儲存新密碼</button><button id="cancelChangePassword" class="secondary" type="button">取消</button></form></div></div><nav aria-label="主要功能"><button data-tab="schedule" aria-current="page">排班</button><button data-tab="vacancy">可排場次</button><button data-tab="search">攤商搜尋</button><button data-tab="rates">租金設定</button><button data-tab="attendance">出席名單</button><button data-tab="market">市集管理</button><button data-tab="voiceSchedule">語音排班</button></nav><main><div id="appPageHeading" class="app-page-heading"><div><div class="app-page-eyebrow">MARKET MANAGER · V3</div><h2 id="appPageTitle">每週排班</h2><p id="appPageSubtitle">掌握各市集每日攤位安排</p></div><span class="app-page-mark">MM</span></div>
 <section id="schedule"><div class="panel"><b>每週排班</b><div class="schedule-controls" style="display:grid;display:-webkit-grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:6px;align-items:center;width:100%;min-width:0;margin:10px 0"><button id="prev" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">上週</button><input type="date" id="week" style="display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:8px 3px"><button id="next" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">下週</button></div><div class="board-zoom-controls" aria-label="排班縮放"><button type="button" id="zoomOut" class="secondary" aria-label="縮小">－</button><span id="zoomValue" class="muted">100%</span><button type="button" id="zoomIn" class="secondary" aria-label="放大">＋</button><button type="button" id="zoomReset" class="secondary">重設</button></div><div id="board" class="gridwrap"></div></div></section>
+<section id="voiceSchedule" class="panel hidden">
+ <div class="row between"><b>AI 語音排班</b><span class="muted">語音＋文字</span></div>
+ <p class="muted">可分多段語音輸入：按「開始語音」說一段，再按「停止語音」；再次開始會接續累積。全部說完後按「整理排班」，確認預覽才會新增。</p>
+ <label for="voiceScheduleText">排班內容</label>
+ <textarea id="voiceScheduleText" rows="4" maxlength="1200" placeholder="例如：明天奇岩排阿明雞排、胖胖滷味" style="width:100%;margin:7px 0;resize:vertical"></textarea>
+ <label for="voiceScheduleImage" style="display:block;margin-top:10px">或上傳排班截圖／照片</label>
+ <input id="voiceScheduleImage" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;margin:7px 0">
+ <div id="voiceScheduleImagePreview" class="muted" style="margin:6px 0">可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。</div>
+ <div class="row"><button id="voiceStartButton" type="button">🎙️ 開始語音</button><button id="voiceParseButton" type="button" class="secondary">整理排班</button><button id="voiceClearButton" type="button" class="secondary">清除</button></div>
+ <div id="voiceScheduleStatus" class="muted" role="status" aria-live="polite" style="margin:9px 0">尚未輸入排班內容。</div>
+ <div id="voiceSchedulePreview"></div>
+ <button id="voiceConfirmButton" type="button" disabled style="width:100%;margin-top:10px">確認新增排班</button>
+</section>
 <section id="vacancy" class="panel hidden"><b>可排班場次</b><div class="row"><label>開始日期 <input type="date" id="vs"></label><label>結束日期 <input type="date" id="ve"></label><label>場次分類 <select id="vacancyVenue"><option value="all">全部場次</option></select></label></div><div id="vac"></div></section>
 <section id="search" class="panel hidden"><b>攤商搜尋</b><p><input id="q" placeholder="輸入攤商名稱"></p><div id="results"></div></section>
 <section id="rates" class="panel hidden"><b>租金設定（平日／假日）</b><div id="ratebox"></div><button id="saveRates">儲存租金</button></section>
@@ -92,6 +175,7 @@ document.body.classList.add("app-locked");
 const SUPABASE_URL="https://shhiioaakebenkzzryse.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_X5JTuC_9JuBmCScMjOhvVg__DqvHbJm";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+window.__marketSupabaseClient=sb;
 let recoveryMode=window.location.search.includes("type=recovery")||window.location.hash.includes("type=recovery"),currentProfile=null;
 const $=x=>document.getElementById(x);
 function authMessage(message){$("authMessage").textContent=message||""}
@@ -394,7 +478,7 @@ async function syncCloudData(){
  try{
   if(!navigator.onLine)throw new Error("目前沒有網路；本機資料已保留，恢復網路後會自動重試。");
   status.textContent="正在同步變更…";
-  const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),nextBaseline=new Map(cloudBookingBaseline);
+  const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),completedDeletes=[],nextBaseline=new Map(cloudBookingBaseline),nextRateBaseline=new Map(cloudRateBaseline),nextRateIds=new Map(cloudRateIdsBySession);
   for(const item of data){
    if(cloudUnverifiedLocalBookingIds.has(String(item.id||"")))continue;
    const session=cloudSessionsByVenue.get(item.venue);
@@ -429,45 +513,87 @@ async function syncCloudData(){
    if(before){
     const {data:deleted,error}=await sb.from("bookings").delete().eq("id",id).eq("version",before.version).select("id").maybeSingle();
     if(error)throw error;
-    if(!deleted)throw new Error("資料衝突：待刪除排班（ID "+id.slice(0,8)+"…）已被修改，或版本已變更。待刪除紀錄已保留；請重新讀取雲端確認。");
+    if(!deleted){
+     // A previous attempt may already have deleted this row before a later
+     // operation failed. Verify the exact ID before deciding whether this is
+     // an idempotent success or a genuine concurrent modification.
+     const {data:remote,error:readError}=await sb.from("bookings").select("id,version").eq("id",id).maybeSingle();
+     if(readError)throw readError;
+     if(remote)throw new Error("資料衝突：待刪除排班（ID "+id.slice(0,8)+"…）已被修改，或版本已變更。待刪除紀錄已保留；請重新讀取雲端確認。");
+    }
    }
    // No matching cloud row means it was already deleted; only then clear the pending item.
    nextBaseline.delete(id);
-   cloudBookingBaseline.delete(id);
-   pendingBookingDeletes.delete(id);
-   localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
-   $("cloudDeleteDiagnostic").textContent="排班刪除診斷：雲端已確認刪除 ID "+id.slice(0,8)+"…。";
+   completedDeletes.push(id);
+   $("cloudDeleteDiagnostic").textContent="排班刪除診斷：雲端已確認刪除 ID "+id.slice(0,8)+"…；等待本輪同步完成。";
   }
-  for(const row of rows){
+  const updateRows=rows.filter(row=>cloudBookingBaseline.has(row.id));
+  const insertRows=rows.filter(row=>!cloudBookingBaseline.has(row.id));
+  for(const row of updateRows){
    const before=cloudBookingBaseline.get(row.id);
-   if(before){
-    const {data:updated,error}=await sb.from("bookings").update({session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId}).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
-    if(error)throw error;
-    if(!updated)throw new Error("資料衝突：這筆排班已被另一台裝置修改。請重新整理雲端資料，確認後再編輯。");
-    const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(updated.version)||before.version+1;cloudBookingBaseline.set(row.id,{...baseline})}
-   }else{
-    const {data:created,error}=await sb.from("bookings").insert(row).select("id,version").maybeSingle();
-    if(error)throw error;
-    const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(created?.version)||1;cloudBookingBaseline.set(row.id,{...baseline})}
+   const patch={session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId};
+   const {data:updated,error}=await sb.from("bookings").update(patch).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
+   if(error)throw error;
+   let confirmed=updated;
+   if(!confirmed){
+    const {data:remote,error:readError}=await sb.from("bookings").select("id,version,session_id,booking_date,slot_number,rent_amount,payment_status,notes,vendor_name_snapshot,color_override").eq("id",row.id).maybeSingle();
+    if(readError)throw readError;
+    const matches=remote&&remote.session_id===row.session_id&&remote.booking_date===row.booking_date&&Number(remote.slot_number)===Number(row.slot_number)&&Number(remote.rent_amount)===Number(row.rent_amount)&&remote.payment_status===row.payment_status&&(remote.notes||"")===(row.notes||"")&&(remote.vendor_name_snapshot||"")===(row.vendor_name_snapshot||"")&&(remote.color_override||null)===(row.color_override||null);
+    if(!matches)throw new Error("資料衝突：這筆排班已被另一台裝置修改。請重新整理雲端資料，確認後再編輯。");
+    confirmed=remote;
+   }
+   const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(confirmed.version)||before.version+1;
+  }
+  // New bookings are sent in one PostgREST INSERT statement. PostgreSQL applies
+  // the statement atomically, so a rejected row cannot leave a partial AI batch.
+  if(insertRows.length){
+   // Idempotent retry: if a previous request committed but its response was lost,
+   // ignore duplicate IDs, then verify every requested row matches the stored row.
+   const {error:insertError}=await sb.from("bookings").upsert(insertRows,{onConflict:"id",ignoreDuplicates:true});
+   if(insertError)throw insertError;
+   const ids=insertRows.map(row=>row.id);
+   const {data:storedRows,error:verifyError}=await sb.from("bookings").select("id,version,session_id,booking_date,slot_number,rent_amount,payment_status,notes,vendor_name_snapshot,color_override").in("id",ids);
+   if(verifyError)throw verifyError;
+   const storedById=new Map((storedRows||[]).map(row=>[row.id,row]));
+   if(storedById.size!==insertRows.length)throw new Error("雲端批次新增尚未完整確認；本機資料已保留，請稍後重新同步。");
+   for(const requested of insertRows){
+    const stored=storedById.get(requested.id);
+    const matches=stored&&stored.session_id===requested.session_id&&stored.booking_date===requested.booking_date&&Number(stored.slot_number)===Number(requested.slot_number)&&Number(stored.rent_amount)===Number(requested.rent_amount)&&stored.payment_status===requested.payment_status&&(stored.notes||"")===(requested.notes||"")&&(stored.vendor_name_snapshot||"")===(requested.vendor_name_snapshot||"")&&(stored.color_override||null)===(requested.color_override||null);
+    if(!matches)throw new Error("雲端已有相同排班 ID，但內容不同；為避免覆蓋其他裝置資料，已停止同步。");
+    const baseline=nextBaseline.get(requested.id);if(baseline)baseline.version=Number(stored.version)||1
    }
   }
   for(const row of rateRows){
-   const existingRateId=cloudRateIdsBySession.get(row.session_id),before=cloudRateBaseline.get(row.session_id);
+   const existingRateId=nextRateIds.get(row.session_id),before=nextRateBaseline.get(row.session_id);
    if(existingRateId&&before){
     const {data:updated,error}=await sb.from("rates").update({weekday_price:row.weekday_price,holiday_price:row.holiday_price}).eq("id",existingRateId).eq("weekday_price",before.weekday).eq("holiday_price",before.holiday).select("id,weekday_price,holiday_price").maybeSingle();
     if(error)throw error;
-    if(!updated)throw new Error("租金資料已被其他裝置修改。請重新讀取雲端後確認，避免覆蓋對方修改。");
-    cloudRateBaseline.set(row.session_id,{weekday:Number(updated.weekday_price)||0,holiday:Number(updated.holiday_price)||0});
+    let confirmed=updated;
+    if(!confirmed){
+     const {data:remote,error:readError}=await sb.from("rates").select("id,weekday_price,holiday_price").eq("id",existingRateId).maybeSingle();
+     if(readError)throw readError;
+     if(!remote||Number(remote.weekday_price)!==Number(row.weekday_price)||Number(remote.holiday_price)!==Number(row.holiday_price))throw new Error("租金資料已被其他裝置修改。請重新讀取雲端後確認，避免覆蓋對方修改。");
+     confirmed=remote;
+    }
+    nextRateBaseline.set(row.session_id,{weekday:Number(confirmed.weekday_price)||0,holiday:Number(confirmed.holiday_price)||0});
    }else{
     const {data:created,error}=await sb.from("rates").insert(row).select("id,session_id,weekday_price,holiday_price").single();
     if(error)throw error;
-    cloudRateIdsBySession.set(row.session_id,created.id);
-    cloudRateBaseline.set(row.session_id,{weekday:Number(created.weekday_price)||0,holiday:Number(created.holiday_price)||0});
+    nextRateIds.set(row.session_id,created.id);
+    nextRateBaseline.set(row.session_id,{weekday:Number(created.weekday_price)||0,holiday:Number(created.holiday_price)||0});
    }
   }
-  cloudBookingBaseline=nextBaseline;cloudKnownBookingIds=currentIds;
+  // Persist the local snapshot before advancing in-memory baselines. If storage
+  // fails after cloud writes, keep the old baseline and pending-delete queue so
+  // the next retry can verify the already-committed cloud operations safely.
+  localStorage.setItem("mm_bookings",JSON.stringify(data));
+  localStorage.setItem("mm_rates",JSON.stringify(rates));
+  const remainingDeletes=new Set(pendingBookingDeletes);
+  for(const id of completedDeletes)remainingDeletes.delete(id);
+  if(completedDeletes.length)localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...remainingDeletes]));
+  cloudBookingBaseline=nextBaseline;cloudRateBaseline=nextRateBaseline;cloudRateIdsBySession=nextRateIds;cloudKnownBookingIds=currentIds;
+  pendingBookingDeletes=remainingDeletes;
   cloudBookingSlots=new Map([...cloudBookingSlots,...rows.map(x=>[x.id,x.slot_number])]);
-  localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));
   status.textContent="雲端同步完成｜排班 "+cloudBookingBaseline.size+" 筆"+(rows.length?"｜本次更新 "+rows.length+" 筆":"");
  }catch(err){
   if(pendingBookingDeletes.size)$("cloudDeleteDiagnostic").textContent="排班刪除診斷：同步失敗，待刪除紀錄仍保留。原因："+(err.message||"請稍後重試");
@@ -1211,7 +1337,355 @@ $("checkCloudData").onclick=async()=>{
  }
 };
 $("zoomOut").onclick=()=>changeBoardZoom(-.1);$("zoomIn").onclick=()=>changeBoardZoom(.1);$("zoomReset").onclick=()=>{boardZoom=1;applyBoardZoom()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));document.querySelectorAll("nav button").forEach(x=>x.style.background=x===b?"#473640":"#d66d91")});
-$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeUnpaid").onclick=unpaidRentReport;$("copyUnpaid").onclick=()=>{if(!window.unpaidRentText)unpaidRentReport();if(window.unpaidRentText)navigator.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租金名單"))};$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
+const appTabMeta={schedule:["每週排班","掌握各市集每日攤位安排"],vacancy:["可排場次","快速查看還有哪些攤位可以安排"],search:["攤商搜尋","快速查找攤商與排班紀錄"],rates:["租金設定","管理各場次平日與假日租金"],attendance:["出席名單","整理出席、收款與月曆報表"],market:["市集管理","管理市集、場次與攤位容量"],voiceSchedule:["AI 智慧排班","用語音、文字或圖片建立排班草稿"]};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;document.querySelectorAll("main section").forEach(sec=>sec.classList.toggle("hidden",sec.id!==tab));document.querySelectorAll("nav button").forEach(x=>{x.classList.toggle("is-active",x===b);if(x===b)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});const meta=appTabMeta[tab]||["市集管家","管理市集營運"];$("appPageTitle").textContent=meta[0];$("appPageSubtitle").textContent=meta[1];document.title=meta[0]+"｜市集管家";const activeSection=$(tab);if(activeSection){activeSection.setAttribute("aria-label",meta[0]);activeSection.setAttribute("tabindex","-1")}if(window.matchMedia("(max-width:700px)").matches)window.scrollTo({top:0,behavior:"smooth"})});
+const initialTab=document.querySelector("nav button[aria-current=\"page\"]")||document.querySelector("nav button[data-tab]");if(initialTab){initialTab.classList.add("is-active");const initialMeta=appTabMeta[initialTab.dataset.tab];if(initialMeta)document.title=initialMeta[0]+"｜市集管家";}
+$("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7);$("week").value=iso(d);draw()};$("next").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()+7);$("week").value=iso(d);draw()};$("week").onchange=draw;$("saveRates").onclick=()=>{if(save())alert("租金已儲存")};$("q").oninput=search;$("makeUnpaid").onclick=unpaidRentReport;$("copyUnpaid").onclick=()=>{if(!window.unpaidRentText)unpaidRentReport();if(window.unpaidRentText)navigato
+/* Voice scheduling MVP: browser speech-to-text + explicit preview/confirmation.
+   Uses the existing V2 booking array, save(), fee(), V and draw() paths. */
+let voiceDraft=null,voiceRecognition=null,voiceListening=false;
+let voiceAIEntries=null,voiceAIRequestId=0;
+async function voiceAIParse(){
+ const requestId=++voiceAIRequestId;
+ const raw=$("voiceScheduleText").value.trim();
+ if(raw.length>1200){voiceStatus("語音與文字累積超過 1200 字，請分批整理；目前 "+raw.length+" 字。");return}
+ const imageFile=$("voiceScheduleImage")?.files?.[0]||null;
+ if(!raw&&!imageFile){voiceStatus("請輸入排班內容，或上傳排班截圖。");return}
+ if(imageFile&&imageFile.size>5*1024*1024){voiceStatus("圖片太大，請使用 5MB 以下的截圖。");return}
+ let imageDataUrl=null;
+ voiceDraft=null;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
+ $("voiceParseButton").disabled=true;
+ try{
+  if(imageFile){
+   if(!/^image\/(png|jpeg|webp)$/.test(imageFile.type))throw new Error("圖片格式請使用 PNG、JPG 或 WebP。");
+   voiceStatus("正在讀取排班圖片…");
+   imageDataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("讀取圖片失敗，請重新選擇。"));reader.readAsDataURL(imageFile)});
+  }
+  voiceStatus("AI 正在理解你的排班指令…");
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value||"";const today=part("year")+"-"+part("month")+"-"+part("day");
+  const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0]),image:imageDataUrl}});
+  if(requestId!==voiceAIRequestId)return;
+  if(error)throw new Error(error.message||"無法連線 AI 排班服務");
+  if(result?.error)throw new Error(result.error);
+  const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
+  const validRaw=entries.filter(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))return false;const d=new Date(x.date+"T12:00:00");return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===x.date&&V.some(v=>v[0]===x.venue)&&Array.isArray(x.vendors)&&x.vendors.length&&x.vendors.every(n=>String(n).trim())});
+  // Merge repeated date/venue blocks before capacity checks so one session cannot
+  // receive duplicate slot numbers or bypass its capacity through split entries.
+  const grouped=new Map();
+  for(const entry of validRaw){const key=entry.date+"|"+entry.venue;if(!grouped.has(key))grouped.set(key,{date:entry.date,venue:entry.venue,vendors:[]});grouped.get(key).vendors.push(...entry.vendors.map(n=>String(n).trim()))}
+  const valid=[...grouped.values()];
+  for(const entry of valid){const seen=new Set(),dupes=[];for(const name of entry.vendors){const key=name.toLocaleLowerCase();if(seen.has(key)&&!dupes.includes(name))dupes.push(name);seen.add(key)}if(dupes.length)questions.push(entry.date+" "+entry.venue+" 有重複攤商名稱："+dupes.join("、")+"，請確認是否重複辨識。")}
+  const unresolved=questions.length||validRaw.length!==entries.length||!valid.length;
+  // Surface same-day vendor collisions during preview, including vendors already
+  // booked in another venue and duplicates split across separate AI entries.
+  const sameDayWarnings=[],seenSameDay=new Set();
+  for(const entry of valid)for(const name of entry.vendors){
+   const key=entry.date+"|"+name.trim().toLocaleLowerCase();
+   if(seenSameDay.has(key))sameDayWarnings.push(entry.date+" "+name+"（本次內容在不同場次重複安排）");
+   seenSameDay.add(key);
+   if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLocaleLowerCase()===name.trim().toLocaleLowerCase()))
+    sameDayWarnings.push(entry.date+" "+name+"（目前排班已有同日紀錄）");
+  }
+  let html="";
+  for(const entry of valid){
+   const cap=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),occupied=data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length,free=Math.max(0,cap-occupied),over=entry.vendors.length>free;
+   html+='<div class="panel"><div class="row between"><b>'+esc(entry.date)+'・'+esc(entry.venue)+'</b><span class="muted">'+occupied+'/'+cap+' 格已使用</span></div><p class="muted" style="margin:6px 0">付款狀態：預設未繳費</p>'+entry.vendors.map((name,i)=>'<div class="voice-preview-row"><label style="flex:1;min-width:0"><span class="muted" style="font-size:12px">攤商 '+(i+1)+'</span><input type="text" data-ai-entry="'+valid.indexOf(entry)+'" data-ai-vendor="'+i+'" value="'+esc(name)+'" aria-label="修改攤商名稱" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #dacbd2;border-radius:8px;font:inherit"></label></div>').join("")+(over?'<p style="color:#b34b4b">空位不足：剩餘 '+free+' 格，指令要求 '+entry.vendors.length+' 攤。</p>':'')+'</div>';
+  }
+  if(questions.length)html+='<div class="panel" style="border-color:#d8b86a"><b>需要你補充</b>'+questions.map(q=>'<p>• '+esc(q)+'</p>').join("")+'</div>';
+  if(sameDayWarnings.length)html+='<div id="voiceSameDayWarningPanel" class="panel" style="border-color:#d8b86a"><b>同日排班提醒</b>'+[...new Set(sameDayWarnings)].map(q=>'<p>• '+esc(q)+'</p>').join("")+'<p class="muted">這些提醒不會自動刪除資料；確認前請檢查是否為刻意安排。</p></div>';
+  if(notes.length)html+='<div class="muted">'+notes.map(n=>esc(n)).join("；")+'</div>';
+  $("voiceSchedulePreview").innerHTML=html||'<div class="panel">AI 沒有辨識到完整排班資料，請補充日期、場次及攤商。</div>';
+  const capacityIssue=valid.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));
+  voiceAIEntries=(!unresolved&&!capacityIssue)?valid:null;$("voiceConfirmButton").disabled=!voiceAIEntries;
+  voiceStatus(voiceAIEntries?"AI 已整理完成，請逐筆核對；確認後才會新增排班。":"資料不完整或場次空位不足，請依提示補充後重新整理。");
+ }catch(err){if(requestId!==voiceAIRequestId)return;voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
+ finally{if(requestId===voiceAIRequestId)$("voiceParseButton").disabled=false}
+}
+function refreshVoiceSameDayWarnings(){
+ if(!voiceAIEntries)return;
+ const warnings=[],seen=new Set();
+ for(const entry of voiceAIEntries)for(const rawName of entry.vendors){
+  const name=String(rawName).trim(),key=entry.date+"|"+name.toLocaleLowerCase();
+  if(!name)continue;
+  if(seen.has(key))warnings.push(entry.date+" "+name+"（本次內容在不同場次重複安排）");
+  seen.add(key);
+  if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLocaleLowerCase()===name.toLocaleLowerCase()))
+   warnings.push(entry.date+" "+name+"（目前排班已有同日紀錄）");
+ }
+ let panel=$("voiceSameDayWarningPanel");
+ if(!warnings.length){panel?.remove();return}
+ if(!panel){panel=document.createElement("div");panel.id="voiceSameDayWarningPanel";panel.className="panel";panel.style.borderColor="#d8b86a";$("voiceSchedulePreview")?.append(panel)}
+ panel.innerHTML='<b>同日排班提醒</b>'+[...new Set(warnings)].map(q=>'<p>• '+esc(q)+'</p>').join("")+'<p class="muted">這些提醒不會自動刪除資料；確認前請檢查是否為刻意安排。</p>';
+}
+$("voiceSchedulePreview")?.addEventListener("input",event=>{
+ const field=event.target.closest("[data-ai-entry][data-ai-vendor]");
+ if(!field||!voiceAIEntries)return;
+ const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);
+ if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;
+ voiceAIEntries[ei].vendors[vi]=field.value;
+ const blank=voiceAIEntries.some(entry=>entry.vendors.some(name=>!String(name).trim()));
+ const duplicate=voiceAIEntries.some(entry=>{const names=entry.vendors.map(name=>String(name).trim().toLocaleLowerCase());return new Set(names).size!==names.length});
+ const capacity=voiceAIEntries.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));
+ $("voiceConfirmButton").disabled=blank||duplicate||capacity;
+ voiceStatus(blank?"攤商名稱不可留白，請補上名稱。":duplicate?"同一日期與場次有重複攤商名稱，請修正後再新增。":capacity?"場次空位不足，請減少攤商或調整場次。":"已修改攤商名稱；確認無誤後即可新增排班。");
+ refreshVoiceSameDayWarnings();
+});
+function voiceAICommit(){
+ if(!voiceAIEntries)return false;
+ if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：不允許寫入正式 Supabase。");return true}
+ const plan=voiceAIEntries,additions=[],warnings=[],plannedVendorKeys=new Set();
+ for(const entry of plan){
+  const capacity=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),current=data.filter(x=>x.date===entry.date&&x.venue===entry.venue),used=new Set();
+  if(current.length+entry.vendors.length>capacity){voiceStatus(entry.date+" "+entry.venue+" 空位不足，未寫入任何資料。");return true}
+  // Refuse to build on inconsistent legacy slots; the cloud sync layer also
+  // requires every slot to be unique and within the session capacity.
+  for(const booking of current){
+   const slot=Number(booking.slot);
+   if(!Number.isInteger(slot)||slot<1||slot>capacity||used.has(slot)){
+    voiceStatus(entry.date+" "+entry.venue+" 現有攤位編號有異常或重複（"+slot+"），為避免新增後雲端同步失敗，這次未寫入資料。請先檢查該場次。");
+    return true;
+   }
+   used.add(slot);
+  }
+  for(const vendor of entry.vendors){
+   const vendorKey=entry.date+"|"+vendor.trim().toLocaleLowerCase();
+   if(plannedVendorKeys.has(vendorKey))warnings.push(entry.date+" "+vendor+"（本次辨識結果重複安排）");
+   plannedVendorKeys.add(vendorKey);
+   if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLowerCase()===vendor.trim().toLowerCase()))warnings.push(entry.date+" "+vendor+"（當天已有排班）");
+   const slot=Array.from({length:capacity},(_,i)=>i+1).find(n=>!used.has(n));
+   if(!slot){voiceStatus("場次空位不足，未寫入任何資料。");return true}
+   used.add(slot);additions.push({id:"id"+Date.now()+Math.random().toString(36).slice(2),date:entry.date,venue:entry.venue,vendor:vendor.trim(),paid:false,status:"unpaid",note:"",fee:fee(entry.venue,entry.date),slot,color:null});
+  }
+ }
+ if(warnings.length&&!confirm("以下攤商同一天已有排班，仍要新增嗎？\n"+warnings.join("、")))return true;
+ const previous=data;data=[...data,...additions];if(!save()){data=previous;return true}
+ const weekStart=monday(plan[0].date);if($("week").value!==weekStart)$("week").value=weekStart;
+ draw();voiceAIEntries=null;$("voiceConfirmButton").disabled=true;
+ $("voiceSchedulePreview").innerHTML='<div class="panel" style="border-color:#9bc9aa;color:#286c43">已新增 '+additions.length+' 筆排班，正在依 V2 原有流程同步雲端。</div>';
+ voiceStatus("排班已儲存；請留意上方雲端同步狀態。");return true;
+}
+window.__marketVoiceAIParse=voiceAIParse;window.__marketVoiceAICommit=voiceAICommit;
+let voiceImagePreviewUrl=null;
+$("voiceScheduleImage")?.addEventListener("change",e=>{
+ voiceAIRequestId++;voiceAIEntries=null;$("voiceParseButton").disabled=false;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
+ const file=e.target.files?.[0],preview=$("voiceScheduleImagePreview");
+ if(voiceImagePreviewUrl){URL.revokeObjectURL(voiceImagePreviewUrl);voiceImagePreviewUrl=null}
+ if(!preview)return;
+ preview.replaceChildren();
+ if(!file){preview.textContent="可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。";return}
+ const info=document.createElement("div");info.className="voice-image-info";
+ const details=document.createElement("span");details.textContent=file.name+"（"+Math.ceil(file.size/1024)+" KB）";
+ info.append(details);
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){details.textContent+="；格式不支援，請改用 PNG、JPG 或 WebP。";details.classList.add("voice-image-error")}
+ else if(file.size>5*1024*1024){details.textContent+="；圖片超過 5MB，請先縮小。";details.classList.add("voice-image-error")}
+ else{
+  voiceImagePreviewUrl=URL.createObjectURL(file);
+  const image=document.createElement("img");image.className="voice-image-thumb";image.src=voiceImagePreviewUrl;image.alt="待辨識的排班圖片預覽";
+  preview.append(image);
+ }
+ preview.append(info);
+ voiceStatus("圖片已選取，請先確認預覽，再按「整理排班」。");
+});
+
+function voiceStatus(message){const el=$("voiceScheduleStatus");if(el)el.textContent=message}
+function voiceIsoDate(y,m,d){const date=new Date(y,m-1,d,12);if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)return null;return iso(date)}
+function voiceResolveDate(raw){
+ const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),today=iso(base);
+ let m=raw.match(/(20\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/);
+ if(m)return voiceIsoDate(+m[1],+m[2],+m[3]);
+ m=raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+ if(m){let y=base.getFullYear(),candidate=voiceIsoDate(y,+m[1],+m[2]);if(candidate&&candidate<today)candidate=voiceIsoDate(y+1,+m[1],+m[2]);return candidate}
+ m=raw.match(/(?:^|\D)(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?:\D|$)/);
+ if(m){let y=base.getFullYear(),candidate=voiceIsoDate(y,+m[1],+m[2]);if(candidate&&candidate<today)candidate=voiceIsoDate(y+1,+m[1],+m[2]);return candidate}
+ if(/今天/.test(raw))return today;
+ if(/明天/.test(raw)){base.setDate(base.getDate()+1);return iso(base)}
+ if(/後天|后天/.test(raw)){base.setDate(base.getDate()+2);return iso(base)}
+ const dayMap={"日":0,"天":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6};
+ m=raw.match(/(下星期|下週|下周|下禮拜|下礼拜|本星期|本週|本周|這星期|这星期|這週|这周|星期|週|周|禮拜|礼拜)([日天一二三四五六])/);
+ if(m){const target=dayMap[m[2]],offset=(target-base.getDay()+7)%7;let add=offset;if(/^下/.test(m[1]))add=offset+7;else if(add===0&&!/^(本|這|这)/.test(m[1]))add=7;base.setDate(base.getDate()+add);return iso(base)}
+ return null;
+}
+function voiceParseCommand(raw){
+ const text=String(raw||"").trim().replace(/[，、；;。！？!?]/g,"、");
+ if(!text)return {error:"請先說出或輸入排班內容。"};
+ const date=voiceResolveDate(text);if(!date)return {error:"無法辨識日期。請說明「明天」、「12月31日」或「2026/12/31」。"};
+ const venue=V.map(x=>x[0]).sort((a,b)=>b.length-a.length).find(name=>text.includes(name));
+ if(!venue)return {error:"無法辨識場次。請使用目前市集管家中的場次名稱："+V.map(x=>x[0]).join("、")};
+ let vendorText=text;
+ vendorText=vendorText.replace(/20\d{2}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?/g," ");
+ vendorText=vendorText.replace(/\d{1,2}\s*月\s*\d{1,2}\s*日/g," ");
+ vendorText=vendorText.replace(/\d{1,2}\s*[\/.-]\s*\d{1,2}/g," ");
+ vendorText=vendorText.replace(/今天|明天|後天|后天|(?:下星期|下週|下周|下禮拜|下礼拜|本星期|本週|本周|這星期|这星期|這週|这周|星期|週|周|禮拜|礼拜)[日天一二三四五六]/g," ");
+ vendorText=vendorText.split(venue).join(" ");
+ vendorText=vendorText.replace(/幫我|帮我|請|请|安排|排班|排入|排到|排在|市集|場次|场次|攤商|摊商/g," ");
+ vendorText=vendorText.replace(/^\s*排\s*/," ");
+ const names=vendorText.split(/、|,|\s+和\s*|和|跟|以及|及|與|与|\s+/).map(x=>x.trim()).filter(Boolean);
+ const vendors=[...new Set(names)];
+ if(!vendors.length)return {error:"沒有辨識到攤商名稱，請在日期及場次後面說出攤商，例如「阿明雞排、胖胖滷味」。"};
+ return {date,venue,vendors};
+}
+window.__marketVoiceParseCommand=voiceParseCommand;
+
+function voiceRenderPreview(parsed){
+ const box=$("voiceSchedulePreview"),confirmButton=$("voiceConfirmButton");
+ voiceDraft=null;confirmButton.disabled=true;
+ if(parsed.error){box.innerHTML='<div class="panel" style="border-color:#e5b5bd;color:#a33">'+esc(parsed.error)+'</div>';voiceStatus("需要補充或修正內容。");return}
+ const cap=Number(V.find(x=>x[0]===parsed.venue)?.[1]||0);
+ const occupied=data.filter(x=>x.date===parsed.date&&x.venue===parsed.venue);
+ const free=Math.max(0,cap-occupied.length);
+ const duplicates=parsed.vendors.filter(name=>data.some(x=>x.date===parsed.date&&(x.vendor||"").trim().toLowerCase()===name.toLowerCase()));
+ const over=parsed.vendors.length>free;
+ box.innerHTML='<div class="panel"><div class="row between"><b>'+esc(parsed.date)+'・'+esc(parsed.venue)+'</b><span class="muted">'+occupied.length+'/'+cap+' 格已使用</span></div>'+
+ parsed.vendors.map((name,i)=>'<div class="voice-preview-row"><div><b>'+esc(name)+'</b><small>新增第 '+(i+1)+' 筆'+(duplicates.includes(name)?'・同日已有排班，需留意':'')+'</small></div><span>'+(duplicates.includes(name)?'⚠️':'✓')+'</span></div>').join("")+
+ (over?'<p style="color:#b34b4b">可用空位只有 '+free+' 格，這次有 '+parsed.vendors.length+' 攤，無法一次新增。</p>':'<p class="muted">預計新增 '+parsed.vendors.length+' 攤；租金依原本設定計算，預設未繳費。</p>')+'</div>';
+ voiceDraft=over?null:parsed;confirmButton.disabled=!voiceDraft;
+ voiceStatus(over?"場次容量不足，請減少攤商或調整場次。":"請核對日期、場次及攤商名稱，確認無誤後再儲存。");
+}
+window.__marketVoiceRenderPreview=voiceRenderPreview;
+
+$("voiceParseButton").onclick=()=>voiceRenderPreview(voiceParseCommand($("voiceScheduleText").value));
+$("voiceScheduleText").addEventListener("input",()=>{
+ voiceAIRequestId++;voiceAIEntries=null;$("voiceParseButton").disabled=false;$("voiceConfirmButton").disabled=true;
+ voiceDraft=null;
+ $("voiceConfirmButton").disabled=true;
+ $("voiceSchedulePreview").innerHTML="";
+ voiceStatus("內容已變更，請重新按「整理排班」產生最新預覽。");
+});
+$("voiceClearButton").onclick=()=>{
+ voiceAIRequestId++;$("voiceParseButton").disabled=false;
+ $("voiceScheduleText").value="";
+ const imageInput=$("voiceScheduleImage");
+ if(imageInput)imageInput.value="";
+ if(voiceImagePreviewUrl){URL.revokeObjectURL(voiceImagePreviewUrl);voiceImagePreviewUrl=null}
+ const imagePreview=$("voiceScheduleImagePreview");
+ if(imagePreview)imagePreview.textContent="可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。";
+ $("voiceSchedulePreview").innerHTML="";
+ voiceDraft=null;voiceAIEntries=null;
+ $("voiceConfirmButton").disabled=true;
+ voiceStatus("已清除，尚未輸入排班內容。");
+};
+$("voiceStartButton").onclick=()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){voiceStatus("此瀏覽器未提供語音辨識。請使用手機鍵盤上的麥克風輸入，辨識文字會出現在上方文字框。");return}
+ if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
+ try{
+  voiceRecognition=new Speech();voiceRecognition.lang="zh-TW";voiceRecognition.continuous=true;voiceRecognition.interimResults=true;
+  const input=$("voiceScheduleText"),baseText=input.value.trim();
+  let finalText="";
+  voiceRecognition.onstart=()=>{voiceListening=true;$("voiceStartButton").textContent="⏹ 停止語音";voiceStatus("正在聆聽；說完這段按停止，之後可再次開始，內容會接續累積。")};
+  voiceRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}input.value=[baseText,finalText+interim].filter(Boolean).join("\n");input.dispatchEvent(new Event("input",{bubbles:true}))};
+  voiceRecognition.onerror=e=>{voiceStatus("語音辨識未完成："+(e.error==="not-allowed"?"請允許麥克風權限。":e.error==="no-speech"?"沒有聽到語音，請再試一次。":e.error));voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音"};
+  voiceRecognition.onend=()=>{voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音";if(input.value.trim())voiceStatus("這段語音已加入排班內容；可以再次開始追加，全部說完再按「整理排班」。")};
+  voiceRecognition.start();
+ }catch(err){voiceStatus("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"))}
+};
+$("voiceConfirmButton").onclick=()=>{
+ if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：此測試站連接正式 Supabase，為避免污染正式排班，暫不允許寫入。可測試語音辨識與整理預覽。");return}
+ if(!voiceDraft)return;
+ const parsed=voiceDraft,capacity=Number(V.find(x=>x[0]===parsed.venue)?.[1]||0);
+ const current=data.filter(x=>x.date===parsed.date&&x.venue===parsed.venue);
+ if(current.length+parsed.vendors.length>capacity){voiceRenderPreview({error:"儲存前再次檢查發現場次已滿，請重新整理排班後再試。"});return}
+ const duplicate=parsed.vendors.filter(name=>data.some(x=>x.date===parsed.date&&(x.vendor||"").trim().toLowerCase()===name.toLowerCase()));
+ if(duplicate.length&&!confirm("以下攤商同一天已經有排班：\n"+duplicate.join("、")+" \n仍要新增到 "+parsed.venue+" 嗎？"))return;
+ const used=new Set(current.map(x=>Number(x.slot)||0)),items=[];
+ for(const vendor of parsed.vendors){let slot=Array.from({length:capacity},(_,i)=>i+1).find(n=>!used.has(n));if(!slot){alert("可用攤位不足，沒有寫入任何資料。");return}used.add(slot);items.push({id:"id"+Date.now()+Math.random().toString(36).slice(2),date:parsed.date,venue:parsed.venue,vendor,paid:false,status:"unpaid",note:"",fee:fee(parsed.venue,parsed.date),slot,color:null})}
+ const previous=data;data=[...data,...items];
+ if(!save()){data=previous;return}
+ const weekStart=monday(parsed.date);if($("week").value!==weekStart)$("week").value=weekStart;
+ draw();voiceDraft=null;$("voiceConfirmButton").disabled=true;
+ $("voiceSchedulePreview").innerHTML='<div class="panel" style="border-color:#9bc9aa;color:#286c43">已新增 '+items.length+' 筆排班，正在依 V2 原有流程同步雲端。</div>';
+ voiceStatus("排班已儲存；請留意上方雲端同步狀態。");
+};
+r.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租金名單"))};$("makeText").onclick=textAttendance;$("copyText").onclick=()=>navigator.clipboard.writeText($("textout").textContent).then(()=>alert("已複製文字名單"));$("make").onclick=attendance;$("downloadPNG").onclick=downloadCalendarPNG;$("print").onclick=()=>window.print();$("copy").onclick=()=>{let t=[...$("out").querySelectorAll(".month-sheet")].map(box=>[...box.querySelectorAll("tr")].map(row=>[...row.children].map(cell=>cell.innerText.replace(/\\n/g," ")).join("\\t")).join("\\n")).join("\\n\\n");navigator.clipboard.writeText(t).then(()=>alert("已複製表格文字"))};["vs","ve","vacancyVenue"].forEach(id=>$(id).onchange=vacancy);
 window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
+
+
+
+</script>
+<script>
+/* Isolated voice controls: remain usable even if an earlier app initializer fails. */
+(function(){
+ const byId=id=>document.getElementById(id);
+ let recognition=null,active=false,finalText="",suppressEndStatus=false;
+ function status(message){const el=byId("voiceScheduleStatus");if(el)el.textContent=message}
+ function invalidate(){const confirm=byId("voiceConfirmButton"),preview=byId("voiceSchedulePreview");if(confirm)confirm.disabled=true;if(preview)preview.innerHTML=""}
+ document.addEventListener("click",function(ev){
+  const start=ev.target&&ev.target.closest?ev.target.closest("#voiceStartButton"):null;
+  if(start){
+   ev.preventDefault();ev.stopImmediatePropagation();
+   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+   console.info("[市集管家語音] isolated start handler");
+   if(!Speech){status("此瀏覽器未提供語音辨識。請改用 Chrome，或使用鍵盤麥克風輸入。");return}
+   if(active&&recognition){try{recognition.stop()}catch(e){}return}
+   try{
+    recognition=new Speech();active=true;finalText="";
+    recognition.lang="zh-TW";recognition.continuous=true;recognition.interimResults=true;
+    const input=byId("voiceScheduleText"),baseText=input?.value.trim()||"";
+    start.textContent="正在啟動…";status("正在啟動麥克風，請留意網址列的權限提示…");
+    recognition.onstart=()=>{start.textContent="⏹ 停止語音";status("正在聆聽；說完這段按停止，再次開始可繼續追加。")};
+    recognition.onresult=e=>{
+     let interim="";
+     for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}
+     if(input){input.value=[baseText,finalText+interim].filter(Boolean).join("\n");input.dispatchEvent(new Event("input",{bubbles:true}))}
+    };
+    recognition.onerror=e=>{active=false;start.textContent="🎙️ 開始語音";status(e.error==="not-allowed"||e.error==="service-not-allowed"?"麥克風權限遭拒絕。請在網址列左側網站設定中允許麥克風。":e.error==="no-speech"?"沒有聽到聲音，請再按一次。":"語音辨識錯誤："+e.error);console.error("[市集管家語音] recognition error",e.error)};
+    recognition.onend=()=>{active=false;start.textContent="🎙️ 開始語音";if(suppressEndStatus){suppressEndStatus=false;return}if(input?.value.trim())status("這段語音已加入排班內容；可再次開始追加，全部說完再按「整理排班」。")};    recognition.start();
+   }catch(err){active=false;start.textContent="🎙️ 開始語音";status("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"));console.error("[市集管家語音] start exception",err)}
+   return;
+  }
+  const confirmAI=ev.target&&ev.target.closest?ev.target.closest("#voiceConfirmButton"):null;
+  if(confirmAI&&typeof window.__marketVoiceAICommit==="function"&&window.__marketVoiceAICommit()){ev.preventDefault();ev.stopImmediatePropagation();return}
+  const parse=ev.target&&ev.target.closest?ev.target.closest("#voiceParseButton"):null;
+  if(parse){
+   ev.preventDefault();ev.stopImmediatePropagation();
+   try{
+    const aiParse=window.__marketVoiceAIParse;if(typeof aiParse==="function"){aiParse();return}
+    const client=window.__marketSupabaseClient;
+    if(client?.functions?.invoke){
+     const raw=byId("voiceScheduleText")?.value?.trim()||"";
+     const file=byId("voiceScheduleImage")?.files?.[0]||null;
+     if(!raw&&!file){status("請輸入排班內容或上傳排班截圖。");return}
+     status(file?"正在讀取排班圖片…":"AI 正在理解你的排班指令…");
+     const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+     const part=k=>parts.find(x=>x.type===k)?.value||"";
+     const today=part("year")+"-"+part("month")+"-"+part("day");
+     const readImage=file?new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("圖片讀取失敗，請重新選擇。"));reader.readAsDataURL(file)}):Promise.resolve(null);
+     readImage.then(image=>{status("AI 正在辨識日期、場次及攤商…");return client.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"],image}})}).then(({data,error})=>{
+      if(error)throw error;if(data?.error)throw new Error(data.error);
+      const entries=Array.isArray(data?.entries)?data.entries:[];
+      const escText=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const box=byId("voiceSchedulePreview"),confirm=byId("voiceConfirmButton");if(confirm)confirm.disabled=true;
+      window.__marketFallbackAIEntries=entries.map(e=>({date:e.date,venue:e.venue,vendors:[...(e.vendors||[])]}));
+      if(box){box.innerHTML=window.__marketFallbackAIEntries.map((e,ei)=>'<div class="panel"><b>'+escText(e.date)+'・'+escText(e.venue)+'</b><p>辨識到 '+e.vendors.length+' 攤（可直接修改）：</p>'+e.vendors.map((v,vi)=>'<div class="voice-preview-row"><label style="flex:1">攤商 '+(vi+1)+'<input type="text" data-fallback-entry="'+ei+'" data-fallback-vendor="'+vi+'" value="'+escText(v)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #dacbd2;border-radius:8px;font:inherit"></label></div>').join("")+'</div>').join("")||'<div class="panel">AI 沒有辨識到排班資料。</div>';box.querySelectorAll("[data-fallback-entry]").forEach(field=>field.addEventListener("input",()=>{const e=window.__marketFallbackAIEntries[Number(field.dataset.fallbackEntry)],i=Number(field.dataset.fallbackVendor);if(e)e.vendors[i]=field.value;status(field.value.trim()?"已修改攤商名稱。":"攤商名稱不可留白。")}));}
+      status(data.questions?.length?"AI 有需要補充的資訊："+data.questions.join("；"):"AI 已完成辨識。這是安全預覽，尚未寫入正式排班。");
+     }).catch(err=>{status("AI 整理失敗："+(err.message||"請稍後再試"));const box=byId("voiceSchedulePreview");if(box)box.textContent=err.message||"AI 服務暫時無法使用"});
+     return;
+    }
+    const raw=byId("voiceScheduleText")?.value||"";
+    const parse=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
+    if(typeof parse==="function"&&typeof render==="function"){render(parse(raw));return}
+    const V=["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"];
+    const base=new Date();base.setHours(12,0,0,0);
+    const isoDate=(y,m,d)=>{const x=new Date(y,m-1,d,12);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x.getFullYear()+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"):null};
+    let m=raw.match(/(20\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/),date=null;
+    if(m)date=isoDate(+m[1],+m[2],+m[3]);
+    else if((m=raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/))){let y=base.getFullYear();date=isoDate(y,+m[1],+m[2]);if(date&&date<base.getFullYear()+"-"+String(base.getMonth()+1).padStart(2,"0")+"-"+String(base.getDate()).padStart(2,"0"))date=isoDate(y+1,+m[1],+m[2])}
+    else if(/今天/.test(raw))date=isoDate(base.getFullYear(),base.getMonth()+1,base.getDate());
+    else if(/明天/.test(raw)){base.setDate(base.getDate()+1);date=isoDate(base.getFullYear(),base.getMonth()+1,base.getDate())}
+    else if(/後天|后天/.test(raw)){base.setDate(base.getDate()+2);date=isoDate(base.getFullYear(),base.getMonth()+1,base.getDate())}
+    const venue=V.find(x=>raw.includes(x));
+    let vendors=[];
+    if(date&&venue){let s=raw.replace(/20\d{2}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?/g," ").replace(/\d{1,2}\s*月\s*\d{1,2}\s*日/g," ").replace(/今天|明天|後天|后天/g," ").split(venue).join(" ").replace(/幫我|帮我|請|请|安排|排班|排入|排到|排在|市集|場次|场次|攤商|摊商/g," ");vendors=[...new Set(s.split(/[、，,；;\s]+|和|跟|以及|及|與|与/).map(x=>x.trim()).filter(Boolean))]}
+    const box=byId("voiceSchedulePreview"),confirm=byId("voiceConfirmButton");if(confirm)confirm.disabled=true;
+    if(!date||!venue||!vendors.length){box.textContent=!date?"無法辨識日期，請說明明天或12月31日。":!venue?"無法辨識場次，請使用現有場次名稱。":"沒有辨識到攤商名稱。";status("請修正內容後重新整理排班。");return}
+    box.innerHTML='<div class="panel"><b>'+date+'・'+venue+'</b><p>辨識到 '+vendors.length+' 攤：</p>'+vendors.map((v,i)=>'<div class="voice-preview-row"><b>'+(i+1)+'. '+v.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</b></div>').join("")+'<p style="color:#a33">目前為獨立解析預覽；正式新增仍需主程式完成初始化，暫不開放寫入。</p></div>';
+    status("已完成文字解析預覽；目前安全模式不會寫入正式排班。");
+   }catch(err){status("整理排班失敗："+(err.message||"未知錯誤"));console.error("[市集管家語音] isolated parse failed",err)}
+   return;
+  }
+  if(ev.target&&ev.target.closest&&ev.target.closest("#voiceClearButton")){if(active&&recognition){suppressEndStatus=true;active=false;try{recognition.stop()}catch(e){}const start=byId("voiceStartButton");if(start)start.textContent="🎙️ 開始語音"}invalidate();status("已清除，尚未輸入排班內容。")}
+ },true);
+ const input=byId("voiceScheduleText");
+ if(input)input.addEventListener("input",()=>{invalidate();status("內容已變更，請重新按「整理排班」產生最新預覽。")});
+})();
 </script></html>
