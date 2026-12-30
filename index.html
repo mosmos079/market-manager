@@ -1365,11 +1365,14 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
    }catch(err){active=false;start.textContent="🎙️ 開始語音";status("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"));console.error("[市集管家語音] start exception",err)}
    return;
   }
-  const confirmAI=ev.target&&ev.target.closest?ev.target.closest("#voiceConfirmButton"):null;\n  if(confirmAI&&typeof window.__marketVoiceAICommit==="function"&&window.__marketVoiceAICommit()){ev.preventDefault();ev.stopImmediatePropagation();return}\n  const parse=ev.target&&ev.target.closest?ev.target.closest("#voiceParseButton"):null;
+  const confirmAI=ev.target&&ev.target.closest?ev.target.closest("#voiceConfirmButton"):null;
+  if(confirmAI&&typeof window.__marketVoiceAICommit==="function"&&window.__marketVoiceAICommit()){ev.preventDefault();ev.stopImmediatePropagation();return}
+  const parse=ev.target&&ev.target.closest?ev.target.closest("#voiceParseButton"):null;
   if(parse){
    ev.preventDefault();ev.stopImmediatePropagation();
    try{
-    const aiParse=window.__marketVoiceAIParse;if(typeof aiParse==="function"){aiParse();return}\n    const raw=byId("voiceScheduleText")?.value||"";
+    const aiParse=window.__marketVoiceAIParse;if(typeof aiParse==="function"){aiParse();return}
+    const raw=byId("voiceScheduleText")?.value||"";
     const parse=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
     if(typeof parse==="function"&&typeof render==="function"){render(parse(raw));return}
     const V=["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"];
