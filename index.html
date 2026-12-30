@@ -83,6 +83,58 @@
 }@media(max-width:700px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
 #voiceSchedule textarea{font:inherit;border:1px solid #dacbd2;border-radius:10px;padding:11px;min-height:100px}
 .voice-preview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #eadfe4;border-radius:9px;margin:6px 0;background:#fffafd}
+
+/* V3 native-app visual shell: presentation only; existing IDs and workflows stay intact. */
+:root{--app-bg:#f6f3f5;--app-card:#fff;--app-ink:#30272c;--app-muted:#81747b;--app-accent:#d66d91;--app-line:#eee4e9}
+body{background:var(--app-bg);color:var(--app-ink)}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--app-line);box-shadow:0 3px 18px #30272c0a}
+header h1{font-size:clamp(21px,2vw,27px);letter-spacing:.5px}
+main{padding-top:18px;padding-bottom:30px}
+main section:not(.hidden){animation:appSectionIn .16s ease-out}
+@keyframes appSectionIn{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:var(--app-card);border:1px solid var(--app-line);border-radius:18px;box-shadow:0 5px 20px #30272c08;padding:16px}
+main section>.panel:first-child{min-height:120px}
+button{border-radius:12px;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+button:active{transform:scale(.98)}
+button:not(.secondary){box-shadow:0 3px 8px #d66d9126}
+button.secondary{background:#f4edf1;color:#694b59;border:1px solid #eee2e8}
+input,select,textarea{border-radius:11px;border-color:#e7dce2;background:#fff}
+nav{background:rgba(255,255,255,.97);border:1px solid var(--app-line);border-radius:16px;box-shadow:0 8px 28px #30272c12}
+nav button{background:transparent;color:#776873;border-radius:12px;box-shadow:none!important}
+nav button[style*="#473640"]{background:#f9e7ee!important;color:#a94e70!important}
+#voiceSchedule{border:1px solid #efc6d5;background:linear-gradient(180deg,#fffafd 0%,#fff 45%);box-shadow:0 8px 28px #d66d9110}
+#voiceSchedule> .row:first-child b{font-size:19px;color:#a94e70}
+#voiceSchedule textarea{min-height:116px;background:#fff;border:1px solid #e8cbd6}
+#voiceConfirmButton{min-height:48px;font-size:16px;border-radius:13px}
+@media(min-width:701px){
+ header{padding:17px max(20px,calc((100vw - 1200px)/2))}
+ nav{position:sticky;top:0;z-index:30;max-width:1200px;margin:10px auto 0;padding:8px;display:flex;justify-content:center;gap:8px}
+ nav button{flex:1;max-width:190px;min-height:42px}
+ main{padding-top:14px}
+}
+@media(max-width:700px){
+ body{background:#f7f4f6;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ header{padding:10px 14px 9px;border-radius:0 0 16px 16px}
+ header h1{font-size:22px;font-weight:800}
+ header>.muted{font-size:10px;color:#93858d}
+ .account-tools{border-radius:12px;background:#fff;border-color:#f0e5ea}
+ nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));border-radius:17px 17px 0 0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px #30272c12}
+ nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 1px;font-size:10px;line-height:1.15;letter-spacing:-.3px;white-space:normal}
+ nav button:before{display:block;font-size:18px;line-height:1.1}
+ nav button:nth-child(1):before{content:"▦"}
+ nav button:nth-child(2):before{content:"＋"}
+ nav button:nth-child(3):before{content:"⌕"}
+ nav button:nth-child(4):before{content:"＄"}
+ nav button:nth-child(5):before{content:"☷"}
+ nav button:nth-child(6):before{content:"⚙"}
+ nav button:nth-child(7):before{content:"✦"}
+ nav button[style*="#473640"]{background:#f9e7ee!important;color:#a94e70!important}
+ main{padding:10px 10px 20px}
+ .panel{padding:14px;border-radius:16px;margin-bottom:11px}
+ #schedule>.panel{padding:12px 10px}
+ #voiceSchedule{padding:16px 13px}
+ .voice-preview-row{border-radius:12px;padding:11px;background:#fff}
+}
 </style><div id="authGate" class="auth-gate"><div class="auth-card"><h2>市集管家</h2><p class="muted">管理人員登入</p><form id="loginForm"><label>電子郵件<input id="loginEmail" type="email" autocomplete="username" required placeholder="管理者 Email"></label><label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="登入密碼"></label><button id="loginButton" type="submit">登入</button><button id="forgotPasswordButton" class="secondary" type="button" style="margin-top:8px">忘記密碼／寄送重設信</button></form><form id="recoveryForm" style="display:none"><p>請設定新的登入密碼</p><label>新密碼<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="再次輸入新密碼"></label><button id="saveNewPassword" type="submit">更新密碼</button></form><div id="authMessage" class="auth-error" role="alert"></div></div></div>
 <header><h1>市集管家</h1><div class="muted">排班・租金・收款・出席名單｜管理者正式版</div><details class="account-tools"><summary>帳號與同步設定</summary><div class="auth-user"><span id="signedInUser" class="muted"></span><span id="cloudSyncStatus" class="muted" role="status">雲端尚未同步</span><div id="cloudRealtimeDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">即時通知診斷：尚未取得錯誤。</div><div id="cloudTimingDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">同步時間診斷：尚無測試紀錄；完成同步後會保留最後一次結果。</div><div id="cloudDeleteDiagnostic" class="muted" role="status" style="font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px">排班刪除診斷：尚無待測試刪除。</div><button id="refreshCloudButton" class="secondary" type="button" style="padding:6px 10px">重新讀取雲端</button><button id="backupDataButton" class="secondary" type="button">備份資料</button><button id="importDataButton" class="secondary" type="button">匯入備份</button><input id="importDataFile" type="file" accept="application/json,.json" hidden><button id="changePasswordButton" class="secondary" type="button">修改密碼</button><button id="logoutButton" class="secondary" type="button">登出</button></div></details></header><div id="passwordPanel" class="password-panel"><div class="password-card"><h2>修改登入密碼</h2><form id="changePasswordForm"><label>目前密碼<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>新密碼<input id="changeNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元"></label><label>再次輸入新密碼<input id="changeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><div id="changePasswordMessage" class="auth-error" role="alert"></div><button id="saveChangedPassword" type="submit">儲存新密碼</button><button id="cancelChangePassword" class="secondary" type="button">取消</button></form></div></div><nav><button data-tab="schedule">排班</button><button data-tab="vacancy">可排場次</button><button data-tab="search">攤商搜尋</button><button data-tab="rates">租金設定</button><button data-tab="attendance">出席名單</button><button data-tab="market">市集管理</button><button data-tab="voiceSchedule">語音排班</button></nav><main>
 <section id="schedule"><div class="panel"><b>每週排班</b><div class="schedule-controls" style="display:grid;display:-webkit-grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:6px;align-items:center;width:100%;min-width:0;margin:10px 0"><button id="prev" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">上週</button><input type="date" id="week" style="display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:8px 3px"><button id="next" class="secondary" style="width:100%;min-width:0;white-space:nowrap;padding:8px 2px">下週</button></div><div class="board-zoom-controls" aria-label="排班縮放"><button type="button" id="zoomOut" class="secondary" aria-label="縮小">－</button><span id="zoomValue" class="muted">100%</span><button type="button" id="zoomIn" class="secondary" aria-label="放大">＋</button><button type="button" id="zoomReset" class="secondary">重設</button></div><div id="board" class="gridwrap"></div></div></section>
