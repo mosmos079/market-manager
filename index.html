@@ -534,11 +534,20 @@ async function syncCloudData(){
   // New bookings are sent in one PostgREST INSERT statement. PostgreSQL applies
   // the statement atomically, so a rejected row cannot leave a partial AI batch.
   if(insertRows.length){
-   const {data:createdRows,error}=await sb.from("bookings").insert(insertRows).select("id,version");
-   if(error)throw error;
-   if(!Array.isArray(createdRows)||createdRows.length!==insertRows.length)throw new Error("雲端批次新增回傳筆數不符；請重新讀取雲端確認，勿重複新增。");
-   for(const created of createdRows){
-    const baseline=nextBaseline.get(created.id);if(baseline){baseline.version=Number(created.version)||1;cloudBookingBaseline.set(created.id,{...baseline})}
+   // Idempotent retry: if a previous request committed but its response was lost,
+   // ignore duplicate IDs, then verify every requested row matches the stored row.
+   const {error:insertError}=await sb.from("bookings").upsert(insertRows,{onConflict:"id",ignoreDuplicates:true});
+   if(insertError)throw insertError;
+   const ids=insertRows.map(row=>row.id);
+   const {data:storedRows,error:verifyError}=await sb.from("bookings").select("id,version,session_id,booking_date,slot_number,rent_amount,payment_status,notes,vendor_name_snapshot,color_override").in("id",ids);
+   if(verifyError)throw verifyError;
+   const storedById=new Map((storedRows||[]).map(row=>[row.id,row]));
+   if(storedById.size!==insertRows.length)throw new Error("雲端批次新增尚未完整確認；本機資料已保留，請稍後重新同步。");
+   for(const requested of insertRows){
+    const stored=storedById.get(requested.id);
+    const matches=stored&&stored.session_id===requested.session_id&&stored.booking_date===requested.booking_date&&Number(stored.slot_number)===Number(requested.slot_number)&&Number(stored.rent_amount)===Number(requested.rent_amount)&&stored.payment_status===requested.payment_status&&(stored.notes||"")===(requested.notes||"")&&(stored.vendor_name_snapshot||"")===(requested.vendor_name_snapshot||"")&&(stored.color_override||null)===(requested.color_override||null);
+    if(!matches)throw new Error("雲端已有相同排班 ID，但內容不同；為避免覆蓋其他裝置資料，已停止同步。");
+    const baseline=nextBaseline.get(requested.id);if(baseline){baseline.version=Number(stored.version)||1;cloudBookingBaseline.set(requested.id,{...baseline})}
    }
   }
   for(const row of rateRows){
