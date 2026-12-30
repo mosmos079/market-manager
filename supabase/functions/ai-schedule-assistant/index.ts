@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 // Supabase Edge Function: AI natural-language schedule parsing.
 // The OpenAI key is read only from server-side Supabase secrets.
 const corsHeaders = {
@@ -46,6 +48,35 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
+    // Enforce Owner access here as well as at the database layer. This keeps
+    // the AI endpoint protected even if the deployed function's JWT setting
+    // is accidentally relaxed.
+    const authorization = req.headers.get("Authorization") || "";
+    const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+    if (!tokenMatch) return json({ error: "請先登入市集管家再使用 AI 排班。" }, 401);
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return json({ error: "伺服器尚未完成 Supabase 驗證設定。" }, 500);
+    }
+
+    const authClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${tokenMatch[1]}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: { user }, error: userError } = await authClient.auth.getUser(tokenMatch[1]);
+    if (userError || !user) return json({ error: "登入已失效，請重新登入後再試。" }, 401);
+
+    const { data: profile, error: profileError } = await authClient
+      .from("profiles")
+      .select("role,is_active")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profileError || !profile || profile.is_active !== true || profile.role !== "owner") {
+      return json({ error: "目前帳號沒有使用 AI 排班的權限。" }, 403);
+    }
+
     const apiKey = Deno.env.get("OPENAI_API_KEY");
     if (!apiKey) return json({ error: "伺服器尚未設定 OPENAI_API_KEY。" }, 500);
 
