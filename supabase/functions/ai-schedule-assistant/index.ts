@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     const parsed = JSON.parse(content);
     const cleanEntries = (parsed.entries || []).map((entry: any) => {
       const venue = venues.includes(entry.venue) ? entry.venue : "";
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : "";
+      const dateCandidate = String(entry.date ?? "");\n      const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateCandidate) ? new Date(dateCandidate + "T12:00:00Z") : null;\n      const date = parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === dateCandidate ? dateCandidate : "";
       const vendors = Array.isArray(entry.vendors)
         ? [...new Set(entry.vendors.map((x: unknown) => String(x).trim()).filter((x: string) => x && x.length <= 80))]
         : [];
