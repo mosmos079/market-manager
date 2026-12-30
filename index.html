@@ -1191,7 +1191,7 @@ async function voiceAIParse(){
  if(imageFile&&imageFile.size>5*1024*1024){voiceStatus("圖片太大，請使用 5MB 以下的截圖。");return}
  let imageDataUrl=null;
  if(imageFile){
-  if(!/^image\\/(png|jpeg|webp)$/.test(imageFile.type)){voiceStatus("圖片格式請使用 PNG、JPG 或 WebP。");return}
+  if(!/^image\/(png|jpeg|webp)$/.test(imageFile.type)){voiceStatus("圖片格式請使用 PNG、JPG 或 WebP。");return}
   imageDataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("讀取圖片失敗，請重新選擇。"));reader.readAsDataURL(imageFile)});
  }
  voiceDraft=null;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
