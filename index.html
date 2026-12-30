@@ -1232,6 +1232,12 @@ function voiceRenderPreview(parsed){
  voiceStatus(over?"場次容量不足，請減少攤商或調整場次。":"請核對日期、場次及攤商名稱，確認無誤後再儲存。");
 }
 $("voiceParseButton").onclick=()=>voiceRenderPreview(voiceParseCommand($("voiceScheduleText").value));
+$("voiceScheduleText").addEventListener("input",()=>{
+ voiceDraft=null;
+ $("voiceConfirmButton").disabled=true;
+ $("voiceSchedulePreview").innerHTML="";
+ voiceStatus("內容已變更，請重新按「整理排班」產生最新預覽。");
+});
 $("voiceClearButton").onclick=()=>{$("voiceScheduleText").value="";$("voiceSchedulePreview").innerHTML="";voiceDraft=null;$("voiceConfirmButton").disabled=true;voiceStatus("已清除，尚未輸入排班內容。")};
 $("voiceStartButton").onclick=()=>{
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
