@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     // is insufficient because clients may omit it or send a streamed body.
     const maxRequestBytes = 8 * 1024 * 1024;
     const contentLength = req.headers.get("Content-Length");
-    if (contentLength && /^\\d+$/.test(contentLength) && Number(contentLength) > maxRequestBytes) {
+    if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > maxRequestBytes) {
       return json({ error: "請求內容太大，請縮小圖片或分批輸入。" }, 413);
     }
     if (!req.body) return json({ error: "請求格式不正確，請重新整理後再試。" }, 400);
