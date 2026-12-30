@@ -105,6 +105,7 @@ document.body.classList.add("app-locked");
 const SUPABASE_URL="https://shhiioaakebenkzzryse.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_X5JTuC_9JuBmCScMjOhvVg__DqvHbJm";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+window.__marketSupabaseClient=sb;
 let recoveryMode=window.location.search.includes("type=recovery")||window.location.hash.includes("type=recovery"),currentProfile=null;
 const $=x=>document.getElementById(x);
 function authMessage(message){$("authMessage").textContent=message||""}
@@ -1372,6 +1373,24 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
    ev.preventDefault();ev.stopImmediatePropagation();
    try{
     const aiParse=window.__marketVoiceAIParse;if(typeof aiParse==="function"){aiParse();return}
+    const client=window.__marketSupabaseClient;
+    if(client?.functions?.invoke){
+     const raw=byId("voiceScheduleText")?.value?.trim()||"";
+     if(!raw){status("請先輸入排班內容。");return}
+     status("AI 正在理解你的排班指令…");
+     const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+     const part=k=>parts.find(x=>x.type===k)?.value||"";
+     const today=part("year")+"-"+part("month")+"-"+part("day");
+     client.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"]}}).then(({data,error})=>{
+      if(error)throw error;if(data?.error)throw new Error(data.error);
+      const entries=Array.isArray(data?.entries)?data.entries:[];
+      const escText=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const box=byId("voiceSchedulePreview"),confirm=byId("voiceConfirmButton");if(confirm)confirm.disabled=true;
+      if(box)box.innerHTML=entries.map(e=>'<div class="panel"><b>'+escText(e.date)+'・'+escText(e.venue)+'</b><p>辨識到 '+(e.vendors||[]).length+' 攤：</p>'+(e.vendors||[]).map((v,i)=>'<div class="voice-preview-row"><b>'+(i+1)+'. '+escText(v)+'</b></div>').join("")+'</div>').join("")||'<div class="panel">AI 沒有辨識到排班資料。</div>';
+      status(data.questions?.length?"AI 有需要補充的資訊："+data.questions.join("；"):"AI 已完成辨識。這是安全預覽，尚未寫入正式排班。");
+     }).catch(err=>{status("AI 整理失敗："+(err.message||"請稍後再試"));const box=byId("voiceSchedulePreview");if(box)box.textContent=err.message||"AI 服務暫時無法使用"});
+     return;
+    }
     const raw=byId("voiceScheduleText")?.value||"";
     const parse=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
     if(typeof parse==="function"&&typeof render==="function"){render(parse(raw));return}
