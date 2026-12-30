@@ -1405,7 +1405,18 @@ $("voiceScheduleText").addEventListener("input",()=>{
  $("voiceSchedulePreview").innerHTML="";
  voiceStatus("內容已變更，請重新按「整理排班」產生最新預覽。");
 });
-$("voiceClearButton").onclick=()=>{$("voiceScheduleText").value="";$("voiceSchedulePreview").innerHTML="";voiceDraft=null;$("voiceConfirmButton").disabled=true;voiceStatus("已清除，尚未輸入排班內容。")};
+$("voiceClearButton").onclick=()=>{
+ $("voiceScheduleText").value="";
+ const imageInput=$("voiceScheduleImage");
+ if(imageInput)imageInput.value="";
+ if(voiceImagePreviewUrl){URL.revokeObjectURL(voiceImagePreviewUrl);voiceImagePreviewUrl=null}
+ const imagePreview=$("voiceScheduleImagePreview");
+ if(imagePreview)imagePreview.textContent="可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。";
+ $("voiceSchedulePreview").innerHTML="";
+ voiceDraft=null;voiceAIEntries=null;
+ $("voiceConfirmButton").disabled=true;
+ voiceStatus("已清除，尚未輸入排班內容。");
+};
 $("voiceStartButton").onclick=()=>{
  voiceStatus("已收到語音啟動指令，正在檢查瀏覽器語音功能…");
  console.info("[市集管家語音] 已收到開始語音按鈕點擊");
