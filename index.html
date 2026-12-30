@@ -1278,8 +1278,45 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
 document.addEventListener("click",function(event){
  const button=event.target&&event.target.closest?event.target.closest("#voiceStartButton"):null;
  if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
  const status=document.getElementById("voiceScheduleStatus");
- if(status)status.textContent="已收到按鈕點擊（事件捕捉正常）；正在啟動語音辨識…";
- console.info("[市集管家語音] document capture received voice button click");
+ const say=(message)=>{if(status)status.textContent=message};
+ say("已收到按鈕點擊，正在檢查語音辨識支援…");
+ console.info("[市集管家語音] capture handler is starting speech recognition");
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){say("此瀏覽器未提供語音辨識。請使用 Chrome 網址列旁的網站設定，允許麥克風；若仍不支援，可先使用文字輸入。");return}
+ if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
+ try{
+  voiceRecognition=new Speech();
+  voiceRecognition.lang="zh-TW";
+  voiceRecognition.continuous=false;
+  voiceRecognition.interimResults=true;
+  let finalText="";
+  voiceRecognition.onstart=()=>{voiceListening=true;button.textContent="停止錄音";say("正在聆聽，請說出日期、場次及攤商名稱…")};
+  voiceRecognition.onresult=e=>{
+   let interim="";
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const phrase=e.results[i][0].transcript;
+    if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase;
+   }
+   const input=document.getElementById("voiceScheduleText");
+   if(input)input.value=(finalText+interim).trim();
+  };
+  voiceRecognition.onerror=e=>{
+   say("語音辨識未完成："+(e.error==="not-allowed"?"請允許麥克風權限。":e.error==="no-speech"?"沒有聽到語音，請再試一次。":e.error));
+   voiceListening=false;button.textContent="🎙️ 開始語音";
+  };
+  voiceRecognition.onend=()=>{
+   voiceListening=false;button.textContent="🎙️ 開始語音";
+   const input=document.getElementById("voiceScheduleText");
+   if(input&&input.value.trim())say("語音轉文字完成，請按「整理排班」檢查內容。");
+  };
+  voiceRecognition.start();
+ }catch(err){
+  voiceListening=false;button.textContent="🎙️ 開始語音";
+  say("無法啟動麥克風："+(err&&err.message?err.message:"請檢查瀏覽器權限。"));
+  console.error("[市集管家語音] start failed",err);
+ }
 },true);
 </script></html>
