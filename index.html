@@ -91,6 +91,9 @@
  <p class="muted">說出日期、場次及攤商名稱，例如：「12月31日奇岩，阿明雞排、胖胖滷味」。辨識後先預覽，確認才會新增。</p>
  <label for="voiceScheduleText">排班內容</label>
  <textarea id="voiceScheduleText" rows="4" maxlength="1000" placeholder="例如：明天奇岩排阿明雞排、胖胖滷味" style="width:100%;margin:7px 0;resize:vertical"></textarea>
+ <label for="voiceScheduleImage" style="display:block;margin-top:10px">或上傳排班截圖／照片</label>
+ <input id="voiceScheduleImage" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;margin:7px 0">
+ <div id="voiceScheduleImagePreview" class="muted" style="margin:6px 0">可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。</div>
  <div class="row"><button id="voiceStartButton" type="button">🎙️ 開始語音</button><button id="voiceParseButton" type="button" class="secondary">整理排班</button><button id="voiceClearButton" type="button" class="secondary">清除</button></div>
  <div id="voiceScheduleStatus" class="muted" role="status" aria-live="polite" style="margin:9px 0">尚未輸入排班內容。</div>
  <div id="voiceSchedulePreview"></div>
@@ -1183,12 +1186,19 @@ let voiceDraft=null,voiceRecognition=null,voiceListening=false;
 let voiceAIEntries=null;
 async function voiceAIParse(){
  const raw=$("voiceScheduleText").value.trim();
- if(!raw){voiceStatus("請先說出或輸入排班內容。");return}
+ const imageFile=$("voiceScheduleImage")?.files?.[0]||null;
+ if(!raw&&!imageFile){voiceStatus("請輸入排班內容，或上傳排班截圖。");return}
+ if(imageFile&&imageFile.size>5*1024*1024){voiceStatus("圖片太大，請使用 5MB 以下的截圖。");return}
+ let imageDataUrl=null;
+ if(imageFile){
+  if(!/^image\\/(png|jpeg|webp)$/.test(imageFile.type)){voiceStatus("圖片格式請使用 PNG、JPG 或 WebP。");return}
+  imageDataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("讀取圖片失敗，請重新選擇。"));reader.readAsDataURL(imageFile)});
+ }
  voiceDraft=null;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
  voiceStatus("AI 正在理解你的排班指令…");$("voiceParseButton").disabled=true;
  try{
   const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value||"";const today=part("year")+"-"+part("month")+"-"+part("day");
-  const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0])}});
+  const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0]),image:imageDataUrl}});
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
   if(result?.error)throw new Error(result.error);
   const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
