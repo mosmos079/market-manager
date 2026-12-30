@@ -565,7 +565,7 @@ function bindMarketLongPress(){
    if(e.pointerType==="mouse"&&e.button!==0)return;
    if(e.target.closest("button,input,label"))return;
    const index=Number(card.dataset.marketCard);
-   marketLongPress={card,index,startY:e.clientY,lastY:e.clientY,active:false,timer:setTimeout(()=>{
+   marketLongPress={card,index,startY:e.clientY,lastY:e.clientY,active:false,targetIndex:index,timer:setTimeout(()=>{
     if(!marketLongPress||marketLongPress.card!==card)return;
     marketLongPress.active=true;card.classList.add("long-press-ready","dragging-market");
     if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
@@ -579,19 +579,21 @@ function bindMarketLongPress(){
    e.preventDefault();
    const delta=e.clientY-marketLongPress.startY;
    card.style.transform="translateY("+delta+"px) scale(1.025)";
-   const under=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-market-card]");
-   list.querySelectorAll(".market-sort-card").forEach(x=>x.classList.toggle("market-drop-target",x===under&&x!==card));
+   const others=[...list.querySelectorAll("[data-market-card]")].filter(x=>x!==card);
+   let insertion=0;
+   for(const item of others){const rect=item.getBoundingClientRect();if(e.clientY>rect.top+rect.height/2)insertion++}
+   marketLongPress.targetIndex=Math.max(0,Math.min(others.length,insertion));
+   list.querySelectorAll(".market-sort-card").forEach(x=>x.classList.toggle("market-drop-target",x!==card&&Number(x.dataset.marketCard)===marketLongPress.targetIndex));
   };
   const finish=async e=>{
    if(!marketLongPress||marketLongPress.card!==card)return;
    const state=marketLongPress,wasDragging=state.active;
-   let target=card;
-   if(wasDragging){e.preventDefault();target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-market-card]")||card}
+   if(wasDragging)e.preventDefault();
+   const targetIndex=state.targetIndex;
    clearMarketDrag();
-   if(!wasDragging)return;
-   const targetIndex=Number(target.dataset.marketCard);
-   if(!Number.isInteger(targetIndex)||targetIndex===state.index)return;
-   let current=state.index,step=targetIndex>current?1:-1;
+   if(!wasDragging||!Number.isInteger(targetIndex)||targetIndex===state.index)return;
+   const step=targetIndex>state.index?1:-1;
+   let current=state.index;
    while(current!==targetIndex){await moveMarket(current,step);current+=step}
   };
   card.onpointerup=finish;
