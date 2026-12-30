@@ -1280,4 +1280,53 @@ r.clipboard.writeText(window.unpaidRentText).then(()=>alert("已複製未繳租�
 window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textContent="網路已恢復，準備同步…";flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()})}else loadCloudData()});window.addEventListener("offline",()=>{$("cloudSyncStatus").textContent="目前離線；排班、租金、市集新增、場次容量與排序的變更會保留在本機，恢復網路後自動重試。市集移除會先加入待辦，恢復網路後檢查雲端排班。"});if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
 
 
+
+</script>
+<script>
+/* Isolated voice controls: remain usable even if an earlier app initializer fails. */
+(function(){
+ const byId=id=>document.getElementById(id);
+ let recognition=null,active=false,finalText="";
+ function status(message){const el=byId("voiceScheduleStatus");if(el)el.textContent=message}
+ function invalidate(){const confirm=byId("voiceConfirmButton"),preview=byId("voiceSchedulePreview");if(confirm)confirm.disabled=true;if(preview)preview.innerHTML=""}
+ document.addEventListener("click",function(ev){
+  const start=ev.target&&ev.target.closest?ev.target.closest("#voiceStartButton"):null;
+  if(start){
+   ev.preventDefault();ev.stopImmediatePropagation();
+   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+   console.info("[市集管家語音] isolated start handler");
+   if(!Speech){status("此瀏覽器未提供語音辨識。請改用 Chrome，或使用鍵盤麥克風輸入。");return}
+   if(active&&recognition){try{recognition.stop()}catch(e){}return}
+   try{
+    recognition=new Speech();active=true;finalText="";
+    recognition.lang="zh-TW";recognition.continuous=false;recognition.interimResults=true;
+    start.textContent="正在啟動…";status("正在啟動麥克風，請留意網址列的權限提示…");
+    recognition.onstart=()=>{start.textContent="停止錄音";status("正在聆聽，請說出日期、場次及攤商名稱…")};
+    recognition.onresult=e=>{
+     let interim="";
+     for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}
+     const input=byId("voiceScheduleText");
+     if(input){input.value=(finalText+interim).trim();input.dispatchEvent(new Event("input",{bubbles:true}))}
+    };
+    recognition.onerror=e=>{active=false;start.textContent="🎙️ 開始語音";status(e.error==="not-allowed"||e.error==="service-not-allowed"?"麥克風權限遭拒絕。請在網址列左側網站設定中允許麥克風。":e.error==="no-speech"?"沒有聽到聲音，請再按一次。":"語音辨識錯誤："+e.error);console.error("[市集管家語音] recognition error",e.error)};
+    recognition.onend=()=>{active=false;start.textContent="🎙️ 開始語音";if(byId("voiceScheduleText")?.value.trim())status("語音轉文字完成，請按「整理排班」檢查內容。")};
+    recognition.start();
+   }catch(err){active=false;start.textContent="🎙️ 開始語音";status("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"));console.error("[市集管家語音] start exception",err)}
+   return;
+  }
+  const parse=ev.target&&ev.target.closest?ev.target.closest("#voiceParseButton"):null;
+  if(parse){
+   ev.preventDefault();ev.stopImmediatePropagation();
+   try{
+    const fn=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
+    if(typeof fn!=="function"||typeof render!=="function"){status("排班解析模組尚未初始化，請重新整理頁面；若仍出現，請回報此訊息。");console.error("[市集管家語音] parser globals missing",{parse:typeof fn,render:typeof render});return}
+    render(fn(byId("voiceScheduleText")?.value||""));
+   }catch(err){status("整理排班失敗："+(err.message||"未知錯誤"));console.error("[市集管家語音] isolated parse failed",err)}
+   return;
+  }
+  if(ev.target&&ev.target.closest&&ev.target.closest("#voiceClearButton")){invalidate();status("已清除，尚未輸入排班內容。")}
+ },true);
+ const input=byId("voiceScheduleText");
+ if(input)input.addEventListener("input",()=>{invalidate();status("內容已變更，請重新按「整理排班」產生最新預覽。")});
+})();
 </script></html>
