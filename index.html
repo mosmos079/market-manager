@@ -1190,13 +1190,15 @@ async function voiceAIParse(){
  if(!raw&&!imageFile){voiceStatus("請輸入排班內容，或上傳排班截圖。");return}
  if(imageFile&&imageFile.size>5*1024*1024){voiceStatus("圖片太大，請使用 5MB 以下的截圖。");return}
  let imageDataUrl=null;
- if(imageFile){
-  if(!/^image\/(png|jpeg|webp)$/.test(imageFile.type)){voiceStatus("圖片格式請使用 PNG、JPG 或 WebP。");return}
-  imageDataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("讀取圖片失敗，請重新選擇。"));reader.readAsDataURL(imageFile)});
- }
  voiceDraft=null;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
- voiceStatus("AI 正在理解你的排班指令…");$("voiceParseButton").disabled=true;
+ $("voiceParseButton").disabled=true;
  try{
+  if(imageFile){
+   if(!/^image\/(png|jpeg|webp)$/.test(imageFile.type))throw new Error("圖片格式請使用 PNG、JPG 或 WebP。");
+   voiceStatus("正在讀取排班圖片…");
+   imageDataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("讀取圖片失敗，請重新選擇。"));reader.readAsDataURL(imageFile)});
+  }
+  voiceStatus("AI 正在理解你的排班指令…");
   const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value||"";const today=part("year")+"-"+part("month")+"-"+part("day");
   const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0]),image:imageDataUrl}});
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
@@ -1240,6 +1242,12 @@ function voiceAICommit(){
  voiceStatus("排班已儲存；請留意上方雲端同步狀態。");return true;
 }
 window.__marketVoiceAIParse=voiceAIParse;window.__marketVoiceAICommit=voiceAICommit;
+$("voiceScheduleImage")?.addEventListener("change",e=>{
+ const file=e.target.files?.[0];const preview=$("voiceScheduleImagePreview");
+ if(!file){if(preview)preview.textContent="可上傳 PNG、JPG 或 WebP 圖片；AI 會辨識日期、攤商及場次。";return}
+ if(preview)preview.textContent="已選取："+file.name+"（"+Math.ceil(file.size/1024)+" KB），按「整理排班」開始辨識。";
+ voiceStatus("圖片已選取，請按「整理排班」。");
+});
 
 function voiceStatus(message){const el=$("voiceScheduleStatus");if(el)el.textContent=message}
 function voiceIsoDate(y,m,d){const date=new Date(y,m-1,d,12);if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)return null;return iso(date)}
