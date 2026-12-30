@@ -1209,7 +1209,7 @@ async function voiceAIParse(){
   let html="";
   for(const entry of valid){
    const cap=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),occupied=data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length,free=Math.max(0,cap-occupied),over=entry.vendors.length>free;
-   html+='<div class="panel"><div class="row between"><b>'+esc(entry.date)+'・'+esc(entry.venue)+'</b><span class="muted">'+occupied+'/'+cap+' 格已使用</span></div>'+entry.vendors.map((name,i)=>'<div class="voice-preview-row"><b>'+esc(name)+'</b><span>'+(i+1)+'/'+entry.vendors.length+'</span></div>').join("")+(over?'<p style="color:#b34b4b">空位不足：剩餘 '+free+' 格，指令要求 '+entry.vendors.length+' 攤。</p>':'')+'</div>';
+   html+='<div class="panel"><div class="row between"><b>'+esc(entry.date)+'・'+esc(entry.venue)+'</b><span class="muted">'+occupied+'/'+cap+' 格已使用</span></div>'+entry.vendors.map((name,i)=>'<div class="voice-preview-row"><label style="flex:1;min-width:0"><span class="muted" style="font-size:12px">攤商 '+(i+1)+'</span><input type="text" data-ai-entry="'+valid.indexOf(entry)+'" data-ai-vendor="'+i+'" value="'+esc(name)+'" aria-label="修改攤商名稱" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #dacbd2;border-radius:8px;font:inherit"></label></div>').join("")+(over?'<p style="color:#b34b4b">空位不足：剩餘 '+free+' 格，指令要求 '+entry.vendors.length+' 攤。</p>':'')+'</div>';
   }
   if(questions.length)html+='<div class="panel" style="border-color:#d8b86a"><b>需要你補充</b>'+questions.map(q=>'<p>• '+esc(q)+'</p>').join("")+'</div>';
   if(notes.length)html+='<div class="muted">'+notes.map(n=>esc(n)).join("；")+'</div>';
@@ -1220,6 +1220,7 @@ async function voiceAIParse(){
  }catch(err){voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
  finally{$("voiceParseButton").disabled=false}
 }
+$("voiceSchedulePreview")?.addEventListener("input",event=>{const field=event.target.closest("[data-ai-entry][data-ai-vendor]");if(!field||!voiceAIEntries)return;const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;voiceAIEntries[ei].vendors[vi]=field.value.trim();const valid=voiceAIEntries.every(entry=>entry.vendors.every(name=>name.trim()));$("voiceConfirmButton").disabled=!valid;voiceStatus(valid?"已修改攤商名稱；確認無誤後即可新增排班。":"攤商名稱不可留白，請補上名稱。");});
 function voiceAICommit(){
  if(!voiceAIEntries)return false;
  if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：不允許寫入正式 Supabase。");return true}
