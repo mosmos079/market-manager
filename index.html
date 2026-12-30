@@ -1465,7 +1465,7 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
 /* Isolated voice controls: remain usable even if an earlier app initializer fails. */
 (function(){
  const byId=id=>document.getElementById(id);
- let recognition=null,active=false,finalText="";
+ let recognition=null,active=false,finalText="",suppressEndStatus=false;
  function status(message){const el=byId("voiceScheduleStatus");if(el)el.textContent=message}
  function invalidate(){const confirm=byId("voiceConfirmButton"),preview=byId("voiceSchedulePreview");if(confirm)confirm.disabled=true;if(preview)preview.innerHTML=""}
  document.addEventListener("click",function(ev){
@@ -1488,7 +1488,7 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
      if(input){input.value=[baseText,finalText+interim].filter(Boolean).join("\n");input.dispatchEvent(new Event("input",{bubbles:true}))}
     };
     recognition.onerror=e=>{active=false;start.textContent="🎙️ 開始語音";status(e.error==="not-allowed"||e.error==="service-not-allowed"?"麥克風權限遭拒絕。請在網址列左側網站設定中允許麥克風。":e.error==="no-speech"?"沒有聽到聲音，請再按一次。":"語音辨識錯誤："+e.error);console.error("[市集管家語音] recognition error",e.error)};
-    recognition.onend=()=>{active=false;start.textContent="🎙️ 開始語音";if(input?.value.trim())status("這段語音已加入排班內容；可再次開始追加，全部說完再按「整理排班」。")};    recognition.start();
+    recognition.onend=()=>{active=false;start.textContent="🎙️ 開始語音";if(suppressEndStatus){suppressEndStatus=false;return}if(input?.value.trim())status("這段語音已加入排班內容；可再次開始追加，全部說完再按「整理排班」。")};    recognition.start();
    }catch(err){active=false;start.textContent="🎙️ 開始語音";status("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"));console.error("[市集管家語音] start exception",err)}
    return;
   }
@@ -1542,7 +1542,7 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
    }catch(err){status("整理排班失敗："+(err.message||"未知錯誤"));console.error("[市集管家語音] isolated parse failed",err)}
    return;
   }
-  if(ev.target&&ev.target.closest&&ev.target.closest("#voiceClearButton")){invalidate();status("已清除，尚未輸入排班內容。")}
+  if(ev.target&&ev.target.closest&&ev.target.closest("#voiceClearButton")){if(active&&recognition){suppressEndStatus=true;active=false;try{recognition.stop()}catch(e){}const start=byId("voiceStartButton");if(start)start.textContent="🎙️ 開始語音"}invalidate();status("已清除，尚未輸入排班內容。")}
  },true);
  const input=byId("voiceScheduleText");
  if(input)input.addEventListener("input",()=>{invalidate();status("內容已變更，請重新按「整理排班」產生最新預覽。")});
