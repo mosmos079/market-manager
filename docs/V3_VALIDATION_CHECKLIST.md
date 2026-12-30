@@ -67,3 +67,5 @@
 - 未取得可核對的 schema、RLS 與 trigger 定義前，不建立猜測性的 migration，也不宣稱資料庫安全驗收通過。
 - 未完成手機與電腦實測前，不把 PR 標記為 Ready，也不合併到 `main`。
 - 正式資料、正式部署與不可逆資料操作需另行確認。
+
+| AI-09 | AI 回傳結構防護 | entries 超過 100 筆、entry 不是物件、date／venue 不是字串、vendors 不是字串陣列，或 questions／notes 不是字串陣列時，Edge Function 回傳 HTTP 502；有效結構才進入既有日期、場次及攤商清理流程 |
