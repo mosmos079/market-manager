@@ -478,7 +478,7 @@ async function syncCloudData(){
  try{
   if(!navigator.onLine)throw new Error("目前沒有網路；本機資料已保留，恢復網路後會自動重試。");
   status.textContent="正在同步變更…";
-  const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),nextBaseline=new Map(cloudBookingBaseline),nextRateBaseline=new Map(cloudRateBaseline),nextRateIds=new Map(cloudRateIdsBySession);
+  const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),completedDeletes=[],nextBaseline=new Map(cloudBookingBaseline),nextRateBaseline=new Map(cloudRateBaseline),nextRateIds=new Map(cloudRateIdsBySession);
   for(const item of data){
    if(cloudUnverifiedLocalBookingIds.has(String(item.id||"")))continue;
    const session=cloudSessionsByVenue.get(item.venue);
@@ -517,10 +517,8 @@ async function syncCloudData(){
    }
    // No matching cloud row means it was already deleted; only then clear the pending item.
    nextBaseline.delete(id);
-   cloudBookingBaseline.delete(id);
-   pendingBookingDeletes.delete(id);
-   localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
-   $("cloudDeleteDiagnostic").textContent="排班刪除診斷：雲端已確認刪除 ID "+id.slice(0,8)+"…。";
+   completedDeletes.push(id);
+   $("cloudDeleteDiagnostic").textContent="排班刪除診斷：雲端已確認刪除 ID "+id.slice(0,8)+"…；等待本輪同步完成。";
   }
   const updateRows=rows.filter(row=>cloudBookingBaseline.has(row.id));
   const insertRows=rows.filter(row=>!cloudBookingBaseline.has(row.id));
@@ -579,6 +577,8 @@ async function syncCloudData(){
    }
   }
   cloudBookingBaseline=nextBaseline;cloudRateBaseline=nextRateBaseline;cloudRateIdsBySession=nextRateIds;cloudKnownBookingIds=currentIds;
+  for(const id of completedDeletes)pendingBookingDeletes.delete(id);
+  if(completedDeletes.length)localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
   cloudBookingSlots=new Map([...cloudBookingSlots,...rows.map(x=>[x.id,x.slot_number])]);
   localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));
   status.textContent="雲端同步完成｜排班 "+cloudBookingBaseline.size+" 筆"+(rows.length?"｜本次更新 "+rows.length+" 筆":"");
