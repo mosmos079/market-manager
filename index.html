@@ -1240,6 +1240,8 @@ $("voiceScheduleText").addEventListener("input",()=>{
 });
 $("voiceClearButton").onclick=()=>{$("voiceScheduleText").value="";$("voiceSchedulePreview").innerHTML="";voiceDraft=null;$("voiceConfirmButton").disabled=true;voiceStatus("已清除，尚未輸入排班內容。")};
 $("voiceStartButton").onclick=()=>{
+ voiceStatus("已收到語音啟動指令，正在檢查瀏覽器語音功能…");
+ console.info("[市集管家語音] 已收到開始語音按鈕點擊");
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech){voiceStatus("此瀏覽器未提供語音辨識。請使用手機鍵盤上的麥克風輸入，辨識文字會出現在上方文字框。");return}
  if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
