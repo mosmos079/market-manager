@@ -576,11 +576,17 @@ async function syncCloudData(){
     nextRateBaseline.set(row.session_id,{weekday:Number(created.weekday_price)||0,holiday:Number(created.holiday_price)||0});
    }
   }
+  // Persist the local snapshot before advancing in-memory baselines. If storage
+  // fails after cloud writes, keep the old baseline and pending-delete queue so
+  // the next retry can verify the already-committed cloud operations safely.
+  localStorage.setItem("mm_bookings",JSON.stringify(data));
+  localStorage.setItem("mm_rates",JSON.stringify(rates));
+  const remainingDeletes=new Set(pendingBookingDeletes);
+  for(const id of completedDeletes)remainingDeletes.delete(id);
+  if(completedDeletes.length)localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...remainingDeletes]));
   cloudBookingBaseline=nextBaseline;cloudRateBaseline=nextRateBaseline;cloudRateIdsBySession=nextRateIds;cloudKnownBookingIds=currentIds;
-  for(const id of completedDeletes)pendingBookingDeletes.delete(id);
-  if(completedDeletes.length)localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
+  pendingBookingDeletes=remainingDeletes;
   cloudBookingSlots=new Map([...cloudBookingSlots,...rows.map(x=>[x.id,x.slot_number])]);
-  localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));
   status.textContent="雲端同步完成｜排班 "+cloudBookingBaseline.size+" 筆"+(rows.length?"｜本次更新 "+rows.length+" 筆":"");
  }catch(err){
   if(pendingBookingDeletes.size)$("cloudDeleteDiagnostic").textContent="排班刪除診斷：同步失敗，待刪除紀錄仍保留。原因："+(err.message||"請稍後重試");
