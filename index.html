@@ -1252,8 +1252,9 @@ $("prev").onclick=()=>{let d=dt(monday($("week").value));d.setDate(d.getDate()-7
 /* Voice scheduling MVP: browser speech-to-text + explicit preview/confirmation.
    Uses the existing V2 booking array, save(), fee(), V and draw() paths. */
 let voiceDraft=null,voiceRecognition=null,voiceListening=false;
-let voiceAIEntries=null;
+let voiceAIEntries=null,voiceAIRequestId=0;
 async function voiceAIParse(){
+ const requestId=++voiceAIRequestId;
  const raw=$("voiceScheduleText").value.trim();
  const imageFile=$("voiceScheduleImage")?.files?.[0]||null;
  if(!raw&&!imageFile){voiceStatus("請輸入排班內容，或上傳排班截圖。");return}
@@ -1270,6 +1271,7 @@ async function voiceAIParse(){
   voiceStatus("AI 正在理解你的排班指令…");
   const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value||"";const today=part("year")+"-"+part("month")+"-"+part("day");
   const {data:result,error}=await sb.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:V.map(x=>x[0]),image:imageDataUrl}});
+  if(requestId!==voiceAIRequestId)return;
   if(error)throw new Error(error.message||"無法連線 AI 排班服務");
   if(result?.error)throw new Error(result.error);
   const entries=Array.isArray(result?.entries)?result.entries:[],questions=Array.isArray(result?.questions)?result.questions:[],notes=Array.isArray(result?.notes)?result.notes:[];
@@ -1292,8 +1294,8 @@ async function voiceAIParse(){
   const capacityIssue=valid.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));
   voiceAIEntries=(!unresolved&&!capacityIssue)?valid:null;$("voiceConfirmButton").disabled=!voiceAIEntries;
   voiceStatus(voiceAIEntries?"AI 已整理完成，請逐筆核對；確認後才會新增排班。":"資料不完整或場次空位不足，請依提示補充後重新整理。");
- }catch(err){voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
- finally{$("voiceParseButton").disabled=false}
+ }catch(err){if(requestId!==voiceAIRequestId)return;voiceStatus("AI 整理失敗："+(err.message||"請稍後再試"));$("voiceSchedulePreview").innerHTML='<div class="panel" style="color:#a33">'+esc(err.message||"AI 服務暫時無法使用")+'</div>'}
+ finally{if(requestId===voiceAIRequestId)$("voiceParseButton").disabled=false}
 }
 $("voiceSchedulePreview")?.addEventListener("input",event=>{const field=event.target.closest("[data-ai-entry][data-ai-vendor]");if(!field||!voiceAIEntries)return;const ei=Number(field.dataset.aiEntry),vi=Number(field.dataset.aiVendor);if(!voiceAIEntries[ei]||!Number.isInteger(vi)||vi<0||vi>=voiceAIEntries[ei].vendors.length)return;voiceAIEntries[ei].vendors[vi]=field.value;const blank=voiceAIEntries.some(entry=>entry.vendors.some(name=>!String(name).trim()));const duplicate=voiceAIEntries.some(entry=>{const names=entry.vendors.map(name=>String(name).trim().toLocaleLowerCase());return new Set(names).size!==names.length});const capacity=voiceAIEntries.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));const blocked=blank||duplicate||capacity;$("voiceConfirmButton").disabled=blocked;voiceStatus(blank?"攤商名稱不可留白，請補上名稱。":duplicate?"同一日期與場次有重複攤商名稱，請修正後再新增。":capacity?"場次空位不足，請減少攤商或調整場次。":"已修改攤商名稱；確認無誤後即可新增排班。");});
 function voiceAICommit(){
@@ -1323,6 +1325,7 @@ function voiceAICommit(){
 window.__marketVoiceAIParse=voiceAIParse;window.__marketVoiceAICommit=voiceAICommit;
 let voiceImagePreviewUrl=null;
 $("voiceScheduleImage")?.addEventListener("change",e=>{
+ voiceAIRequestId++;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
  const file=e.target.files?.[0],preview=$("voiceScheduleImagePreview");
  if(voiceImagePreviewUrl){URL.revokeObjectURL(voiceImagePreviewUrl);voiceImagePreviewUrl=null}
  if(!preview)return;
@@ -1400,12 +1403,14 @@ window.__marketVoiceRenderPreview=voiceRenderPreview;
 
 $("voiceParseButton").onclick=()=>voiceRenderPreview(voiceParseCommand($("voiceScheduleText").value));
 $("voiceScheduleText").addEventListener("input",()=>{
+ voiceAIRequestId++;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;
  voiceDraft=null;
  $("voiceConfirmButton").disabled=true;
  $("voiceSchedulePreview").innerHTML="";
  voiceStatus("內容已變更，請重新按「整理排班」產生最新預覽。");
 });
 $("voiceClearButton").onclick=()=>{
+ voiceAIRequestId++;$("voiceParseButton").disabled=false;
  $("voiceScheduleText").value="";
  const imageInput=$("voiceScheduleImage");
  if(imageInput)imageInput.value="";
