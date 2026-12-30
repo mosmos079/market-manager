@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     // the AI endpoint protected even if the deployed function's JWT setting
     // is accidentally relaxed.
     const authorization = req.headers.get("Authorization") || "";
-    const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
     if (!tokenMatch) return json({ error: "請先登入市集管家再使用 AI 排班。" }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
