@@ -24,7 +24,7 @@
 1. **本分支未追蹤 Supabase migrations／schema SQL。** 目前 `supabase/` 僅看到 `config.toml` 與 Edge Function。無法單靠此分支核對資料表定義、RLS policies、booking version trigger、唯一性約束或 Realtime publication。
 2. PR 尚未完成 Supabase Edge Function 部署及 secret 設定。
 3. PR 尚未提供可查證的 Render 部署與手機／電腦端到端測試結果。
-4. 目前沒有可查證的 GitHub Actions 測試執行紀錄。
+4. GitHub Actions 已有可查證的 inline JavaScript 語法檢查紀錄；該工作只檢查 `index.html` 的 inline script，不涵蓋 Supabase Edge Function、資料庫或端到端流程。
 5. 程式碼中的排班、租金與刪除操作分多個資料庫請求執行，並非跨資料表交易；若中途失敗，可能出現部分已寫入、部分待重試的狀態。必須用測試環境驗證重試與重新讀取後能否收斂，不可假設整輪同步具備交易原子性。
 
 ## 市集清單拖曳排序驗收（新增）
@@ -70,3 +70,5 @@
 
 | AI-09 | AI 回傳結構防護 | entries 超過 100 筆、entry 不是物件、date／venue 不是字串、vendors 不是字串陣列，或 questions／notes 不是字串陣列時，Edge Function 回傳 HTTP 502；有效結構才進入既有日期、場次及攤商清理流程 |
 | AI-10 | 前端 AI 回傳防護 | 前端收到 null／陣列 entry、錯誤欄位型態、非字串 vendors／questions／notes 或超過 100 筆 entries 時，停止預覽並顯示格式錯誤；不得因存取錯誤欄位而發生未捕捉例外 |
+
+| AI-11 | 前端 AI 預覽語法檢查 | AI 預覽的 `validRaw` 過濾器只保留單一、完整的日期／場次／攤商驗證表達式；整份 `index.html` inline JavaScript 必須通過 Node.js `--check`，不得出現重複殘留的條件片段或語法錯誤 |
