@@ -1,0 +1,123 @@
+// Supabase Edge Function: AI natural-language schedule parsing.
+// The OpenAI key is read only from server-side Supabase secrets.
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const allowedVenues = [
+  "奇岩", "唭哩岸早餐", "唭哩岸晚餐", "唭哩岸",
+  "芝山", "天母午餐", "天母晚餐", "東新", "直敬",
+];
+
+const schema = {
+  type: "object",
+  properties: {
+    entries: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          date: { type: "string", description: "排班日期，格式 YYYY-MM-DD；無法判斷時填空字串" },
+          venue: { type: "string", description: "必須是提供的場次名稱；無法判斷時填空字串" },
+          vendors: { type: "array", items: { type: "string" } },
+        },
+        required: ["date", "venue", "vendors"],
+        additionalProperties: false,
+      },
+    },
+    questions: { type: "array", items: { type: "string" } },
+    notes: { type: "array", items: { type: "string" } },
+  },
+  required: ["entries", "questions", "notes"],
+  additionalProperties: false,
+};
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    const apiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!apiKey) return json({ error: "伺服器尚未設定 OPENAI_API_KEY。" }, 500);
+
+    const body = await req.json();
+    const transcript = String(body?.transcript ?? "").trim();
+    const today = String(body?.today ?? "");
+    const venues = Array.isArray(body?.venues)
+      ? body.venues.map((v: unknown) => String(v)).filter((v: string) => allowedVenues.includes(v))
+      : allowedVenues;
+
+    if (!transcript || transcript.length > 1200) {
+      return json({ error: "請輸入排班內容（最多 1200 字）。" }, 400);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+      return json({ error: "缺少有效的台灣當地日期，請重新整理後再試。" }, 400);
+    }
+    if (!venues.length) return json({ error: "目前沒有可用場次清單。" }, 400);
+
+    const systemPrompt = `你是台灣餐車市集的排班助理。你的工作是把使用者的口語指令轉成排班草稿，不可自行新增或猜測攤商名稱。
+今天日期（台灣時間）：${today}。
+可用場次（只能從此清單選擇）：${venues.join("、")}。
+規則：
+1. 理解繁體中文口語、錯字、語音辨識常見同音字；只有在高度確定時才修正，否則提出問題。
+2. 支援一次安排多個日期、多個場次；若語句清楚，拆成多筆 entries。
+3. 「明天、後天、下週一、本週五」等相對日期，以今天為基準，台灣時區 Asia/Taipei 計算。
+4. 若未提供日期、場次或攤商，或日期／場次有歧義，不可猜。將缺少資訊寫在 questions，相關 entry 欄位填空字串或 vendors 空陣列。
+5. 不要把日期、場次名稱、指令用語當成攤商名稱。保留攤商原本完整名稱；按使用者的分隔方式拆分。
+6. 不要假設「下午」等於天母午餐或晚餐；若無法唯一對應場次，提出問題。
+7. 只輸出符合指定 JSON schema 的資料。`;
+
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.1,
+        max_tokens: 1200,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: transcript },
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: { name: "market_schedule_draft", strict: true, schema },
+        },
+      }),
+    });
+
+    const payload = await response.json();
+    if (!response.ok) {
+      const message = payload?.error?.message || "OpenAI API 呼叫失敗。";
+      return json({ error: message }, response.status === 429 ? 429 : 502);
+    }
+    const content = payload?.choices?.[0]?.message?.content;
+    if (!content) return json({ error: "AI 沒有回傳可用的排班結果，請再試一次。" }, 502);
+
+    const parsed = JSON.parse(content);
+    const cleanEntries = (parsed.entries || []).map((entry: any) => {
+      const venue = venues.includes(entry.venue) ? entry.venue : "";
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : "";
+      const vendors = Array.isArray(entry.vendors)
+        ? [...new Set(entry.vendors.map((x: unknown) => String(x).trim()).filter((x: string) => x && x.length <= 80))]
+        : [];
+      return { date, venue, vendors };
+    });
+    const questions = Array.isArray(parsed.questions) ? parsed.questions.map(String).slice(0, 8) : [];
+    const notes = Array.isArray(parsed.notes) ? parsed.notes.map(String).slice(0, 8) : [];
+    return json({ entries: cleanEntries, questions, notes });
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "AI 排班處理失敗。" }, 500);
+  }
+});
