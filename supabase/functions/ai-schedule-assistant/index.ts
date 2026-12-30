@@ -80,11 +80,50 @@ Deno.serve(async (req) => {
     const apiKey = Deno.env.get("OPENAI_API_KEY");
     if (!apiKey) return json({ error: "伺服器尚未設定 OPENAI_API_KEY。" }, 500);
 
+    // Bound request parsing before JSON decoding. A Content-Length check alone
+    // is insufficient because clients may omit it or send a streamed body.
+    const maxRequestBytes = 8 * 1024 * 1024;
+    const contentLength = req.headers.get("Content-Length");
+    if (contentLength && /^\\d+$/.test(contentLength) && Number(contentLength) > maxRequestBytes) {
+      return json({ error: "請求內容太大，請縮小圖片或分批輸入。" }, 413);
+    }
+    if (!req.body) return json({ error: "請求格式不正確，請重新整理後再試。" }, 400);
+
+    const reader = req.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxRequestBytes) {
+          await reader.cancel();
+          return json({ error: "請求內容太大，請縮小圖片或分批輸入。" }, 413);
+        }
+        chunks.push(value);
+      }
+    } catch {
+      return json({ error: "請求內容讀取失敗，請重新整理後再試。" }, 400);
+    } finally {
+      reader.releaseLock();
+    }
+
+    const requestBytes = new Uint8Array(totalBytes);
+    let requestOffset = 0;
+    for (const chunk of chunks) {
+      requestBytes.set(chunk, requestOffset);
+      requestOffset += chunk.byteLength;
+    }
+
     let body: any;
     try {
-      body = await req.json();
+      body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(requestBytes));
     } catch {
       return json({ error: "請求格式不正確，請重新整理後再試。" }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "請求內容格式不正確，請重新整理後再試。" }, 400);
     }
     const transcript = String(body?.transcript ?? "").trim();
     const image = typeof body?.image === "string" ? body.image : "";
