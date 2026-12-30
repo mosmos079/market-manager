@@ -59,6 +59,7 @@
 | AI-05 | Edge Function 收到無效 JSON | 傳送格式錯誤或截斷的 JSON body 時，回傳 HTTP 400 與明確錯誤訊息，不應回傳未分類的 HTTP 500 |
 | AI-06 | 台灣參考日期有效性 | 缺少日期、格式錯誤或不存在的日期（例如 2026-02-31）皆回傳 HTTP 400；有效日期可正常進入 AI 解析 |
 | AI-07 | AI 請求本文大小與 JSON 型態 | 超過 8 MiB 的本文（含未提供或不可信 Content-Length 的串流本文）回傳 HTTP 413；無本文、無效 UTF-8／JSON 或非物件 JSON 回傳 HTTP 400；8 MiB 以下有效物件可進入既有欄位驗證 |
+| AI-08 | Content-Length 數字格式 | 僅由十進位數字組成的 Content-Length 才進行大小預檢；大於 8 MiB 回傳 HTTP 413；缺漏或非數字標頭不得繞過實際串流大小檢查 |
 
 ## 執行原則
 
