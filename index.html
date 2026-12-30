@@ -1325,7 +1325,7 @@ function voiceAICommit(){
 window.__marketVoiceAIParse=voiceAIParse;window.__marketVoiceAICommit=voiceAICommit;
 let voiceImagePreviewUrl=null;
 $("voiceScheduleImage")?.addEventListener("change",e=>{
- voiceAIRequestId++;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
+ voiceAIRequestId++;voiceAIEntries=null;$("voiceParseButton").disabled=false;$("voiceConfirmButton").disabled=true;$("voiceSchedulePreview").innerHTML="";
  const file=e.target.files?.[0],preview=$("voiceScheduleImagePreview");
  if(voiceImagePreviewUrl){URL.revokeObjectURL(voiceImagePreviewUrl);voiceImagePreviewUrl=null}
  if(!preview)return;
@@ -1403,7 +1403,7 @@ window.__marketVoiceRenderPreview=voiceRenderPreview;
 
 $("voiceParseButton").onclick=()=>voiceRenderPreview(voiceParseCommand($("voiceScheduleText").value));
 $("voiceScheduleText").addEventListener("input",()=>{
- voiceAIRequestId++;voiceAIEntries=null;$("voiceConfirmButton").disabled=true;
+ voiceAIRequestId++;voiceAIEntries=null;$("voiceParseButton").disabled=false;$("voiceConfirmButton").disabled=true;
  voiceDraft=null;
  $("voiceConfirmButton").disabled=true;
  $("voiceSchedulePreview").innerHTML="";
