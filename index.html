@@ -1260,6 +1260,7 @@ $("voiceStartButton").onclick=()=>{
  }catch(err){voiceStatus("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"))}
 };
 $("voiceConfirmButton").onclick=()=>{
+ if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：此測試站連接正式 Supabase，為避免污染正式排班，暫不允許寫入。可測試語音辨識與整理預覽。");return}
  if(!voiceDraft)return;
  const parsed=voiceDraft,capacity=Number(V.find(x=>x[0]===parsed.venue)?.[1]||0);
  const current=data.filter(x=>x.date===parsed.date&&x.venue===parsed.venue);
