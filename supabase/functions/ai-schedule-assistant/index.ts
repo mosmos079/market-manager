@@ -80,7 +80,12 @@ Deno.serve(async (req) => {
     const apiKey = Deno.env.get("OPENAI_API_KEY");
     if (!apiKey) return json({ error: "伺服器尚未設定 OPENAI_API_KEY。" }, 500);
 
-    const body = await req.json();
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ error: "請求格式不正確，請重新整理後再試。" }, 400);
+    }
     const transcript = String(body?.transcript ?? "").trim();
     const image = typeof body?.image === "string" ? body.image : "";
     const today = String(body?.today ?? "");
