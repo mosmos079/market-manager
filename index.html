@@ -522,17 +522,23 @@ async function syncCloudData(){
    localStorage.setItem("mm_pending_booking_deletes",JSON.stringify([...pendingBookingDeletes]));
    $("cloudDeleteDiagnostic").textContent="排班刪除診斷：雲端已確認刪除 ID "+id.slice(0,8)+"…。";
   }
-  for(const row of rows){
+  const updateRows=rows.filter(row=>cloudBookingBaseline.has(row.id));
+  const insertRows=rows.filter(row=>!cloudBookingBaseline.has(row.id));
+  for(const row of updateRows){
    const before=cloudBookingBaseline.get(row.id);
-   if(before){
-    const {data:updated,error}=await sb.from("bookings").update({session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId}).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
-    if(error)throw error;
-    if(!updated)throw new Error("資料衝突：這筆排班已被另一台裝置修改。請重新整理雲端資料，確認後再編輯。");
-    const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(updated.version)||before.version+1;cloudBookingBaseline.set(row.id,{...baseline})}
-   }else{
-    const {data:created,error}=await sb.from("bookings").insert(row).select("id,version").maybeSingle();
-    if(error)throw error;
-    const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(created?.version)||1;cloudBookingBaseline.set(row.id,{...baseline})}
+   const {data:updated,error}=await sb.from("bookings").update({session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId}).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
+   if(error)throw error;
+   if(!updated)throw new Error("資料衝突：這筆排班已被另一台裝置修改。請重新整理雲端資料，確認後再編輯。");
+   const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(updated.version)||before.version+1;cloudBookingBaseline.set(row.id,{...baseline})}
+  }
+  // New bookings are sent in one PostgREST INSERT statement. PostgreSQL applies
+  // the statement atomically, so a rejected row cannot leave a partial AI batch.
+  if(insertRows.length){
+   const {data:createdRows,error}=await sb.from("bookings").insert(insertRows).select("id,version");
+   if(error)throw error;
+   if(!Array.isArray(createdRows)||createdRows.length!==insertRows.length)throw new Error("雲端批次新增回傳筆數不符；請重新讀取雲端確認，勿重複新增。");
+   for(const created of createdRows){
+    const baseline=nextBaseline.get(created.id);if(baseline){baseline.version=Number(created.version)||1;cloudBookingBaseline.set(created.id,{...baseline})}
    }
   }
   for(const row of rateRows){
