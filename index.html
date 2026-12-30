@@ -1216,6 +1216,8 @@ function voiceParseCommand(raw){
  if(!vendors.length)return {error:"沒有辨識到攤商名稱，請在日期及場次後面說出攤商，例如「阿明雞排、胖胖滷味」。"};
  return {date,venue,vendors};
 }
+window.__marketVoiceParseCommand=voiceParseCommand;
+
 function voiceRenderPreview(parsed){
  const box=$("voiceSchedulePreview"),confirmButton=$("voiceConfirmButton");
  voiceDraft=null;confirmButton.disabled=true;
@@ -1231,6 +1233,8 @@ function voiceRenderPreview(parsed){
  voiceDraft=over?null:parsed;confirmButton.disabled=!voiceDraft;
  voiceStatus(over?"場次容量不足，請減少攤商或調整場次。":"請核對日期、場次及攤商名稱，確認無誤後再儲存。");
 }
+window.__marketVoiceRenderPreview=voiceRenderPreview;
+
 $("voiceParseButton").onclick=()=>voiceRenderPreview(voiceParseCommand($("voiceScheduleText").value));
 $("voiceScheduleText").addEventListener("input",()=>{
  voiceDraft=null;
@@ -1337,10 +1341,10 @@ document.addEventListener("click",function(event){
  try{
   say("已收到整理指令，正在解析排班內容…");
   if(!input||!preview||!confirmButton)throw new Error("找不到語音排班必要欄位");
-  if(typeof voiceParseCommand!=="function")throw new Error("排班解析函式尚未載入");
-  if(typeof voiceRenderPreview!=="function")throw new Error("預覽函式尚未載入");
-  const parsed=voiceParseCommand(input.value);
-  voiceRenderPreview(parsed);
+  if(typeof window.__marketVoiceParseCommand!=="function")throw new Error("排班解析函式尚未載入");
+  if(typeof window.__marketVoiceRenderPreview!=="function")throw new Error("預覽函式尚未載入");
+  const parsed=window.__marketVoiceParseCommand(input.value);
+  window.__marketVoiceRenderPreview(parsed);
   console.info("[市集管家語音] parse completed",parsed);
  }catch(error){
   if(confirmButton)confirmButton.disabled=true;
