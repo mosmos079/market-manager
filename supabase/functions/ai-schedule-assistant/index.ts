@@ -102,10 +102,50 @@ Deno.serve(async (req) => {
       const message = payload?.error?.message || "OpenAI API 呼叫失敗。";
       return json({ error: message }, response.status === 429 ? 429 : 502);
     }
-    const content = payload?.choices?.[0]?.message?.content;
-    if (!content) return json({ error: "AI 沒有回傳可用的排班結果，請再試一次。" }, 502);
+    const choice = payload?.choices?.[0];
+    const message = choice?.message;
+    if (message?.refusal) return json({ error: "AI 無法處理這段指令，請換個方式描述。" }, 422);
+    const content = message?.content;
+    if (typeof content !== "string" || !content.trim()) {
+      return json({ error: "AI 沒有回傳可用的排班結果，請再試一次。" }, 502);
+    }
+    if (choice?.finish_reason === "length") {
+      return json({ error: "排班內容較長，AI 回應被截斷，請分批輸入。" }, 422);
+    }
 
-    const parsed = JSON.parse(content);
+    // Be defensive: accept a single JSON object even if the provider adds
+    // whitespace or a trailing explanation outside the structured response.
+    const start = content.indexOf("{");
+    if (start < 0) return json({ error: "AI 回傳格式不正確，請再試一次。" }, 502);
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+    for (let i = start; i < content.length; i++) {
+      const ch = content[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === "\\\\") escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) { end = i + 1; break; }
+      }
+    }
+    if (end < 0) return json({ error: "AI 回傳的 JSON 不完整，請再試一次。" }, 502);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(content.slice(start, end));
+    } catch {
+      return json({ error: "AI 回傳格式無法解析，請再試一次。" }, 502);
+    }
+    if (!parsed || !Array.isArray(parsed.entries)) {
+      return json({ error: "AI 回傳資料缺少排班清單，請再試一次。" }, 502);
+    }
     const cleanEntries = (parsed.entries || []).map((entry: any) => {
       const venue = venues.includes(entry.venue) ? entry.venue : "";
       const dateCandidate = String(entry.date ?? "");
