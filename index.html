@@ -1211,7 +1211,7 @@ async function voiceAIParse(){
   for(const entry of validRaw){const key=entry.date+"|"+entry.venue;if(!grouped.has(key))grouped.set(key,{date:entry.date,venue:entry.venue,vendors:[]});grouped.get(key).vendors.push(...entry.vendors.map(n=>String(n).trim()))}
   const valid=[...grouped.values()];
   for(const entry of valid){const seen=new Set(),dupes=[];for(const name of entry.vendors){const key=name.toLocaleLowerCase();if(seen.has(key)&&!dupes.includes(name))dupes.push(name);seen.add(key)}if(dupes.length)questions.push(entry.date+" "+entry.venue+" 有重複攤商名稱："+dupes.join("、")+"，請確認是否重複辨識。")}
-  const unresolved=questions.length||valid.length!==entries.length||!valid.length;
+  const unresolved=questions.length||validRaw.length!==entries.length||!valid.length;
   let html="";
   for(const entry of valid){
    const cap=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),occupied=data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length,free=Math.max(0,cap-occupied),over=entry.vendors.length>free;
