@@ -1278,6 +1278,23 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
 window.__voiceCaptureRecognition = window.__voiceCaptureRecognition || null;
 window.__voiceCaptureListening = window.__voiceCaptureListening || false;
 document.addEventListener("click",function(event){
+ const parseButton=event.target&&event.target.closest?event.target.closest("#voiceParseButton"):null;
+ if(parseButton){
+  event.preventDefault();event.stopImmediatePropagation();
+  const status=document.getElementById("voiceScheduleStatus");
+  const say=message=>{if(status)status.textContent=message};
+  say("已收到整理排班指令，正在解析內容…");
+  try{
+   const input=document.getElementById("voiceScheduleText");
+   const parsed=voiceParseCommand(input?input.value:"");
+   voiceRenderPreview(parsed);
+   console.info("[市集管家語音] parse completed",parsed);
+  }catch(error){
+   say("整理排班發生錯誤："+(error&&error.message?error.message:"未知錯誤"));
+   console.error("[市集管家語音] parse failed",error);
+  }
+  return;
+ }
  const button=event.target&&event.target.closest?event.target.closest("#voiceStartButton"):null;
  if(!button)return;
  event.preventDefault();
