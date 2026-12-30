@@ -51,13 +51,17 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const transcript = String(body?.transcript ?? "").trim();
+    const image = typeof body?.image === "string" ? body.image : "";
     const today = String(body?.today ?? "");
     const venues = Array.isArray(body?.venues)
       ? body.venues.map((v: unknown) => String(v)).filter((v: string) => allowedVenues.includes(v))
       : allowedVenues;
 
-    if (!transcript || transcript.length > 1200) {
-      return json({ error: "請輸入排班內容（最多 1200 字）。" }, 400);
+    if ((!transcript && !image) || transcript.length > 1200) {
+      return json({ error: "請輸入排班內容或上傳排班截圖（文字最多 1200 字）。" }, 400);
+    }
+    if (image && (!/^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 7_000_000)) {
+      return json({ error: "圖片格式不支援或檔案太大，請使用 5MB 以下的 PNG、JPG 或 WebP 截圖。" }, 400);
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) {
       return json({ error: "缺少有效的台灣當地日期，請重新整理後再試。" }, 400);
@@ -74,7 +78,7 @@ Deno.serve(async (req) => {
 4. 若未提供日期、場次或攤商，或日期／場次有歧義，不可猜。將缺少資訊寫在 questions，相關 entry 欄位填空字串或 vendors 空陣列。
 5. 不要把日期、場次名稱、指令用語當成攤商名稱。保留攤商原本完整名稱；按使用者的分隔方式拆分。
 6. 不要假設「下午」等於天母午餐或晚餐；若無法唯一對應場次，提出問題。
-7. 只輸出符合指定 JSON schema 的資料。`;
+7. 使用者可能提供截圖：請從圖片辨識日期、攤商名稱，以及攤商所在的列／欄／區塊所對應的場次；依版面關係將每個攤商放入正確場次，不可只把圖片中出現的場次名稱全部套用到所有攤商。\n8. 若截圖有多個日期欄，逐欄辨識日期；若有多個場次列，逐列辨識場次；依攤商文字所在儲存格配對。\n9. 若日期、場次或攤商文字模糊、被遮住、無法確定歸屬，請在 questions 說明需要確認的項目，不可猜測。\n10. 若圖片同時有文字指令，合併理解，但文字指令與圖片內容衝突時，提出問題。\n11. 只輸出符合指定 JSON schema 的資料。`;
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -88,7 +92,7 @@ Deno.serve(async (req) => {
         max_tokens: 1200,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: transcript },
+          { role: "user", content: [ ...(transcript ? [{ type: "text", text: transcript }] : [{ type: "text", text: "請辨識這張排班截圖，依照日期欄與場次列的對應關係整理每筆攤商。" }]), ...(image ? [{ type: "image_url", image_url: { url: image, detail: "high" } }] : [])] },
         ],
         response_format: {
           type: "json_schema",
