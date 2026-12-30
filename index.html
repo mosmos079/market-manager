@@ -1284,12 +1284,23 @@ async function voiceAIParse(){
   const valid=[...grouped.values()];
   for(const entry of valid){const seen=new Set(),dupes=[];for(const name of entry.vendors){const key=name.toLocaleLowerCase();if(seen.has(key)&&!dupes.includes(name))dupes.push(name);seen.add(key)}if(dupes.length)questions.push(entry.date+" "+entry.venue+" 有重複攤商名稱："+dupes.join("、")+"，請確認是否重複辨識。")}
   const unresolved=questions.length||validRaw.length!==entries.length||!valid.length;
+  // Surface same-day vendor collisions during preview, including vendors already
+  // booked in another venue and duplicates split across separate AI entries.
+  const sameDayWarnings=[],seenSameDay=new Set();
+  for(const entry of valid)for(const name of entry.vendors){
+   const key=entry.date+"|"+name.trim().toLocaleLowerCase();
+   if(seenSameDay.has(key))sameDayWarnings.push(entry.date+" "+name+"（本次內容在不同場次重複安排）");
+   seenSameDay.add(key);
+   if(data.some(x=>x.date===entry.date&&(x.vendor||"").trim().toLocaleLowerCase()===name.trim().toLocaleLowerCase()))
+    sameDayWarnings.push(entry.date+" "+name+"（目前排班已有同日紀錄）");
+  }
   let html="";
   for(const entry of valid){
    const cap=Number(V.find(v=>v[0]===entry.venue)?.[1]||0),occupied=data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length,free=Math.max(0,cap-occupied),over=entry.vendors.length>free;
    html+='<div class="panel"><div class="row between"><b>'+esc(entry.date)+'・'+esc(entry.venue)+'</b><span class="muted">'+occupied+'/'+cap+' 格已使用</span></div><p class="muted" style="margin:6px 0">付款狀態：預設未繳費</p>'+entry.vendors.map((name,i)=>'<div class="voice-preview-row"><label style="flex:1;min-width:0"><span class="muted" style="font-size:12px">攤商 '+(i+1)+'</span><input type="text" data-ai-entry="'+valid.indexOf(entry)+'" data-ai-vendor="'+i+'" value="'+esc(name)+'" aria-label="修改攤商名稱" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #dacbd2;border-radius:8px;font:inherit"></label></div>').join("")+(over?'<p style="color:#b34b4b">空位不足：剩餘 '+free+' 格，指令要求 '+entry.vendors.length+' 攤。</p>':'')+'</div>';
   }
   if(questions.length)html+='<div class="panel" style="border-color:#d8b86a"><b>需要你補充</b>'+questions.map(q=>'<p>• '+esc(q)+'</p>').join("")+'</div>';
+  if(sameDayWarnings.length)html+='<div class="panel" style="border-color:#d8b86a"><b>同日排班提醒</b>'+[...new Set(sameDayWarnings)].map(q=>'<p>• '+esc(q)+'</p>').join("")+'<p class="muted">這些提醒不會自動刪除資料；確認前請檢查是否為刻意安排。</p></div>';
   if(notes.length)html+='<div class="muted">'+notes.map(n=>esc(n)).join("；")+'</div>';
   $("voiceSchedulePreview").innerHTML=html||'<div class="panel">AI 沒有辨識到完整排班資料，請補充日期、場次及攤商。</div>';
   const capacityIssue=valid.some(entry=>entry.vendors.length>Math.max(0,Number(V.find(v=>v[0]===entry.venue)?.[1]||0)-data.filter(x=>x.date===entry.date&&x.venue===entry.venue).length));
