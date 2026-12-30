@@ -478,7 +478,7 @@ async function syncCloudData(){
  try{
   if(!navigator.onLine)throw new Error("目前沒有網路；本機資料已保留，恢復網路後會自動重試。");
   status.textContent="正在同步變更…";
-  const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),nextBaseline=new Map(cloudBookingBaseline);
+  const currentIds=new Set(),rows=[],rateRows=[],usedSlots=new Map(),nextBaseline=new Map(cloudBookingBaseline),nextRateBaseline=new Map(cloudRateBaseline),nextRateIds=new Map(cloudRateIdsBySession);
   for(const item of data){
    if(cloudUnverifiedLocalBookingIds.has(String(item.id||"")))continue;
    const session=cloudSessionsByVenue.get(item.venue);
@@ -526,10 +526,18 @@ async function syncCloudData(){
   const insertRows=rows.filter(row=>!cloudBookingBaseline.has(row.id));
   for(const row of updateRows){
    const before=cloudBookingBaseline.get(row.id);
-   const {data:updated,error}=await sb.from("bookings").update({session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId}).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
+   const patch={session_id:row.session_id,booking_date:row.booking_date,slot_number:row.slot_number,rent_amount:row.rent_amount,payment_status:row.payment_status,notes:row.notes,vendor_name_snapshot:row.vendor_name_snapshot,color_override:row.color_override,updated_by:cloudUserId};
+   const {data:updated,error}=await sb.from("bookings").update(patch).eq("id",row.id).eq("version",before.version).select("id,version").maybeSingle();
    if(error)throw error;
-   if(!updated)throw new Error("資料衝突：這筆排班已被另一台裝置修改。請重新整理雲端資料，確認後再編輯。");
-   const baseline=nextBaseline.get(row.id);if(baseline){baseline.version=Number(updated.version)||before.version+1;cloudBookingBaseline.set(row.id,{...baseline})}
+   let confirmed=updated;
+   if(!confirmed){
+    const {data:remote,error:readError}=await sb.from("bookings").select("id,version,session_id,booking_date,slot_number,rent_amount,payment_status,notes,vendor_name_snapshot,color_override").eq("id",row.id).maybeSingle();
+    if(readError)throw readError;
+    const matches=remote&&remote.session_id===row.session_id&&remote.booking_date===row.booking_date&&Number(remote.slot_number)===Number(row.slot_number)&&Number(remote.rent_amount)===Number(row.rent_amount)&&remote.payment_status===row.payment_status&&(remote.notes||"")===(row.notes||"")&&(remote.vendor_name_snapshot||"")===(row.vendor_name_snapshot||"")&&(remote.color_override||null)===(row.color_override||null);
+    if(!matches)throw new Error("資料衝突：這筆排班已被另一台裝置修改。請重新整理雲端資料，確認後再編輯。");
+    confirmed=remote;
+   }
+   const baseline=nextBaseline.get(row.id);if(baseline)baseline.version=Number(confirmed.version)||before.version+1;
   }
   // New bookings are sent in one PostgREST INSERT statement. PostgreSQL applies
   // the statement atomically, so a rejected row cannot leave a partial AI batch.
@@ -547,24 +555,30 @@ async function syncCloudData(){
     const stored=storedById.get(requested.id);
     const matches=stored&&stored.session_id===requested.session_id&&stored.booking_date===requested.booking_date&&Number(stored.slot_number)===Number(requested.slot_number)&&Number(stored.rent_amount)===Number(requested.rent_amount)&&stored.payment_status===requested.payment_status&&(stored.notes||"")===(requested.notes||"")&&(stored.vendor_name_snapshot||"")===(requested.vendor_name_snapshot||"")&&(stored.color_override||null)===(requested.color_override||null);
     if(!matches)throw new Error("雲端已有相同排班 ID，但內容不同；為避免覆蓋其他裝置資料，已停止同步。");
-    const baseline=nextBaseline.get(requested.id);if(baseline){baseline.version=Number(stored.version)||1;cloudBookingBaseline.set(requested.id,{...baseline})}
+    const baseline=nextBaseline.get(requested.id);if(baseline)baseline.version=Number(stored.version)||1
    }
   }
   for(const row of rateRows){
-   const existingRateId=cloudRateIdsBySession.get(row.session_id),before=cloudRateBaseline.get(row.session_id);
+   const existingRateId=nextRateIds.get(row.session_id),before=nextRateBaseline.get(row.session_id);
    if(existingRateId&&before){
     const {data:updated,error}=await sb.from("rates").update({weekday_price:row.weekday_price,holiday_price:row.holiday_price}).eq("id",existingRateId).eq("weekday_price",before.weekday).eq("holiday_price",before.holiday).select("id,weekday_price,holiday_price").maybeSingle();
     if(error)throw error;
-    if(!updated)throw new Error("租金資料已被其他裝置修改。請重新讀取雲端後確認，避免覆蓋對方修改。");
-    cloudRateBaseline.set(row.session_id,{weekday:Number(updated.weekday_price)||0,holiday:Number(updated.holiday_price)||0});
+    let confirmed=updated;
+    if(!confirmed){
+     const {data:remote,error:readError}=await sb.from("rates").select("id,weekday_price,holiday_price").eq("id",existingRateId).maybeSingle();
+     if(readError)throw readError;
+     if(!remote||Number(remote.weekday_price)!==Number(row.weekday_price)||Number(remote.holiday_price)!==Number(row.holiday_price))throw new Error("租金資料已被其他裝置修改。請重新讀取雲端後確認，避免覆蓋對方修改。");
+     confirmed=remote;
+    }
+    nextRateBaseline.set(row.session_id,{weekday:Number(confirmed.weekday_price)||0,holiday:Number(confirmed.holiday_price)||0});
    }else{
     const {data:created,error}=await sb.from("rates").insert(row).select("id,session_id,weekday_price,holiday_price").single();
     if(error)throw error;
-    cloudRateIdsBySession.set(row.session_id,created.id);
-    cloudRateBaseline.set(row.session_id,{weekday:Number(created.weekday_price)||0,holiday:Number(created.holiday_price)||0});
+    nextRateIds.set(row.session_id,created.id);
+    nextRateBaseline.set(row.session_id,{weekday:Number(created.weekday_price)||0,holiday:Number(created.holiday_price)||0});
    }
   }
-  cloudBookingBaseline=nextBaseline;cloudKnownBookingIds=currentIds;
+  cloudBookingBaseline=nextBaseline;cloudRateBaseline=nextRateBaseline;cloudRateIdsBySession=nextRateIds;cloudKnownBookingIds=currentIds;
   cloudBookingSlots=new Map([...cloudBookingSlots,...rows.map(x=>[x.id,x.slot_number])]);
   localStorage.setItem("mm_bookings",JSON.stringify(data));localStorage.setItem("mm_rates",JSON.stringify(rates));
   status.textContent="雲端同步完成｜排班 "+cloudBookingBaseline.size+" 筆"+(rows.length?"｜本次更新 "+rows.length+" 筆":"");
