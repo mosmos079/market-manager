@@ -1,0 +1,72 @@
+name: Validate inline JavaScript
+
+on:
+  push:
+    branches:
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  inline-js-syntax:
+    name: Check inline JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check inline scripts in index.html
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          class InlineScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.scripts = []
+                  self.current = None
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attributes = dict(attrs)
+                      self.current = None if "src" in attributes else []
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.scripts.append("".join(self.current))
+                      self.current = None
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          parser = InlineScriptParser()
+          parser.feed(html)
+          parser.close()
+
+          if not parser.scripts:
+              raise SystemExit("No inline JavaScript blocks found in index.html")
+
+          with tempfile.TemporaryDirectory() as directory:
+              for number, source in enumerate(parser.scripts, start=1):
+                  path = Path(directory) / f"inline-script-{number}.js"
+                  path.write_text(source, encoding="utf-8")
+                  print(f"Checking inline script {number} ({len(source)} characters)")
+                  subprocess.run(["node", "--check", str(path)], check=True)
+
+          print(f"Syntax check passed for {len(parser.scripts)} inline script(s).")
+          PY
