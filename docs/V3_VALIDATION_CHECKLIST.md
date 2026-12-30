@@ -72,3 +72,4 @@
 | AI-10 | 前端 AI 回傳防護 | 前端收到 null／陣列 entry、錯誤欄位型態、非字串 vendors／questions／notes 或超過 100 筆 entries 時，停止預覽並顯示格式錯誤；不得因存取錯誤欄位而發生未捕捉例外 |
 
 | AI-11 | 前端 AI 預覽語法檢查 | AI 預覽的 `validRaw` 過濾器只保留單一、完整的日期／場次／攤商驗證表達式；整份 `index.html` inline JavaScript 必須通過 Node.js `--check`，不得出現重複殘留的條件片段或語法錯誤 |
+| AI-12 | 上游 AI 非 JSON 回應 | OpenAI 端點回傳 HTML、空本文或其他無法解析的 JSON 回應時，Edge Function 回傳 HTTP 502 與一般錯誤訊息；不得把 JSON parse exception 當成未分類 HTTP 500，也不得將上游原始 HTML 回傳前端 |
