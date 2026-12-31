@@ -105,3 +105,35 @@
 分支關係：本次比較時 main HEAD 為 `53a7fc5698693743154181c97d88fc27c09b6af2`，V3 分支 HEAD 為 `12ff792206d4020d187603a3bf49a7fa061a48c2`；共同祖先為 `db7afef1af7573f3886a1f4f917e5a88a1ebe6b8`。V3 分支領先 147 筆、落後 5 筆，GitHub compare 狀態為 `diverged`，PR #1 顯示 `mergeable=false`／`dirty`。由於兩邊都修改 `index.html`，目前不執行 merge、rebase 或強制更新；應先在隔離副本逐段整合並通過檢查，再考慮更新 PR。
 
 以上是 GitHub 原始碼比對結果，不代表拖曳排序已完成真機觸控、雲端衝突或雙裝置端到端驗收；相關案例仍依本清單逐項執行。
+
+## Supabase schema 契約盤點（2026-12-31）
+
+補充檢查發現 repository 內有 `docs/FIRST_MIGRATION_SPEC.md`，但它是舊資料遷移規格，不是可執行的 SQL migration，也沒有定義 RLS、trigger、constraint 或 function。因此「尚無 schema SQL」的驗收缺口仍然成立；文件存在不等於資料庫結構可重建或可驗證。
+
+### 前端目前直接依賴的資料表與欄位
+
+以下是從 V3 分支 `index.html` 的 Supabase 查詢／寫入程式整理出的程式碼契約，不代表遠端資料庫已確認具有這些欄位：
+
+- `profiles`：`id`、`display_name`、`role`、`is_active`。
+- `markets`：`id`、`name`、`sort_order`、`is_active`。
+- `market_sessions`：`id`、`market_id`、`name`、`capacity`、`sort_order`、`is_active`。
+- `bookings`：`id`、`session_id`、`booking_date`、`slot_number`、`rent_amount`、`payment_status`、`notes`、`vendor_name_snapshot`、`version`、`color_override`、`created_by`、`updated_by`。
+- `rates`：`id`、`session_id`、`weekday_price`、`holiday_price`。
+
+前端另會呼叫 `deactivate_market_session(p_session_id)` RPC。Realtime 目前訂閱 `bookings`、`rates`、`markets`、`market_sessions`。這些都必須納入後續 schema、RLS 與部署檢查。
+
+### 必須由正式 migration 明確定義並驗證的資料庫行為
+
+1. `bookings.version` 必須有安全的初始值；每次成功更新時由資料庫可靠遞增。前端更新條件使用 `id + version`，而更新 payload 本身沒有自行遞增 version，因此不能省略 trigger 或等效資料庫機制。
+2. `bookings` 至少要有防止同一 `session_id + booking_date + slot_number` 重複占位的資料庫唯一性保護；容量上限與場次啟用狀態也須在寫入路徑防護，不能只靠前端。
+3. `rates.session_id` 需有適當唯一性，避免同一場次出現多筆預設租金。
+4. 外鍵需保護 `market_sessions.market_id`、`bookings.session_id`、`rates.session_id` 及使用者欄位；刪除／停用規則必須符合既有排班保留需求。
+5. `deactivate_market_session` 必須有明確授權檢查、交易邊界及可預期回傳值；不可用未經核對的前端多步刪除取代。
+6. RLS 必須以資料庫端驗證啟用中的 Owner；至少涵蓋上述五張表的讀寫，以及 RPC 權限。前端登入狀態不能代替 RLS。
+7. Realtime publication 必須明確包含需要通知的資料表，且不應因開啟 Realtime 而放寬資料讀取權限。
+
+### 文件一致性提醒
+
+`docs/PHASE1_PLAN.md` 的初始資料表草案仍以 `venues` 作為市集／場次模型；目前 V3 前端實際使用的是 `markets` + `market_sessions`。在撰寫正式 migration 前，應先統一資料模型文件與實際程式契約，避免建立出前端無法使用的 `venues` schema。不得依本清單直接猜寫 migration；必須先核對 Supabase 現況與既有資料，再提出可審查 SQL。
+
+本次盤點只讀取 GitHub repository 內容，沒有連線或修改 Supabase 專案，也沒有執行資料庫查詢。
