@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isValidIsoDate, sanitizeUpstreamMessage } from "./validation.ts";
 
 // Supabase Edge Function: AI natural-language schedule parsing.
 // The OpenAI key is read only from server-side Supabase secrets.
@@ -149,10 +150,7 @@ Deno.serve(async (req) => {
     if (image && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 7_000_000)) {
       return json({ error: "圖片格式不支援或檔案太大，請使用 5MB 以下的 PNG、JPG 或 WebP 截圖。" }, 400);
     }
-    const todayDate = /^\d{4}-\d{2}-\d{2}$/.test(today)
-      ? new Date(today + "T00:00:00Z")
-      : null;
-    if (!todayDate || Number.isNaN(todayDate.getTime()) || todayDate.toISOString().slice(0, 10) !== today) {
+    if (!isValidIsoDate(today)) {
       return json({ error: "缺少有效的台灣當地日期，請重新整理後再試。" }, 400);
     }
     if (!venues.length) return json({ error: "目前沒有可用場次清單。" }, 400);
@@ -206,10 +204,7 @@ Deno.serve(async (req) => {
     if (!response.ok) {
       // Upstream error text is untrusted. Keep a short, single-line diagnostic
       // for the owner without forwarding arbitrarily large or control-rich data.
-      const upstreamMessage = payload?.error?.message;
-      const message = typeof upstreamMessage === "string"
-        ? upstreamMessage.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)
-        : "";
+      const message = sanitizeUpstreamMessage(payload?.error?.message);
       return json(
         { error: message || "OpenAI API 呼叫失敗，請稍後再試。" },
         response.status === 429 ? 429 : 502,
