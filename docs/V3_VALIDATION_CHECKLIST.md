@@ -302,3 +302,16 @@ Interpretation and limits:
 - PR #1 was rechecked as Open, Draft, and not merged; GitHub reports `mergeable=false`. Current compare result is `diverged`: feature branch is 180 commits ahead of `main` and 5 behind. The five main-only changes remain in `index.html`; no merge, rebase, cherry-pick, or overwrite was attempted.
 - No Supabase project, production data, deployment, or runtime secrets were accessed or modified during this check.
 - The previously recorded blockers remain: no repository-managed schema/migration baseline, no verified isolated Supabase test project, and no safe basis for implementing database-level slot uniqueness/capacity transactions. These require an authoritative schema export and isolated test environment; do not infer or apply a production migration from frontend assumptions.
+
+
+## GitHub Actions follow-up (2027-01-01, Run #101)
+
+- Verified branch commit: `9da2ef8b851d69726dc401494c0a125117200eee` (`docs: record V3 CI run 100 and current blockers`).
+- GitHub Actions push run #101 (run ID `53007774655`) completed with `success`: [Run #101](https://github.com/mosmos079/market-manager/actions/runs/53007774655).
+- Both jobs succeeded:
+  - `Check inline JavaScript syntax`: AI schedule commit-guard tests, `index.html` inline JavaScript syntax check, and frontend scan for server-only secret references.
+  - `Check Supabase Edge Function types`: Deno type-check of the AI schedule Edge Function and AI validation unit tests.
+- This is CI evidence for the exact commit above. It does not verify database schema/RLS, Supabase or Render deployment, live OpenAI API behavior, or mobile/desktop end-to-end synchronization.
+- The latest comparison observed during this run is `diverged`: `feature/ai-voice-scheduling` is 181 commits ahead of `main` and 5 behind. The five main-only changes remain concentrated in `index.html`; no merge, rebase, cherry-pick, or overwrite was attempted.
+- The previously recorded blockers remain: no repository-managed authoritative schema/migration baseline and no verified isolated Supabase test project. Database-level slot uniqueness/capacity protection and destructive CRUD/sync tests remain unsafe to implement or execute until those prerequisites exist.
+- No Supabase project, production data, deployment, or runtime secrets were accessed or modified during this run.
