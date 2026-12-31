@@ -342,3 +342,16 @@ Interpretation and limits:
 - The five main-only changes remain concentrated in `index.html`; the branch comparison also shows the existing V3 files and changes. Any reconciliation still requires a reviewed, file-level conflict plan.
 - The isolated Supabase test project and authoritative repository-managed schema/migration baseline remain unverified. Database-level slot uniqueness/capacity protection and destructive CRUD/sync tests remain blocked pending those prerequisites.
 - No Supabase project, production data, deployment, or runtime secrets were accessed or modified during this run.
+
+
+## GitHub Actions follow-up (2027-01-01, Run #104)
+
+- Verified GitHub Actions push run #104 (run ID: `53033010116`) completed with `success`: https://github.com/mosmos079/market-manager/actions/runs/53033010116
+- Both jobs succeeded:
+  - `Check inline JavaScript syntax`: AI schedule commit-guard tests, `index.html` inline JavaScript syntax check, and frontend server-only-secret reference scan.
+  - `Check Supabase Edge Function types`: AI schedule Edge Function Deno type-check and AI validation unit tests.
+- This records only the checks actually executed by Run #104. It does not establish Supabase schema/RLS correctness, Supabase or Render deployment, live OpenAI API behavior, or mobile/desktop end-to-end synchronization.
+- PR #1 was rechecked on 2027-01-01 and remains Open, Draft, and not merged. GitHub's PR search did not return a fresh mergeability value in this lookup; do not infer one.
+- The current compare result is `diverged`: `feature/ai-voice-scheduling` is 184 commits ahead of `main` and 5 behind. The five main-only changes remain concentrated in `index.html`; no merge, rebase, cherry-pick, or overwrite was attempted.
+- The authoritative repository-managed schema/migration baseline and verified isolated Supabase test project remain unavailable in the checked repository context. Database-level slot uniqueness/capacity safeguards and destructive CRUD/sync tests remain blocked until those prerequisites are supplied and reviewed.
+- No Supabase project, production data, deployment, or runtime secrets were accessed or modified during this run.
