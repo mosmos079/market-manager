@@ -289,6 +289,7 @@ function getUnsyncedLocalChangeReasons(){
 }
 function hasUnsyncedLocalChanges(){return getUnsyncedLocalChangeReasons().length>0;}
 async function loadCloudData(){
+ let authInvalid=false;
  const diagnosticEventAt=cloudLastRealtimeEventAt,diagnosticKind=cloudLastRealtimeKind,diagnosticStartedAt=Date.now();
  if(diagnosticEventAt){$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知至讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；讀取中…";}
  let discardLocalChanges=false;
@@ -306,7 +307,7 @@ async function loadCloudData(){
  const status=$("cloudSyncStatus");
  status.textContent="正在讀取雲端…";
  try{
-  const {data:{user},error:ue}=await sb.auth.getUser();if(ue||!user)throw ue||new Error("登入狀態失效");
+  const {data:{user},error:ue}=await sb.auth.getUser();if(ue||!user){authInvalid=true;throw ue||new Error("登入狀態失效")}
   const [{data:markets,error:me},{data:sessions,error:se},{data:bookings,error:be},{data:cloudRates,error:re}]=await Promise.all([
    sb.from("markets").select("id,name,sort_order,is_active").eq("is_active",true).order("sort_order"),
    sb.from("market_sessions").select("id,market_id,name,capacity,sort_order,is_active").eq("is_active",true).order("sort_order"),
@@ -381,7 +382,10 @@ async function loadCloudData(){
   if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待確認（保留本機、不自動上傳）";
   if(diagnosticEventAt){const finishedAt=Date.now();$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知→讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；雲端讀取 "+Math.max(0,finishedAt-diagnosticStartedAt)+" ms；總計 "+Math.max(0,finishedAt-diagnosticEventAt)+" ms。";cloudLastRealtimeEventAt=0;}
  }catch(err){
-  cloudReady=false;
+  // Keep an already-established cloud session alive after transient query/network
+  // failures so Realtime and the foreground fallback can retry automatically.
+  // Only an invalid authentication session should disable the cloud-ready state.
+  if(authInvalid)cloudReady=false;
   status.textContent="雲端讀取失敗："+(err.message||"請重新整理");
  }
 }
