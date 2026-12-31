@@ -1,4 +1,4 @@
-import { extractFirstJsonObject, isValidIsoDate, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
 
 Deno.test("isValidIsoDate accepts a real ISO calendar date", () => {
   if (!isValidIsoDate("2026-12-31")) throw new Error("Expected valid date to pass");
@@ -40,4 +40,37 @@ Deno.test("extractFirstJsonObject distinguishes missing, incomplete, and invalid
   if (extractFirstJsonObject("no object here").status !== "missing") throw new Error("Expected missing status");
   if (extractFirstJsonObject('{"entries":[').status !== "incomplete") throw new Error("Expected incomplete status");
   if (extractFirstJsonObject("{not-json}").status !== "invalid") throw new Error("Expected invalid status");
+});
+
+Deno.test("isValidSchedulePayload accepts a correctly shaped schedule draft", () => {
+  const value = {
+    entries: [{ date: "2026-12-31", venue: "奇岩", vendors: ["測試攤商"] }],
+    questions: [],
+    notes: ["待確認"],
+  };
+  if (!isValidSchedulePayload(value)) throw new Error("Expected valid schedule payload");
+});
+
+Deno.test("isValidSchedulePayload rejects malformed top-level and entry fields", () => {
+  const invalidValues: unknown[] = [
+    null,
+    [],
+    {},
+    { entries: [], questions: [], notes: "not-array" },
+    { entries: [], questions: [1], notes: [] },
+    { entries: [{ date: "2026-12-31", venue: "奇岩", vendors: ["A", 2] }], questions: [], notes: [] },
+    { entries: [null], questions: [], notes: [] },
+  ];
+  for (const value of invalidValues) {
+    if (isValidSchedulePayload(value)) throw new Error("Expected malformed payload to fail");
+  }
+});
+
+Deno.test("isValidSchedulePayload rejects more than 100 entries", () => {
+  const entries = Array.from({ length: 101 }, () => ({
+    date: "2026-12-31", venue: "奇岩", vendors: [],
+  }));
+  if (isValidSchedulePayload({ entries, questions: [], notes: [] })) {
+    throw new Error("Expected oversized entry list to fail");
+  }
 });
