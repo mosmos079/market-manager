@@ -89,3 +89,19 @@ export function hasValidScheduleEntries(
     })
   );
 }
+
+/**
+ * Resolve the optional venue allow-list from a request without silently
+ * discarding unknown names. Undefined means use the server's full allow-list;
+ * an explicitly supplied list must contain only known string values.
+ */
+export function resolveAllowedVenues(
+  value: unknown,
+  allowedVenues: readonly string[],
+): string[] | null {
+  if (value === undefined) return [...allowedVenues];
+  if (!Array.isArray(value) || !value.every((venue) =>
+    typeof venue === "string" && allowedVenues.includes(venue)
+  )) return null;
+  return [...value];
+}
