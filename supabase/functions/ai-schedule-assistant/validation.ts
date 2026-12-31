@@ -75,3 +75,17 @@ export function isValidSchedulePayload(value: unknown): value is {
       item.vendors.every((vendor) => typeof vendor === "string");
   });
 }
+
+export function hasValidScheduleEntries(
+  entries: Array<{ date: string; venue: string; vendors: string[] }>,
+  allowedVenues: readonly string[],
+): boolean {
+  return entries.every((entry) =>
+    (entry.date === "" || isValidIsoDate(entry.date)) &&
+    (entry.venue === "" || allowedVenues.includes(entry.venue)) &&
+    entry.vendors.every((vendor) => {
+      const trimmed = vendor.trim();
+      return trimmed.length > 0 && trimmed.length <= 80;
+    })
+  );
+}
