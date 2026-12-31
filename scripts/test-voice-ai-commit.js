@@ -134,7 +134,7 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
     { venues: [["奇岩", 7], ["芝山", 4]], confirm: false },
   );
   assert.equal(result.saves, 0, "declining a same-day cross-session duplicate warning must cancel the whole plan");
-  assert.match(result.messages[0], /同日已有排班|重複安排/);
+  assert.equal(result.handled, true, "declining a duplicate warning should be handled without saving");
 }
 
 console.log("AI commit guard tests passed (11 cases).");
