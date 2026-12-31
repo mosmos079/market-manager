@@ -252,3 +252,19 @@ order by b.booking_date, ms.name, b.slot_number;
 - Therefore, the inspected live schema cannot currently be reconstructed or compared against a repository-managed migration history from this branch. The user-provided live catalog results remain observations, not a reproducible schema baseline.
 - Do not create a guessed baseline migration from the live database description or apply a slot-uniqueness/capacity migration to production. First export the authoritative schema and policies from the intended Supabase project, decide how legacy `venue_id` / nullable `session_id` rows are handled, and establish a reviewed migration baseline in an isolated project.
 - This inventory check is documentation only; it made no Supabase changes and does not resolve the concurrent slot-allocation risk.
+
+## Live booking preflight results supplied by user (2026-12-31)
+
+The user ran all four read-only preflight queries in the intended `market-manager2` Supabase project and supplied these results:
+
+1. Duplicate occupied slots: query completed successfully and returned 0 rows.
+2. Slot numbers outside current session capacity: query completed successfully and returned 0 rows.
+3. Legacy bookings with null `session_id`: aggregate result was `null_session_booking_count = 0`, `with_legacy_venue_id = 0`, and `without_session_or_venue = 0`.
+4. Bookings referencing inactive sessions: query completed successfully and returned 0 rows.
+
+Interpretation and limits:
+- These results show no rows matching the four queried conditions at the time the queries were run. They are a useful clean-data preflight for planning safeguards.
+- They do not prove protection against concurrent inserts, because a read-only snapshot cannot establish a database uniqueness guarantee or transaction-safe capacity enforcement.
+- They do not replace inspection of all relevant triggers, functions, grants, RLS behavior, or a complete authoritative schema export.
+- No schema change, migration, deployment, or production-data write was performed as part of these checks.
+- A future migration still requires an isolated test database and a reviewed, reproducible schema baseline.
