@@ -27,7 +27,7 @@ function runCommit(entries, options = {}) {
     () => "",
     () => ({ value: "" }),
     () => {},
-    () => true,
+    () => options.confirm ?? true,
     (year, month, day) => {
       const date = new Date(year, month - 1, day, 12);
       if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
@@ -75,7 +75,6 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
   assert.equal(result.saves, 1, "a valid plan within remaining capacity should reach save");
 }
 
-
 {
   const result = runCommit(
     [{ date, venue: "奇岩", vendors: ["新攤商"] }],
@@ -97,4 +96,15 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
   assert.match(result.messages[0], /現有攤位編號有異常或重複/);
 }
 
-console.log("AI commit guard tests passed (7 cases).");
+{
+  const result = runCommit(
+    [{ date, venue: "奇岩", vendors: ["已排班攤商"] }],
+    {
+      data: [{ date, venue: "奇岩", slot: 1, vendor: "已排班攤商" }],
+      confirm: false,
+    },
+  );
+  assert.equal(result.saves, 0, "declining the same-day duplicate warning must cancel the write");
+}
+
+console.log("AI commit guard tests passed (8 cases).");
