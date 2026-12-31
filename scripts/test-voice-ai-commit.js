@@ -107,4 +107,34 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
   assert.equal(result.saves, 0, "declining the same-day duplicate warning must cancel the write");
 }
 
-console.log("AI commit guard tests passed (8 cases).");
+
+
+{
+  const result = runCommit(
+    [{ date, venue: "奇岩", vendors: ["甲攤", "甲攤"] }],
+  );
+  assert.equal(result.saves, 0, "case-insensitive duplicate names in one session must not save");
+  assert.match(result.messages[0], /資料不完整或格式不正確/);
+}
+
+{
+  const result = runCommit(
+    [{ date, venue: "奇岩", vendors: ["x".repeat(81)] }],
+  );
+  assert.equal(result.saves, 0, "vendor names over the 80-character limit must not save");
+  assert.match(result.messages[0], /資料不完整或格式不正確/);
+}
+
+{
+  const result = runCommit(
+    [
+      { date, venue: "奇岩", vendors: ["同日攤商"] },
+      { date, venue: "芝山", vendors: ["同日攤商"] },
+    ],
+    { venues: [["奇岩", 7], ["芝山", 4]], confirm: false },
+  );
+  assert.equal(result.saves, 0, "declining a same-day cross-session duplicate warning must cancel the whole plan");
+  assert.match(result.messages[0], /同日已有排班|重複安排/);
+}
+
+console.log("AI commit guard tests passed (11 cases).");
