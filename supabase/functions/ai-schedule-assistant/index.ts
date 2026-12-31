@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { extractFirstJsonObject, hasValidScheduleEntries, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, hasValidScheduleEntries, isValidIsoDate, isValidSchedulePayload, resolveAllowedVenues, sanitizeUpstreamMessage } from "./validation.ts";
 
 // Supabase Edge Function: AI natural-language schedule parsing.
 // The OpenAI key is read only from server-side Supabase secrets.
@@ -140,9 +140,10 @@ Deno.serve(async (req) => {
     const transcript = (body.transcript ?? "").trim();
     const image = typeof body.image === "string" ? body.image : "";
     const today = body.today;
-    const venues = Array.isArray(body.venues)
-      ? body.venues.filter((venue: string) => allowedVenues.includes(venue))
-      : allowedVenues;
+    const venues = resolveAllowedVenues(body.venues, allowedVenues);
+    if (venues === null) {
+      return json({ error: "場次清單包含未知或格式錯誤的項目，請重新整理後再試。" }, 400);
+    }
 
     if ((!transcript && !image) || transcript.length > 1200) {
       return json({ error: "請輸入排班內容或上傳排班截圖（文字最多 1200 字）。" }, 400);
