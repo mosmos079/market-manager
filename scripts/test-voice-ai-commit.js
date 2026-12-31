@@ -14,7 +14,7 @@ function runCommit(entries, options = {}) {
   const venues = options.venues ?? [["奇岩", 7]];
   const commit = new Function(
     "voiceAIEntries", "location", "voiceStatus", "V", "data",
-    "fee", "save", "monday", "$", "draw", "confirm",
+    "fee", "save", "monday", "$", "draw", "confirm", "voiceIsoDate", "iso",
     `return (${source});`,
   )(
     entries,
