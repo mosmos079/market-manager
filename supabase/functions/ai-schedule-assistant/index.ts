@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { extractFirstJsonObject, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, hasValidScheduleEntries, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
 
 // Supabase Edge Function: AI natural-language schedule parsing.
 // The OpenAI key is read only from server-side Supabase secrets.
@@ -236,6 +236,9 @@ Deno.serve(async (req) => {
     const parsed: any = extraction.value;
     if (!isValidSchedulePayload(parsed)) {
       return json({ error: "AI 回傳資料格式不正確，請重新辨識或分批輸入。" }, 502);
+    }
+    if (!hasValidScheduleEntries(parsed.entries, venues)) {
+      return json({ error: "AI 回傳的日期、場次或攤商資料不正確，請重新辨識或確認內容。" }, 502);
     }
     const cleanEntries = parsed.entries.map((entry: any) => {
       const venue = venues.includes(entry.venue) ? entry.venue : "";
