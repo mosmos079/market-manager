@@ -30,9 +30,8 @@ function runCommit(entries, options = {}) {
     () => true,
     (year, month, day) => {
       const date = new Date(year, month - 1, day, 12);
-      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
-        ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-")
-        : null;
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+      return [year, String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
     },
     (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"),
   );
