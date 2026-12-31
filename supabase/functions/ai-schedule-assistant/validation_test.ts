@@ -100,3 +100,41 @@ Deno.test("hasValidScheduleEntries rejects impossible dates and unknown venues",
     }
   }
 });
+
+
+Deno.test("isValidSchedulePayload rejects missing required arrays and non-string notes", () => {
+  const invalidValues: unknown[] = [
+    { entries: [], questions: [] },
+    { entries: [], notes: [] },
+    { entries: [], questions: [], notes: [null] },
+    { entries: [{ date: "2026-12-31", venue: "奇岩", vendors: "甲攤" }], questions: [], notes: [] },
+    { entries: [{ date: "2026-12-31", venue: "奇岩", vendors: [] }], questions: "請確認", notes: [] },
+  ];
+  for (const value of invalidValues) {
+    if (isValidSchedulePayload(value)) {
+      throw new Error("Expected missing or incorrectly typed required fields to fail");
+    }
+  }
+});
+
+Deno.test("hasValidScheduleEntries accepts vendor names up to 80 characters", () => {
+  const entries = [{
+    date: "2026-12-31",
+    venue: "奇岩",
+    vendors: ["x".repeat(80)],
+  }];
+  if (!hasValidScheduleEntries(entries, ["奇岩"])) {
+    throw new Error("Expected an 80-character vendor name to pass");
+  }
+});
+
+Deno.test("hasValidScheduleEntries accepts an empty vendor list only for unresolved entries", () => {
+  const unresolved = [{ date: "", venue: "", vendors: [] }];
+  if (!hasValidScheduleEntries(unresolved, ["奇岩"])) {
+    throw new Error("Expected intentionally unresolved entry to pass");
+  }
+  const resolved = [{ date: "2026-12-31", venue: "奇岩", vendors: [] }];
+  if (!hasValidScheduleEntries(resolved, ["奇岩"])) {
+    throw new Error("Empty vendor list is currently structurally accepted for resolved entries");
+  }
+});
