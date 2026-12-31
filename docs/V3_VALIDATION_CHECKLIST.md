@@ -60,6 +60,12 @@
 | AI-06 | 台灣參考日期有效性 | 缺少日期、格式錯誤或不存在的日期（例如 2026-02-31）皆回傳 HTTP 400；有效日期可正常進入 AI 解析 |
 | AI-07 | AI 請求本文大小與 JSON 型態 | 超過 8 MiB 的本文（含未提供或不可信 Content-Length 的串流本文）回傳 HTTP 413；無本文、無效 UTF-8／JSON 或非物件 JSON 回傳 HTTP 400；8 MiB 以下有效物件可進入既有欄位驗證 |
 | AI-08 | Content-Length 數字格式 | 僅由十進位數字組成的 Content-Length 才進行大小預檢；大於 8 MiB 回傳 HTTP 413；缺漏或非數字標頭不得繞過實際串流大小檢查 |
+| AI-09 | AI 回傳結構防護 | entries 超過 100 筆、entry 不是物件、date／venue 不是字串、vendors 不是字串陣列，或 questions／notes 不是字串陣列時，Edge Function 回傳 HTTP 502；有效結構才進入既有日期、場次及攤商清理流程 |
+| AI-10 | 前端 AI 回傳防護 | 前端收到 null／陣列 entry、錯誤欄位型態、非字串 vendors／questions／notes 或超過 100 筆 entries 時，停止預覽並顯示格式錯誤；不得因存取錯誤欄位而發生未捕捉例外 |
+| AI-11 | 前端 AI 預覽語法檢查 | AI 預覽的 `validRaw` 過濾器只保留單一、完整的日期／場次／攤商驗證表達式；整份 `index.html` inline JavaScript 必須通過 Node.js `--check`，不得出現重複殘留的條件片段或語法錯誤 |
+| AI-12 | 上游 AI 非 JSON 回應 | OpenAI 端點回傳 HTML、空本文或其他無法解析的 JSON 回應時，Edge Function 回傳 HTTP 502 與一般錯誤訊息；不得把 JSON parse exception 當成未分類 HTTP 500，也不得將上游原始 HTML 回傳前端 |
+| AI-13 | 上游錯誤訊息邊界 | OpenAI 錯誤本文的 message 不是字串、只有空白、含控制字元或超過 300 字元時，前端只收到清理後且不超過 300 字元的單行訊息；HTTP 429 維持 429，其他上游錯誤回傳 502 |
+| AI-14 | AI 請求欄位型態 | transcript／today 必須是字串；image 僅可缺省、null 或字串；venues 若提供必須是字串陣列。欄位型態錯誤回傳 HTTP 400，不得將物件或數字靜默轉成字串，也不得把格式錯誤的 venues 陣列當成預設場次清單。 |
 
 ## 執行原則
 
@@ -67,12 +73,3 @@
 - 未取得可核對的 schema、RLS 與 trigger 定義前，不建立猜測性的 migration，也不宣稱資料庫安全驗收通過。
 - 未完成手機與電腦實測前，不把 PR 標記為 Ready，也不合併到 `main`。
 - 正式資料、正式部署與不可逆資料操作需另行確認。
-
-| AI-09 | AI 回傳結構防護 | entries 超過 100 筆、entry 不是物件、date／venue 不是字串、vendors 不是字串陣列，或 questions／notes 不是字串陣列時，Edge Function 回傳 HTTP 502；有效結構才進入既有日期、場次及攤商清理流程 |
-| AI-10 | 前端 AI 回傳防護 | 前端收到 null／陣列 entry、錯誤欄位型態、非字串 vendors／questions／notes 或超過 100 筆 entries 時，停止預覽並顯示格式錯誤；不得因存取錯誤欄位而發生未捕捉例外 |
-
-| AI-11 | 前端 AI 預覽語法檢查 | AI 預覽的 `validRaw` 過濾器只保留單一、完整的日期／場次／攤商驗證表達式；整份 `index.html` inline JavaScript 必須通過 Node.js `--check`，不得出現重複殘留的條件片段或語法錯誤 |
-| AI-12 | 上游 AI 非 JSON 回應 | OpenAI 端點回傳 HTML、空本文或其他無法解析的 JSON 回應時，Edge Function 回傳 HTTP 502 與一般錯誤訊息；不得把 JSON parse exception 當成未分類 HTTP 500，也不得將上游原始 HTML 回傳前端 |
-| AI-13 | 上游錯誤訊息邊界 | OpenAI 錯誤本文的 message 不是字串、只有空白、含控制字元或超過 300 字元時，前端只收到清理後且不超過 300 字元的單行訊息；HTTP 429 維持 429，其他上游錯誤回傳 502 |
-
-| AI-14 | AI 請求欄位型態 | transcript／today 必須是字串；image 僅可缺省、null 或字串；venues 若提供必須是字串陣列。欄位型態錯誤回傳 HTTP 400，不得將物件或數字靜默轉成字串，也不得把格式錯誤的 venues 陣列當成預設場次清單。 |
