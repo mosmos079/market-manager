@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isValidIsoDate, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, isValidIsoDate, sanitizeUpstreamMessage } from "./validation.ts";
 
 // Supabase Edge Function: AI natural-language schedule parsing.
 // The OpenAI key is read only from server-side Supabase secrets.
@@ -223,34 +223,17 @@ Deno.serve(async (req) => {
 
     // Be defensive: accept a single JSON object even if the provider adds
     // whitespace or a trailing explanation outside the structured response.
-    const start = content.indexOf("{");
-    if (start < 0) return json({ error: "AI 回傳格式不正確，請再試一次。" }, 502);
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    let end = -1;
-    for (let i = start; i < content.length; i++) {
-      const ch = content[i];
-      if (inString) {
-        if (escaped) escaped = false;
-        else if (ch === "\\") escaped = true;
-        else if (ch === '"') inString = false;
-        continue;
-      }
-      if (ch === '"') inString = true;
-      else if (ch === "{") depth++;
-      else if (ch === "}") {
-        depth--;
-        if (depth === 0) { end = i + 1; break; }
-      }
+    const extraction = extractFirstJsonObject(content);
+    if (extraction.status === "missing") {
+      return json({ error: "AI 回傳格式不正確，請再試一次。" }, 502);
     }
-    if (end < 0) return json({ error: "AI 回傳的 JSON 不完整，請再試一次。" }, 502);
-    let parsed: any;
-    try {
-      parsed = JSON.parse(content.slice(start, end));
-    } catch {
+    if (extraction.status === "incomplete") {
+      return json({ error: "AI 回傳的 JSON 不完整，請再試一次。" }, 502);
+    }
+    if (extraction.status === "invalid") {
       return json({ error: "AI 回傳格式無法解析，請再試一次。" }, 502);
     }
+    const parsed: any = extraction.value;
     if (!parsed || !Array.isArray(parsed.entries)) {
       return json({ error: "AI 回傳資料缺少排班清單，請再試一次。" }, 502);
     }
