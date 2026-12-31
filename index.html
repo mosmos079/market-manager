@@ -293,13 +293,15 @@ async function loadCloudData(){
  // Snapshot the last verified state: reconciliation below updates several shared
  // maps before all remote rows have been validated. Restore them if a refresh fails.
  const previousCloudState=cloudReady?{
-  sessions:cloudSessionsByVenue,
-  knownIds:cloudKnownBookingIds,
-  bookingSlots:cloudBookingSlots,
-  rateIds:cloudRateIdsBySession,
-  bookingBaseline:cloudBookingBaseline,
-  rateBaseline:cloudRateBaseline,
-  unverifiedIds:cloudUnverifiedLocalBookingIds
+  // Clone mutable collections: cloudBookingSlots is updated in place below,
+  // so retaining its reference would not preserve the last verified snapshot.
+  sessions:new Map(cloudSessionsByVenue),
+  knownIds:new Set(cloudKnownBookingIds),
+  bookingSlots:new Map(cloudBookingSlots),
+  rateIds:new Map(cloudRateIdsBySession),
+  bookingBaseline:new Map(cloudBookingBaseline),
+  rateBaseline:new Map(cloudRateBaseline),
+  unverifiedIds:new Set(cloudUnverifiedLocalBookingIds)
  }:null;
  const diagnosticEventAt=cloudLastRealtimeEventAt,diagnosticKind=cloudLastRealtimeKind,diagnosticStartedAt=Date.now();
  if(diagnosticEventAt){$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知至讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；讀取中…";}
