@@ -75,4 +75,26 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
   assert.equal(result.saves, 1, "a valid plan within remaining capacity should reach save");
 }
 
-console.log("AI commit guard tests passed (5 cases).");
+
+{
+  const result = runCommit(
+    [{ date, venue: "奇岩", vendors: ["新攤商"] }],
+    { data: [{ date, venue: "奇岩", slot: 8, vendor: "異常既有攤商" }] },
+  );
+  assert.equal(result.saves, 0, "existing slots outside venue capacity must block the whole plan");
+  assert.match(result.messages[0], /現有攤位編號有異常或重複/);
+}
+
+{
+  const result = runCommit(
+    [{ date, venue: "奇岩", vendors: ["新攤商"] }],
+    { data: [
+      { date, venue: "奇岩", slot: 2, vendor: "既有攤商甲" },
+      { date, venue: "奇岩", slot: 2, vendor: "既有攤商乙" },
+    ] },
+  );
+  assert.equal(result.saves, 0, "duplicate existing slots must block the whole plan");
+  assert.match(result.messages[0], /現有攤位編號有異常或重複/);
+}
+
+console.log("AI commit guard tests passed (7 cases).");
