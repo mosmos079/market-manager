@@ -74,3 +74,29 @@ Deno.test("isValidSchedulePayload rejects more than 100 entries", () => {
     throw new Error("Expected oversized entry list to fail");
   }
 });
+
+Deno.test("hasValidScheduleEntries accepts valid and intentionally unresolved draft fields", () => {
+  const venues = ["奇岩", "唭哩岸早餐"];
+  const entries = [
+    { date: "2026-12-31", venue: "奇岩", vendors: ["測試攤商"] },
+    { date: "", venue: "", vendors: [] },
+  ];
+  if (!hasValidScheduleEntries(entries, venues)) {
+    throw new Error("Expected valid or unresolved draft entries to pass");
+  }
+});
+
+Deno.test("hasValidScheduleEntries rejects impossible dates and unknown venues", () => {
+  const venues = ["奇岩", "唭哩岸早餐"];
+  const invalid = [
+    [{ date: "2026-02-31", venue: "奇岩", vendors: ["A"] }],
+    [{ date: "2026-12-31", venue: "唭哩岸", vendors: ["A"] }],
+    [{ date: "2026-12-31", venue: "奇岩", vendors: ["  "] }],
+    [{ date: "2026-12-31", venue: "奇岩", vendors: ["x".repeat(81)] }],
+  ];
+  for (const entries of invalid) {
+    if (hasValidScheduleEntries(entries, venues)) {
+      throw new Error("Expected invalid schedule entry to fail");
+    }
+  }
+});
