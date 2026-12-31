@@ -1690,7 +1690,7 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
      const part=k=>parts.find(x=>x.type===k)?.value||"";
      const today=part("year")+"-"+part("month")+"-"+part("day");
      const readImage=file?new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("圖片讀取失敗，請重新選擇。"));reader.readAsDataURL(file)}):Promise.resolve(null);
-     readImage.then(image=>{status("AI 正在辨識日期、場次及攤商…");return client.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"],image}})}).then(({data,error})=>{
+     readImage.then(image=>{status("AI 正在辨識日期、場次及攤商…");return client.functions.invoke("ai-schedule-assistant",{body:{transcript:raw,today,venues:["奇岩","唭哩岸早餐","唭哩岸晚餐","芝山","天母午餐","天母晚餐","東新","直敬"],image}})}).then(({data,error})=>{
       if(error)throw error;if(data?.error)throw new Error(data.error);
       const entries=Array.isArray(data?.entries)?data.entries:[];
       const escText=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1704,7 +1704,7 @@ window.addEventListener("online",()=>{if(cloudReady){$("cloudSyncStatus").textCo
     const raw=byId("voiceScheduleText")?.value||"";
     const parse=window.__marketVoiceParseCommand,render=window.__marketVoiceRenderPreview;
     if(typeof parse==="function"&&typeof render==="function"){render(parse(raw));return}
-    const V=["奇岩","唭哩岸早餐","唭哩岸晚餐","唭哩岸","芝山","天母午餐","天母晚餐","東新","直敬"];
+    const V=["奇岩","唭哩岸早餐","唭哩岸晚餐","芝山","天母午餐","天母晚餐","東新","直敬"];
     const base=new Date();base.setHours(12,0,0,0);
     const isoDate=(y,m,d)=>{const x=new Date(y,m-1,d,12);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x.getFullYear()+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"):null};
     let m=raw.match(/(20\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/),date=null;
