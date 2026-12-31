@@ -49,3 +49,29 @@ export function extractFirstJsonObject(value: unknown): JsonObjectExtraction {
   }
   return { status: "incomplete" };
 }
+
+export function isValidSchedulePayload(value: unknown): value is {
+  entries: Array<{ date: string; venue: string; vendors: string[] }>;
+  questions: string[];
+  notes: string[];
+} {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const payload = value as Record<string, unknown>;
+  if (
+    !Array.isArray(payload.entries) ||
+    payload.entries.length > 100 ||
+    !Array.isArray(payload.questions) ||
+    !Array.isArray(payload.notes) ||
+    !payload.questions.every((item) => typeof item === "string") ||
+    !payload.notes.every((item) => typeof item === "string")
+  ) return false;
+
+  return payload.entries.every((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+    const item = entry as Record<string, unknown>;
+    return typeof item.date === "string" &&
+      typeof item.venue === "string" &&
+      Array.isArray(item.vendors) &&
+      item.vendors.every((vendor) => typeof vendor === "string");
+  });
+}
