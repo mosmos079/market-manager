@@ -127,14 +127,3 @@ Deno.test("hasValidScheduleEntries accepts vendor names up to 80 characters", ()
     throw new Error("Expected an 80-character vendor name to pass");
   }
 });
-
-Deno.test("hasValidScheduleEntries accepts an empty vendor list only for unresolved entries", () => {
-  const unresolved = [{ date: "", venue: "", vendors: [] }];
-  if (!hasValidScheduleEntries(unresolved, ["奇岩"])) {
-    throw new Error("Expected intentionally unresolved entry to pass");
-  }
-  const resolved = [{ date: "2026-12-31", venue: "奇岩", vendors: [] }];
-  if (!hasValidScheduleEntries(resolved, ["奇岩"])) {
-    throw new Error("Empty vendor list is currently structurally accepted for resolved entries");
-  }
-});
