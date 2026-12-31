@@ -1463,8 +1463,13 @@ function voiceAICommit(){
  const plan=voiceAIEntries,additions=[],warnings=[],plannedVendorKeys=new Set();
  // Revalidate the final in-memory draft at the write boundary. UI disabled states
  // are convenience only and can be bypassed by stale events or direct invocation.
+ const seenSessionKeys=new Set();
  const validPlan=Array.isArray(plan)&&plan.length>0&&plan.every(entry=>{
-  if(!entry||typeof entry!=="object"||typeof entry.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)||!voiceIsoDate(...entry.date.split("-").map(Number))||!V.some(v=>v[0]===entry.venue)||!Array.isArray(entry.vendors)||entry.vendors.length===0)return false;
+  if(!entry||typeof entry!=="object"||typeof entry.date!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date)||!voiceIsoDate(...entry.date.split("-").map(Number))||!V.some(v=>v[0]===entry.venue)||!Array.isArray(entry.vendors)||entry.vendors.length===0)return false;
+  // Duplicate date/venue blocks would restart slot allocation and risk duplicate slots.
+  const sessionKey=entry.date+"|"+entry.venue;
+  if(seenSessionKeys.has(sessionKey))return false;
+  seenSessionKeys.add(sessionKey);
   const names=entry.vendors.map(name=>typeof name==="string"?name.trim():"");
   return names.every(name=>name.length>0&&name.length<=80)&&new Set(names.map(name=>name.toLocaleLowerCase())).size===names.length;
  });
