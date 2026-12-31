@@ -140,4 +140,18 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
   assert.match(result.confirmations[0], /本次辨識結果重複/);
 }
 
-console.log("AI commit guard tests passed (11 cases).");
+{
+  const result = runCommit(
+    [
+      { date, venue: "奇岩", vendors: ["同日攤商"] },
+      { date, venue: "芝山", vendors: ["同日攤商"] },
+    ],
+    { venues: [["奇岩", 7], ["芝山", 4]], confirm: true },
+  );
+  assert.equal(result.handled, true, "accepting a same-day cross-session duplicate warning should continue");
+  assert.equal(result.confirmations.length, 1, "accepted cross-session duplicates must still show a warning");
+  assert.match(result.confirmations[0], /本次辨識結果重複/);
+  assert.equal(result.saves, 1, "accepting the warning should save the complete plan once");
+}
+
+console.log("AI commit guard tests passed (12 cases).");
