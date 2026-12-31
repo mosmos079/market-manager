@@ -125,11 +125,22 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return json({ error: "請求內容格式不正確，請重新整理後再試。" }, 400);
     }
-    const transcript = String(body?.transcript ?? "").trim();
-    const image = typeof body?.image === "string" ? body.image : "";
-    const today = String(body?.today ?? "");
-    const venues = Array.isArray(body?.venues)
-      ? body.venues.map((v: unknown) => String(v)).filter((v: string) => allowedVenues.includes(v))
+    // Validate optional request fields before coercion. Silently stringifying
+    // objects or dropping malformed venue entries can hide client bugs.
+    if (
+      (body.transcript !== undefined && typeof body.transcript !== "string") ||
+      (body.image !== undefined && body.image !== null && typeof body.image !== "string") ||
+      typeof body.today !== "string" ||
+      (body.venues !== undefined &&
+        (!Array.isArray(body.venues) || !body.venues.every((venue: unknown) => typeof venue === "string")))
+    ) {
+      return json({ error: "請求欄位格式不正確，請重新整理後再試。" }, 400);
+    }
+    const transcript = (body.transcript ?? "").trim();
+    const image = typeof body.image === "string" ? body.image : "";
+    const today = body.today;
+    const venues = Array.isArray(body.venues)
+      ? body.venues.filter((venue: string) => allowedVenues.includes(venue))
       : allowedVenues;
 
     if ((!transcript && !image) || transcript.length > 1200) {
