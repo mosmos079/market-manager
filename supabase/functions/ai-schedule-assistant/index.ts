@@ -294,6 +294,9 @@ Deno.serve(async (req) => {
     const notes = parsed.notes.slice(0, 8);
     return json({ entries: cleanEntries, questions, notes });
   } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "AI 排班處理失敗。" }, 500);
+    // Do not expose database, provider, or runtime exception details to clients.
+    // Keep diagnostics in the server-side function logs only.
+    console.error("[ai-schedule-assistant] Unhandled request failure", error);
+    return json({ error: "AI 排班暫時無法處理，請稍後再試。" }, 500);
   }
 });
