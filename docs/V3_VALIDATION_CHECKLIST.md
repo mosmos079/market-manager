@@ -19,6 +19,15 @@
 - `supabase/config.toml` 設定 `verify_jwt = true`。
 - AI 回傳的是草稿；前端檢查後仍由使用者確認才寫入。
 
+## 最近一次 GitHub Actions 驗證紀錄（2026-12-31）
+
+- 受測提交：`7a2397c557ba23464d0783e5fddcb78cf307c63f`
+- Workflow run：`52931803625`（Run #65）
+- 結果：兩個 job 均為 `success`。
+  - `Check Supabase Edge Function types`：Deno Edge Function 型別檢查及 `validation_test.ts` 單元測試步驟通過。
+  - `Check inline JavaScript syntax`：AI schedule commit guard 測試及 `index.html` inline JavaScript 語法檢查通過。
+- 此紀錄僅代表該提交在 GitHub Actions 執行的自動檢查成功；不代表 Supabase schema／RLS、部署、AI API 或手機／電腦端到端驗收完成。
+
 ## 阻擋正式驗收的缺口
 
 1. **本分支未追蹤 Supabase migrations／schema SQL。** 目前 `supabase/` 僅看到 `config.toml` 與 Edge Function。無法單靠此分支核對資料表定義、RLS policies、booking version trigger、唯一性約束或 Realtime publication。
