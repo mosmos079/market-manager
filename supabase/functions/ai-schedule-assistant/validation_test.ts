@@ -1,4 +1,4 @@
-import { extractFirstJsonObject, hasValidScheduleEntries, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, hasValidScheduleEntries, isValidIsoDate, isValidSchedulePayload, resolveAllowedVenues, sanitizeUpstreamMessage } from "./validation.ts";
 
 Deno.test("isValidIsoDate accepts a real ISO calendar date", () => {
   if (!isValidIsoDate("2026-12-31")) throw new Error("Expected valid date to pass");
@@ -149,5 +149,41 @@ Deno.test("extractFirstJsonObject handles nested values and escaped string conte
   if (result.status !== "ok") throw new Error("Expected nested JSON object to parse");
   if (JSON.stringify(result.value) !== encoded) {
     throw new Error("Parsed nested JSON did not preserve escaped string content");
+  }
+});
+
+Deno.test("resolveAllowedVenues defaults only when omitted", () => {
+  const allowed = ["奇岩", "唭哩岸早餐"];
+  const result = resolveAllowedVenues(undefined, allowed);
+  if (!result || result.length !== 2 || result[0] !== "奇岩" || result[1] !== "唭哩岸早餐") {
+    throw new Error("Omitted venues should resolve to a copy of the server allow-list");
+  }
+  result.pop();
+  if (allowed.length !== 2) throw new Error("Resolved venues must not mutate the server allow-list");
+});
+
+Deno.test("resolveAllowedVenues accepts a valid explicit subset and empty list", () => {
+  const allowed = ["奇岩", "唭哩岸早餐"];
+  const subset = resolveAllowedVenues(["奇岩"], allowed);
+  if (!subset || subset.length !== 1 || subset[0] !== "奇岩") {
+    throw new Error("Expected valid explicit venue subset to pass");
+  }
+  const empty = resolveAllowedVenues([], allowed);
+  if (!empty || empty.length !== 0) throw new Error("Expected an explicit empty list to remain empty");
+});
+
+Deno.test("resolveAllowedVenues rejects unknown or malformed entries instead of dropping them", () => {
+  const allowed = ["奇岩", "唭哩岸早餐"];
+  const invalid: unknown[] = [
+    ["奇岩", "不存在的場次"],
+    ["奇岩", 123],
+    "奇岩",
+    null,
+    {},
+  ];
+  for (const value of invalid) {
+    if (resolveAllowedVenues(value, allowed) !== null) {
+      throw new Error("Expected invalid explicit venue list to be rejected");
+    }
   }
 });
