@@ -21,12 +21,12 @@
 
 ## 最近一次 GitHub Actions 驗證紀錄（2026-12-31）
 
-- 最新受測提交：`492a82bd80599e31c67b554bfd7453e2dc2b21f7`
-- Workflow run：`52952645290`（Run #69）
+- 最新受測提交：`62ec2e1c9d27a477b3e4ad78ed2e599949755c85`
+- Workflow run：`52954775919`（Run #70）
 - 結果：兩個 job 均為 `success`。
   - `Check Supabase Edge Function types`：Deno Edge Function 型別檢查及 `validation_test.ts` 單元測試步驟通過。
   - `Check inline JavaScript syntax`：AI schedule commit guard 測試、`index.html` inline JavaScript 語法檢查，以及前端 server-only secret references 檢查通過。
-- Run #69 是針對上述最新提交的 push workflow；此紀錄僅代表 GitHub Actions 自動檢查成功，不代表 Supabase schema／RLS、部署、AI API 實際串接或手機／電腦端到端驗收完成。
+- Run #70 是針對上述最新文件提交的 push workflow；此紀錄僅代表 GitHub Actions 自動檢查成功，不代表 Supabase schema／RLS、部署、AI API 實際串接或手機／電腦端到端驗收完成。
 
 ## 阻擋正式驗收的缺口
 
@@ -102,7 +102,7 @@
 
 檢查結果：V3 分支目前的 `index.html` 已包含上述排序行為，並另有 pointer capture、失去 pointer capture／視窗失焦清理，以及雲端排序步驟失敗時停止後續舊索引操作的保護。因此這 5 筆 main 提交的主要功能已有對應實作，不應直接 cherry-pick 或以整檔覆蓋方式帶入，避免重複或破壞 V3 同步修改。
 
-分支關係：截至 2026-12-31 最新檢查，main HEAD 為 `53a7fc5698693743154181c97d88fc27c09b6af2`，V3 分支 HEAD 為 `492a82bd80599e31c67b554bfd7453e2dc2b21f7`；共同祖先為 `db7afef1af7573f3886a1f4f917e5a88a1ebe6b8`。V3 分支領先 149 筆、落後 5 筆，GitHub compare 狀態為 `diverged`，PR #1 仍為 Draft 且 GitHub 回報 `mergeable=false`。由於兩邊都修改 `index.html`，目前不執行 merge、rebase 或強制更新；應先在隔離副本逐段整合並通過檢查，再考慮更新 PR。
+分支關係：截至 2026-12-31 最新檢查，main HEAD 為 `53a7fc5698693743154181c97d88fc27c09b6af2`，V3 分支 HEAD 為 `62ec2e1c9d27a477b3e4ad78ed2e599949755c85`；共同祖先為 `db7afef1af7573f3886a1f4f917e5a88a1ebe6b8`。V3 分支領先 150 筆、落後 5 筆，GitHub compare 狀態為 `diverged`，PR #1 仍為 Draft 且 GitHub 回報 `mergeable=false`。由於兩邊都修改 `index.html`，目前不執行 merge、rebase 或強制更新；應先在隔離副本逐段整合並通過檢查，再考慮更新 PR。
 
 以上是 GitHub 原始碼比對結果，不代表拖曳排序已完成真機觸控、雲端衝突或雙裝置端到端驗收；相關案例仍依本清單逐項執行。
 
