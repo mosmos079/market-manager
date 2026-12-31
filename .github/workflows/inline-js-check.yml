@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Test AI schedule commit guards
+        run: node scripts/test-voice-ai-commit.js
+
       - name: Check inline scripts in index.html
         shell: bash
         run: |
