@@ -138,3 +138,36 @@
 `docs/PHASE1_PLAN.md` 的初始資料表草案仍以 `venues` 作為市集／場次模型；目前 V3 前端實際使用的是 `markets` + `market_sessions`。在撰寫正式 migration 前，應先統一資料模型文件與實際程式契約，避免建立出前端無法使用的 `venues` schema。不得依本清單直接猜寫 migration；必須先核對 Supabase 現況與既有資料，再提出可審查 SQL。
 
 本次盤點只讀取 GitHub repository 內容，沒有連線或修改 Supabase 專案，也沒有執行資料庫查詢。
+
+## Supabase live-schema inspection notes (user-provided query results, 2026-12-31)
+
+The following observations are based on read-only SQL query output supplied from the user's `market-manager2` Supabase project. They describe the inspected project's current catalog results; they are not repository-managed migrations and must be rechecked against the intended target environment before any schema change.
+
+### Confirmed catalog observations
+
+- The inspected public schema contains the tables `audit_logs`, `bookings`, `market_sessions`, `markets`, `payments`, `profiles`, `rates`, `vendors`, and `venues`; the supplied column query returned 73 rows.
+- RLS is enabled on all nine listed tables.
+- Supplied policies are scoped to `authenticated`: most business tables use `is_active_admin()`; `profiles` has owner management and self/owner read policies. Policy definitions alone do not prove effective access behavior; role tests remain required.
+- `is_active_admin()` checks the authenticated user's profile is active and role is `owner` or `manager`. `is_owner()` checks active role `owner`. Both supplied definitions are SQL `STABLE SECURITY DEFINER` functions with an empty `search_path`.
+- `bookings` has a BEFORE UPDATE trigger `booking_version_trigger` calling `bump_booking_version()`; the supplied function sets `NEW.version = OLD.version + 1`.
+- `bookings` has BEFORE INSERT and BEFORE UPDATE triggers calling `guard_active_booking_session()`; the supplied function returns early when `NEW.session_id IS NULL`, otherwise locks the referenced session row and rejects missing or inactive sessions.
+- `set_updated_at` updates `updated_at` on booking updates.
+- The supplied catalog constraints show a booking FK to `market_sessions` with `ON DELETE RESTRICT`, but no unique constraint on booking session/date/slot and no capacity-range check on `bookings.slot_number`.
+- The supplied index list shows ordinary (non-unique) indexes on `bookings(session_id, booking_date)`, `bookings(booking_date)`, and related lookup fields. No unique booking index on `(session_id, booking_date, slot_number)` was present in that result.
+- `rates` has a partial unique index on `session_id` where it is not null, while legacy `venue_id` uniqueness and foreign keys remain. This indicates both session-based and legacy venue-based relationships remain in the inspected schema.
+
+### Safety implications and unresolved questions
+
+- Frontend code reads existing slots before allocating new ones, but this pre-read is not an atomic database guarantee. Two clients can race between read and insert. Without a database-enforced unique constraint or transactional allocation mechanism, duplicate slot allocation remains a possible concurrency risk.
+- The current catalog output does not establish whether a trigger or RPC elsewhere enforces `slot_number <= market_sessions.capacity`. This must be checked before concluding that capacity is unprotected.
+- Because `bookings.session_id` is nullable and the guard function explicitly allows null, legacy venue-based rows can bypass the active-session guard. Confirm whether legacy rows are still intentionally supported before changing nullability or the trigger.
+- Do not add a unique index or capacity trigger directly to the live project based only on these observations. First inspect existing data for duplicate occupied slots and out-of-range slot numbers, confirm the intended legacy `venue_id` migration path, and test a migration in an isolated database.
+- Do not infer that all authenticated managers should remain authorized if the intended V3 operating model is single Owner; confirm the product role policy before changing `is_active_admin()`.
+- No destructive SQL, schema mutation, deployment, or production-data write was performed as part of this inspection.
+
+### Recommended next verification
+
+1. Inspect all triggers and functions attached to `bookings` and `market_sessions`, including any capacity enforcement not included in the supplied trigger-name query.
+2. In an isolated test database, verify concurrent inserts targeting the same session/date/slot and inserts beyond capacity.
+3. Check existing rows for duplicate `(session_id, booking_date, slot_number)`, null `session_id`, and slot numbers outside the associated session capacity before designing any constraint.
+4. Reconcile the live schema with repository-managed SQL migrations before treating the database as reproducible or ready for deployment.
