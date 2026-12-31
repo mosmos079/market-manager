@@ -24,7 +24,7 @@
 1. **本分支未追蹤 Supabase migrations／schema SQL。** 目前 `supabase/` 僅看到 `config.toml` 與 Edge Function。無法單靠此分支核對資料表定義、RLS policies、booking version trigger、唯一性約束或 Realtime publication。
 2. PR 尚未完成 Supabase Edge Function 部署及 secret 設定。
 3. PR 尚未提供可查證的 Render 部署與手機／電腦端到端測試結果。
-4. GitHub Actions 已有可查證的 inline JavaScript 語法檢查紀錄；該工作只檢查 `index.html` 的 inline script，不涵蓋 Supabase Edge Function、資料庫或端到端流程。
+4. GitHub Actions 已有可查證的 inline JavaScript 語法檢查及 Supabase AI Edge Function Deno 型別檢查；兩項工作均通過。這些檢查仍不涵蓋資料庫 schema／RLS、實際 Supabase 部署或手機／電腦端到端流程。
 5. 程式碼中的排班、租金與刪除操作分多個資料庫請求執行，並非跨資料表交易；若中途失敗，可能出現部分已寫入、部分待重試的狀態。必須用測試環境驗證重試與重新讀取後能否收斂，不可假設整輪同步具備交易原子性。
 
 ## 市集清單拖曳排序驗收（新增）
