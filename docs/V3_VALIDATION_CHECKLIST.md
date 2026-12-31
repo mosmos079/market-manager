@@ -21,8 +21,8 @@
 
 ## 最近一次 GitHub Actions 驗證紀錄（2026-12-31）
 
-- 最新受測提交：`b38516003871104a761fbf7db456e736cc4ac85c`
-- Workflow run：`52959186421`（Run #74）
+- 最新受測提交：`8bc50eeeb919c7ed03fea22146c2289309d1e04c`
+- Workflow run：`52964907847`（Run #76）
 - 結果：兩個 job 均為 `success`。
   - `Check Supabase Edge Function types`：Deno Edge Function 型別檢查及 `validation_test.ts` 單元測試步驟通過。
   - `Check inline JavaScript syntax`：AI schedule commit guard 測試、`index.html` inline JavaScript 語法檢查，以及前端 server-only secret references 檢查通過。
