@@ -290,6 +290,17 @@ function getUnsyncedLocalChangeReasons(){
 function hasUnsyncedLocalChanges(){return getUnsyncedLocalChangeReasons().length>0;}
 async function loadCloudData(){
  let authInvalid=false;
+ // Snapshot the last verified state: reconciliation below updates several shared
+ // maps before all remote rows have been validated. Restore them if a refresh fails.
+ const previousCloudState=cloudReady?{
+  sessions:cloudSessionsByVenue,
+  knownIds:cloudKnownBookingIds,
+  bookingSlots:cloudBookingSlots,
+  rateIds:cloudRateIdsBySession,
+  bookingBaseline:cloudBookingBaseline,
+  rateBaseline:cloudRateBaseline,
+  unverifiedIds:cloudUnverifiedLocalBookingIds
+ }:null;
  const diagnosticEventAt=cloudLastRealtimeEventAt,diagnosticKind=cloudLastRealtimeKind,diagnosticStartedAt=Date.now();
  if(diagnosticEventAt){$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知至讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；讀取中…";}
  let discardLocalChanges=false;
@@ -386,6 +397,15 @@ async function loadCloudData(){
   // failures so Realtime and the foreground fallback can retry automatically.
   // Only an invalid authentication session should disable the cloud-ready state.
   if(authInvalid)cloudReady=false;
+  else if(previousCloudState){
+   cloudSessionsByVenue=previousCloudState.sessions;
+   cloudKnownBookingIds=previousCloudState.knownIds;
+   cloudBookingSlots=previousCloudState.bookingSlots;
+   cloudRateIdsBySession=previousCloudState.rateIds;
+   cloudBookingBaseline=previousCloudState.bookingBaseline;
+   cloudRateBaseline=previousCloudState.rateBaseline;
+   cloudUnverifiedLocalBookingIds=previousCloudState.unverifiedIds;
+  }
   status.textContent="雲端讀取失敗："+(err.message||"請重新整理");
  }
 }
