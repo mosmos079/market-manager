@@ -1,0 +1,72 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const html = fs.readFileSync("index.html", "utf8");
+const start = html.indexOf("function voiceAICommit(){");
+const end = html.indexOf("\nwindow.__marketVoiceAIParse", start);
+assert.ok(start >= 0 && end > start, "voiceAICommit must exist in index.html");
+const source = html.slice(start, end);
+
+function runCommit(entries, options = {}) {
+  const messages = [];
+  let saves = 0;
+  const data = options.data ?? [];
+  const venues = options.venues ?? [["奇岩", 7]];
+  const commit = new Function(
+    "voiceAIEntries", "location", "voiceStatus", "V", "data",
+    "fee", "save", "monday", "$", "draw", "confirm",
+    `return (${source});`,
+  )(
+    entries,
+    { hostname: "localhost" },
+    (message) => messages.push(message),
+    venues,
+    data,
+    () => 0,
+    () => { saves++; return true; },
+    () => "",
+    () => ({ value: "" }),
+    () => {},
+    () => true,
+  );
+  const handled = commit();
+  return { handled, messages, saves };
+}
+
+const date = "2026-12-31";
+const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
+
+{
+  const result = runCommit([vendor("甲攤"), vendor("乙攤")]);
+  assert.equal(result.handled, true);
+  assert.equal(result.saves, 0, "duplicate date/venue blocks must not save");
+  assert.match(result.messages[0], /資料不完整或格式不正確/);
+}
+
+{
+  const result = runCommit([{ date, venue: "奇岩", vendors: ["甲攤", "甲攤"] }]);
+  assert.equal(result.saves, 0, "duplicate vendor names within a session must not save");
+  assert.match(result.messages[0], /資料不完整或格式不正確/);
+}
+
+{
+  const result = runCommit([{ date: "2026-02-31", venue: "奇岩", vendors: ["甲攤"] }]);
+  assert.equal(result.saves, 0, "impossible dates must not save");
+  assert.match(result.messages[0], /資料不完整或格式不正確/);
+}
+
+{
+  const result = runCommit([{ date, venue: "奇岩", vendors: Array.from({ length: 8 }, (_, i) => `攤商${i + 1}`) }]);
+  assert.equal(result.saves, 0, "plans exceeding venue capacity must not save");
+  assert.match(result.messages[0], /空位不足/);
+}
+
+{
+  const result = runCommit(
+    [{ date, venue: "奇岩", vendors: ["新攤商"] }],
+    { data: [{ date, venue: "奇岩", slot: 1, vendor: "既有攤商" }] },
+  );
+  assert.equal(result.saves, 1, "a valid plan within remaining capacity should reach save");
+}
+
+console.log("AI commit guard tests passed (5 cases).");
