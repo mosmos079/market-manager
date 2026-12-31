@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { extractFirstJsonObject, isValidIsoDate, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
 
 // Supabase Edge Function: AI natural-language schedule parsing.
 // The OpenAI key is read only from server-side Supabase secrets.
@@ -234,27 +234,7 @@ Deno.serve(async (req) => {
       return json({ error: "AI 回傳格式無法解析，請再試一次。" }, 502);
     }
     const parsed: any = extraction.value;
-    if (!parsed || !Array.isArray(parsed.entries)) {
-      return json({ error: "AI 回傳資料缺少排班清單，請再試一次。" }, 502);
-    }
-    // Structured Outputs should enforce this shape, but validate again at the
-    // trust boundary so malformed provider data cannot become a misleading draft.
-    const isRecord = (value: unknown): value is Record<string, unknown> =>
-      !!value && typeof value === "object" && !Array.isArray(value);
-    if (
-      parsed.entries.length > 100 ||
-      !Array.isArray(parsed.questions) ||
-      !Array.isArray(parsed.notes) ||
-      !parsed.questions.every((item: unknown) => typeof item === "string") ||
-      !parsed.notes.every((item: unknown) => typeof item === "string") ||
-      !parsed.entries.every((entry: unknown) =>
-        isRecord(entry) &&
-        typeof entry.date === "string" &&
-        typeof entry.venue === "string" &&
-        Array.isArray(entry.vendors) &&
-        entry.vendors.every((vendor: unknown) => typeof vendor === "string")
-      )
-    ) {
+    if (!isValidSchedulePayload(parsed)) {
       return json({ error: "AI 回傳資料格式不正確，請重新辨識或分批輸入。" }, 502);
     }
     const cleanEntries = parsed.entries.map((entry: any) => {
