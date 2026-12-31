@@ -127,3 +127,13 @@ Deno.test("hasValidScheduleEntries accepts vendor names up to 80 characters", ()
     throw new Error("Expected an 80-character vendor name to pass");
   }
 });
+
+Deno.test("isValidIsoDate handles leap-year boundaries", () => {
+  if (!isValidIsoDate("2024-02-29")) throw new Error("Expected leap day in a leap year to pass");
+  for (const value of ["2025-02-29", "2100-02-29", "2000-02-29"]) {
+    const expectedValid = value === "2000-02-29";
+    if (isValidIsoDate(value) !== expectedValid) {
+      throw new Error(`Unexpected leap-year validation result for ${value}`);
+    }
+  }
+});
