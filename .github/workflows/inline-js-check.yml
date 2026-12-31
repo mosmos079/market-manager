@@ -74,6 +74,29 @@ jobs:
           print(f"Syntax check passed for {len(parser.scripts)} inline script(s).")
           PY
 
+
+      - name: Check frontend for server-only secret references
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          source = Path("index.html").read_text(encoding="utf-8")
+          forbidden = {
+              "SUPABASE_SERVICE_ROLE_KEY": "server-side Supabase service role key",
+              "OPENAI_API_KEY": "server-side OpenAI API key",
+          }
+          found = [label for token, label in forbidden.items() if token in source]
+          if found:
+              raise SystemExit("Forbidden server-only secret reference(s) in index.html: " + ", ".join(found))
+
+          # Detect a common literal OpenAI secret-key prefix without printing any match.
+          if re.search(r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}", source):
+              raise SystemExit("Possible literal OpenAI secret key found in index.html")
+
+          print("No known server-only secret references or common literal OpenAI key pattern found in index.html.")
+          PY
+
   edge-function-typecheck:
     name: Check Supabase Edge Function types
     runs-on: ubuntu-latest
