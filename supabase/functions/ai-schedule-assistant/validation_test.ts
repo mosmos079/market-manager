@@ -177,6 +177,7 @@ Deno.test("resolveAllowedVenues rejects unknown or malformed entries instead of 
   const invalid: unknown[] = [
     ["奇岩", "不存在的場次"],
     ["奇岩", 123],
+    ["奇岩", "奇岩"],
     "奇岩",
     null,
     {},
