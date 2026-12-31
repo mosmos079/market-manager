@@ -290,3 +290,15 @@ Interpretation and limits:
 - This is CI evidence for the branch head before this documentation-only commit. It is not evidence that the new documentation commit itself has run, and it does not establish Supabase schema/RLS correctness, deployment, live OpenAI API behavior, or mobile/desktop end-to-end acceptance.
 - PR #1 remains Open and Draft, not merged; GitHub reports `mergeable=false`. The branch comparison is `diverged`: feature branch is 179 commits ahead of `main` and 5 behind. The five main-only changes remain concentrated in `index.html`; do not overwrite, merge, rebase, or cherry-pick without a reviewed conflict-resolution plan and validation.
 - No database or production data was accessed or modified in this check.
+
+## GitHub Actions follow-up (2027-01-01, Run #100)
+
+- Verified branch head: `752dc85d85350fc058b1597768a1e78011ab6d7c` (`docs: record V3 CI run 99 and current branch divergence`).
+- GitHub Actions push run #100 (run ID `53005051680`) completed successfully: [Run #100](https://github.com/mosmos079/market-manager/actions/runs/53005051680).
+- Both jobs completed successfully:
+  - `Check Supabase Edge Function types`: Deno type-check of `supabase/functions/ai-schedule-assistant/index.ts` and `validation_test.ts` unit tests.
+  - `Check inline JavaScript syntax`: AI schedule commit-guard tests, inline script syntax check for `index.html`, and frontend scan for server-only secret references.
+- Run #100 is tied to the exact current branch head above. It verifies only the checks listed by this workflow; it does not establish Supabase schema/RLS correctness, production or test deployment, live OpenAI API behavior, or mobile/desktop end-to-end acceptance.
+- PR #1 was rechecked as Open, Draft, and not merged; GitHub reports `mergeable=false`. Current compare result is `diverged`: feature branch is 180 commits ahead of `main` and 5 behind. The five main-only changes remain in `index.html`; no merge, rebase, cherry-pick, or overwrite was attempted.
+- No Supabase project, production data, deployment, or runtime secrets were accessed or modified during this check.
+- The previously recorded blockers remain: no repository-managed schema/migration baseline, no verified isolated Supabase test project, and no safe basis for implementing database-level slot uniqueness/capacity transactions. These require an authoritative schema export and isolated test environment; do not infer or apply a production migration from frontend assumptions.
