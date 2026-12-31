@@ -137,3 +137,17 @@ Deno.test("isValidIsoDate handles leap-year boundaries", () => {
     }
   }
 });
+
+Deno.test("extractFirstJsonObject handles nested values and escaped string content", () => {
+  const expected = {
+    entries: [{ date: "2026-12-31", venue: "奇岩", vendors: ["攤商 \\ 甲"] }],
+    note: 'quoted "text" and a closing brace } inside a string',
+    nested: { enabled: true, count: 2 },
+  };
+  const encoded = JSON.stringify(expected);
+  const result = extractFirstJsonObject(`provider prefix ${encoded} trailing text`);
+  if (result.status !== "ok") throw new Error("Expected nested JSON object to parse");
+  if (JSON.stringify(result.value) !== encoded) {
+    throw new Error("Parsed nested JSON did not preserve escaped string content");
+  }
+});
