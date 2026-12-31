@@ -281,3 +281,12 @@ Interpretation and limits:
 - 可查證紀錄：[Run #98](https://github.com/mosmos079/market-manager/actions/runs/52990138970)、[commit 992336d](https://github.com/mosmos079/market-manager/commit/992336d399d452e03ea7346b1a2cf3ad9a7f8263)、[PR #1](https://github.com/mosmos079/market-manager/pull/1)。
 
 以上只更新可查證的 GitHub 程式檢查與 PR 狀態；不代表環境驗收完成。
+
+## GitHub Actions follow-up (2027-01-01, Run #99)
+
+- Latest branch head inspected before this update: `81a5c5905a8b35835baf33a1ca915ff04014190e` (`docs: record latest V3 CI and PR verification`).
+- GitHub Actions push run #99 (run ID `52999202568`) for that exact head completed successfully: [Run #99](https://github.com/mosmos079/market-manager/actions/runs/52999202568).
+- Both jobs succeeded: `Check inline JavaScript syntax` (AI schedule commit-guard tests, inline JavaScript syntax check, and frontend server-only-secret reference scan) and `Check Supabase Edge Function types` (Deno type check and AI validation unit tests).
+- This is CI evidence for the branch head before this documentation-only commit. It is not evidence that the new documentation commit itself has run, and it does not establish Supabase schema/RLS correctness, deployment, live OpenAI API behavior, or mobile/desktop end-to-end acceptance.
+- PR #1 remains Open and Draft, not merged; GitHub reports `mergeable=false`. The branch comparison is `diverged`: feature branch is 179 commits ahead of `main` and 5 behind. The five main-only changes remain concentrated in `index.html`; do not overwrite, merge, rebase, or cherry-pick without a reviewed conflict-resolution plan and validation.
+- No database or production data was accessed or modified in this check.
