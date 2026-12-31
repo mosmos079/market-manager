@@ -21,13 +21,13 @@
 
 ## 最近一次 GitHub Actions 驗證紀錄（2026-12-31）
 
-- 最新受測提交：`28e5cfb6f053426483b6755783d9307523836a3e`
-- Workflow run：`52979613554`（Run #88）
+- 最新受測提交：`231a21af3048a57307778a2e55bd741a5ec0255c`
+- Workflow run：`52981159129`（Run #89）
 - 結果：兩個 job 均為 `success`。
   - `Check Supabase Edge Function types`：Deno Edge Function 型別檢查及 `validation_test.ts` 單元測試步驟通過。
   - `Check inline JavaScript syntax`：AI schedule commit guard 測試、`index.html` inline JavaScript 語法檢查，以及前端 server-only secret references 檢查通過。
 - 此紀錄對應目前分支 HEAD。這僅代表 GitHub Actions 自動檢查成功，不代表 Supabase schema／RLS、部署、AI API 實際串接或手機／電腦端到端驗收完成。
-- 可查證紀錄：`https://github.com/mosmos079/market-manager/actions/runs/52979613554`
+- 可查證紀錄：`https://github.com/mosmos079/market-manager/actions/runs/52981159129`
 
 ## 阻擋正式驗收的缺口
 
