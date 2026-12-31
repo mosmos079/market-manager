@@ -1464,7 +1464,7 @@ function voiceAICommit(){
  // Revalidate the final in-memory draft at the write boundary. UI disabled states
  // are convenience only and can be bypassed by stale events or direct invocation.
  const validPlan=Array.isArray(plan)&&plan.length>0&&plan.every(entry=>{
-  if(!entry||typeof entry!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)||!voiceIsoDate(...entry.date.split("-").map(Number))||!V.some(v=>v[0]===entry.venue)||!Array.isArray(entry.vendors)||entry.vendors.length===0)return false;
+  if(!entry||typeof entry!=="object"||typeof entry.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)||!voiceIsoDate(...entry.date.split("-").map(Number))||!V.some(v=>v[0]===entry.venue)||!Array.isArray(entry.vendors)||entry.vendors.length===0)return false;
   const names=entry.vendors.map(name=>typeof name==="string"?name.trim():"");
   return names.every(name=>name.length>0&&name.length<=80)&&new Set(names.map(name=>name.toLocaleLowerCase())).size===names.length;
  });
