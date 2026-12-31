@@ -70,3 +70,18 @@ jobs:
 
           print(f"Syntax check passed for {len(parser.scripts)} inline script(s).")
           PY
+
+  edge-function-typecheck:
+    name: Check Supabase Edge Function types
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check AI schedule Edge Function
+        run: deno check supabase/functions/ai-schedule-assistant/index.ts
