@@ -28,6 +28,11 @@ function runCommit(entries, options = {}) {
     () => ({ value: "" }),
     () => {},
     () => true,
+    (year, month, day) => {
+      const date = new Date(year, month - 1, day, 12);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? iso(date) : null;
+    },
+    (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"),
   );
   const handled = commit();
   return { handled, messages, saves };
