@@ -193,8 +193,16 @@ Deno.serve(async (req) => {
       return json({ error: "AI 服務暫時無法讀取回應，請稍後再試。" }, 502);
     }
     if (!response.ok) {
-      const message = payload?.error?.message || "OpenAI API 呼叫失敗。";
-      return json({ error: message }, response.status === 429 ? 429 : 502);
+      // Upstream error text is untrusted. Keep a short, single-line diagnostic
+      // for the owner without forwarding arbitrarily large or control-rich data.
+      const upstreamMessage = payload?.error?.message;
+      const message = typeof upstreamMessage === "string"
+        ? upstreamMessage.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)
+        : "";
+      return json(
+        { error: message || "OpenAI API 呼叫失敗，請稍後再試。" },
+        response.status === 429 ? 429 : 502,
+      );
     }
     const choice = payload?.choices?.[0];
     const message = choice?.message;
