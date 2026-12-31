@@ -269,3 +269,15 @@ Interpretation and limits:
 - They do not replace inspection of all relevant triggers, functions, grants, RLS behavior, or a complete authoritative schema export.
 - No schema change, migration, deployment, or production-data write was performed as part of these checks.
 - A future migration still requires an isolated test database and a reviewed, reproducible schema baseline.
+
+## 後續 GitHub Actions 驗證（2027-01-01）
+
+- 本次重新核對 PR #1：仍為 Open、Draft、未合併；PR 描述仍明確保留 Supabase 部署、AI API 實際呼叫及手機／電腦端到端驗收待辦。
+- 本次確認的分支提交：`992336d399d452e03ea7346b1a2cf3ad9a7f8263`（`fix: roll back partial cloud refresh state`）。
+- 該提交對應 GitHub Actions push run #98（run ID：`52990138970`），結果為 `completed / success`。
+- Run #98 的 workflow 名稱為 `Validate inline JavaScript`。這是該 workflow 所涵蓋的前端 inline JavaScript 檢查；不可將其解讀為 Edge Function、資料庫、AI API、部署或雙裝置端到端驗收。
+- 本次檢查未發現可在缺少隔離資料庫與完整 schema migration 的條件下安全實作的佔位唯一性／容量交易保護，因此沒有修改正式資料或資料庫 schema。
+- 本次 PR 搜尋仍回報 PR #1 為 Open、Draft；compare 結果為 `diverged`，V3 分支相對 main 領先 178 筆、落後 5 筆。main 的五筆排序相關修改已在 V3 找到對應實作，仍不應直接整檔覆蓋或盲目 cherry-pick。
+- 可查證紀錄：[Run #98](https://github.com/mosmos079/market-manager/actions/runs/52990138970)、[commit 992336d](https://github.com/mosmos079/market-manager/commit/992336d399d452e03ea7346b1a2cf3ad9a7f8263)、[PR #1](https://github.com/mosmos079/market-manager/pull/1)。
+
+以上只更新可查證的 GitHub 程式檢查與 PR 狀態；不代表環境驗收完成。
