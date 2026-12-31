@@ -242,3 +242,13 @@ order by b.booking_date, ms.name, b.slot_number;
 - Query 3 identifies records that need an explicit legacy migration decision. Do not silently delete, remap, or make `session_id` NOT NULL.
 - Query 4 is a review list, not necessarily a data error: inactive sessions may legitimately retain historical bookings.
 - A unique index can prevent two committed rows from occupying the same session/date/slot, but it does not by itself enforce `slot_number <= capacity`. Capacity enforcement needs a concurrency-safe database mechanism, such as a carefully designed trigger or transactional RPC, validated in an isolated environment.
+
+
+## Repository migration inventory check (2026-12-31)
+
+- Inspected the repository root and the tracked `supabase/` directory on `feature/ai-voice-scheduling`.
+- The root contains the application, documentation, scripts, and `supabase/`; the inspected `supabase/` directory contains `config.toml` and `functions/` only.
+- No `supabase/migrations/` directory or checked-in SQL migration files were present in this branch at the time of inspection.
+- Therefore, the inspected live schema cannot currently be reconstructed or compared against a repository-managed migration history from this branch. The user-provided live catalog results remain observations, not a reproducible schema baseline.
+- Do not create a guessed baseline migration from the live database description or apply a slot-uniqueness/capacity migration to production. First export the authoritative schema and policies from the intended Supabase project, decide how legacy `venue_id` / nullable `session_id` rows are handled, and establish a reviewed migration baseline in an isolated project.
+- This inventory check is documentation only; it made no Supabase changes and does not resolve the concurrent slot-allocation risk.
