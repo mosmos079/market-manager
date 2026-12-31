@@ -103,5 +103,8 @@ export function resolveAllowedVenues(
   if (!Array.isArray(value) || !value.every((venue) =>
     typeof venue === "string" && allowedVenues.includes(venue)
   )) return null;
+  // A caller-supplied allow-list must not repeat a venue: duplicates can
+  // create ambiguous model instructions and duplicate choices in the draft.
+  if (new Set(value).size !== value.length) return null;
   return [...value];
 }
