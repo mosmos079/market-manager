@@ -290,19 +290,22 @@ function getUnsyncedLocalChangeReasons(){
 function hasUnsyncedLocalChanges(){return getUnsyncedLocalChangeReasons().length>0;}
 async function loadCloudData(){
  let authInvalid=false;
- // Snapshot the last verified state: reconciliation below updates several shared
- // maps before all remote rows have been validated. Restore them if a refresh fails.
- const previousCloudState=cloudReady?{
-  // Clone mutable collections: cloudBookingSlots is updated in place below,
-  // so retaining its reference would not preserve the last verified snapshot.
+ // Keep a complete in-memory and local-storage snapshot until the refresh is
+ // fully persisted. A failed write must not leave a half-applied cloud snapshot.
+ const previousCloudState={
+  data:Array.isArray(data)?data.map(item=>({...item})):data,
+  venues:Array.isArray(V)?V.map(item=>[...item]):V,
+  rates:Array.isArray(rates)?rates.map(item=>({...item})):rates,
+  userId:cloudUserId,ready:cloudReady,
   sessions:new Map(cloudSessionsByVenue),
   knownIds:new Set(cloudKnownBookingIds),
   bookingSlots:new Map(cloudBookingSlots),
   rateIds:new Map(cloudRateIdsBySession),
   bookingBaseline:new Map(cloudBookingBaseline),
   rateBaseline:new Map(cloudRateBaseline),
-  unverifiedIds:new Set(cloudUnverifiedLocalBookingIds)
- }:null;
+  unverifiedIds:new Set(cloudUnverifiedLocalBookingIds),
+  storage:Object.fromEntries(["mm_bookings","mm_rates","mm_venues"].map(key=>[key,localStorage.getItem(key)]))
+ };
  const diagnosticEventAt=cloudLastRealtimeEventAt,diagnosticKind=cloudLastRealtimeKind,diagnosticStartedAt=Date.now();
  if(diagnosticEventAt){$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知至讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；讀取中…";}
  let discardLocalChanges=false;
@@ -383,13 +386,14 @@ async function loadCloudData(){
   for(const pending of pendingCapacityChanges){const local=V.find(v=>v[0]===pending.venue);const session=cloudSessionsByVenue.get(pending.venue);if(local&&session&&session.id===pending.sessionId)local[1]=Number(pending.desired)}
   if(pendingMarketSort?.items?.length){const desiredOrder=new Map(pendingMarketSort.items.map(item=>[item.label,Number(item.desiredSortOrder)]));V.sort((a,b)=>(desiredOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(desiredOrder.get(b[0])??Number.MAX_SAFE_INTEGER));const rateOrder=new Map(V.map((item,index)=>[item[0],index]));rates.sort((a,b)=>(rateOrder.get(a.name)??Number.MAX_SAFE_INTEGER)-(rateOrder.get(b.name)??Number.MAX_SAFE_INTEGER))}
   cloudKnownBookingIds=new Set((bookings||[]).map(x=>x.id));
-  cloudUserId=user.id;
-  cloudReady=true;
-  subscribeCloudChanges();
   localStorage.setItem("mm_bookings",JSON.stringify(data));
   localStorage.setItem("mm_rates",JSON.stringify(rates));
   localStorage.setItem("mm_venues",JSON.stringify(V));
   refreshMarketViews();
+  // Publish the new authenticated cloud state only after local persistence succeeds.
+  cloudUserId=user.id;
+  cloudReady=true;
+  subscribeCloudChanges();
   if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()});else queueCloudSync();
   status.textContent="雲端同步完成｜排班 "+cloudData.length+" 筆";
   if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待確認（保留本機、不自動上傳）";
@@ -398,15 +402,21 @@ async function loadCloudData(){
   // Keep an already-established cloud session alive after transient query/network
   // failures so Realtime and the foreground fallback can retry automatically.
   // Only an invalid authentication session should disable the cloud-ready state.
-  if(authInvalid)cloudReady=false;
-  else if(previousCloudState){
-   cloudSessionsByVenue=previousCloudState.sessions;
-   cloudKnownBookingIds=previousCloudState.knownIds;
-   cloudBookingSlots=previousCloudState.bookingSlots;
-   cloudRateIdsBySession=previousCloudState.rateIds;
-   cloudBookingBaseline=previousCloudState.bookingBaseline;
-   cloudRateBaseline=previousCloudState.rateBaseline;
-   cloudUnverifiedLocalBookingIds=previousCloudState.unverifiedIds;
+  data=previousCloudState.data;
+  V=previousCloudState.venues;
+  rates=previousCloudState.rates;
+  cloudUserId=previousCloudState.userId;
+  cloudReady=authInvalid?false:previousCloudState.ready;
+  cloudSessionsByVenue=previousCloudState.sessions;
+  cloudKnownBookingIds=previousCloudState.knownIds;
+  cloudBookingSlots=previousCloudState.bookingSlots;
+  cloudRateIdsBySession=previousCloudState.rateIds;
+  cloudBookingBaseline=previousCloudState.bookingBaseline;
+  cloudRateBaseline=previousCloudState.rateBaseline;
+  cloudUnverifiedLocalBookingIds=previousCloudState.unverifiedIds;
+  // Best-effort rollback for keys already written before a later storage failure.
+  for(const [key,value] of Object.entries(previousCloudState.storage)){
+   try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(restoreError){console.warn("Could not restore local cache key",key,restoreError)}
   }
   status.textContent="雲端讀取失敗："+(err.message||"請重新整理");
  }
