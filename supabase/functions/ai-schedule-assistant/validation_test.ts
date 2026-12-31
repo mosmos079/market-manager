@@ -1,4 +1,4 @@
-import { extractFirstJsonObject, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
+import { extractFirstJsonObject, hasValidScheduleEntries, isValidIsoDate, isValidSchedulePayload, sanitizeUpstreamMessage } from "./validation.ts";
 
 Deno.test("isValidIsoDate accepts a real ISO calendar date", () => {
   if (!isValidIsoDate("2026-12-31")) throw new Error("Expected valid date to pass");
