@@ -171,3 +171,74 @@ The following observations are based on read-only SQL query output supplied from
 2. In an isolated test database, verify concurrent inserts targeting the same session/date/slot and inserts beyond capacity.
 3. Check existing rows for duplicate `(session_id, booking_date, slot_number)`, null `session_id`, and slot numbers outside the associated session capacity before designing any constraint.
 4. Reconcile the live schema with repository-managed SQL migrations before treating the database as reproducible or ready for deployment.
+
+## Read-only preflight SQL for booking slot safeguards
+
+Run these queries in the intended Supabase project before proposing a unique index or capacity trigger. They are diagnostics only; they do not modify data. Review every returned row before planning a migration.
+
+### 1. Duplicate occupied slots
+
+```sql
+select
+  session_id,
+  booking_date,
+  slot_number,
+  count(*) as booking_count,
+  array_agg(id order by created_at) as booking_ids
+from public.bookings
+where session_id is not null
+group by session_id, booking_date, slot_number
+having count(*) > 1
+order by booking_date, session_id, slot_number;
+```
+
+### 2. Slot numbers outside the current session capacity
+
+```sql
+select
+  b.id,
+  b.session_id,
+  ms.name as session_name,
+  b.booking_date,
+  b.slot_number,
+  ms.capacity
+from public.bookings b
+join public.market_sessions ms on ms.id = b.session_id
+where b.slot_number < 1
+   or b.slot_number > ms.capacity
+order by b.booking_date, ms.name, b.slot_number;
+```
+
+### 3. Legacy bookings without a session
+
+```sql
+select
+  count(*) as null_session_booking_count,
+  count(*) filter (where venue_id is not null) as with_legacy_venue_id,
+  count(*) filter (where venue_id is null) as without_session_or_venue
+from public.bookings
+where session_id is null;
+```
+
+### 4. Booking references to inactive sessions
+
+```sql
+select
+  b.id,
+  b.booking_date,
+  b.slot_number,
+  b.session_id,
+  ms.name as session_name
+from public.bookings b
+join public.market_sessions ms on ms.id = b.session_id
+where ms.is_active is distinct from true
+order by b.booking_date, ms.name, b.slot_number;
+```
+
+### Interpretation
+
+- Query 1 must return no rows before creating a unique index on `(session_id, booking_date, slot_number)`. PostgreSQL unique indexes allow multiple NULL values for `session_id`, so this index alone will not protect legacy rows with null session IDs.
+- Query 2 must return no rows before enforcing the current session capacity. If capacity has changed historically, confirm whether old bookings are expected to remain grandfathered before treating every result as invalid.
+- Query 3 identifies records that need an explicit legacy migration decision. Do not silently delete, remap, or make `session_id` NOT NULL.
+- Query 4 is a review list, not necessarily a data error: inactive sessions may legitimately retain historical bookings.
+- A unique index can prevent two committed rows from occupying the same session/date/slot, but it does not by itself enforce `slot_number <= capacity`. Capacity enforcement needs a concurrency-safe database mechanism, such as a carefully designed trigger or transactional RPC, validated in an isolated environment.
