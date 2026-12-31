@@ -9,6 +9,7 @@ const source = html.slice(start, end);
 
 function runCommit(entries, options = {}) {
   const messages = [];
+  const confirmations = [];
   let saves = 0;
   const data = options.data ?? [];
   const venues = options.venues ?? [["奇岩", 7]];
@@ -27,7 +28,7 @@ function runCommit(entries, options = {}) {
     () => "",
     () => ({ value: "" }),
     () => {},
-    () => options.confirm ?? true,
+    (message) => { confirmations.push(String(message)); return options.confirm ?? true; },
     (year, month, day) => {
       const date = new Date(year, month - 1, day, 12);
       if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
@@ -36,7 +37,7 @@ function runCommit(entries, options = {}) {
     (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"),
   );
   const handled = commit();
-  return { handled, messages, saves };
+  return { handled, messages, confirmations, saves };
 }
 
 const date = "2026-12-31";
@@ -135,6 +136,8 @@ const vendor = (name) => ({ date, venue: "奇岩", vendors: [name] });
   );
   assert.equal(result.saves, 0, "declining a same-day cross-session duplicate warning must cancel the whole plan");
   assert.equal(result.handled, true, "declining a duplicate warning should be handled without saving");
+  assert.equal(result.confirmations.length, 1, "cross-session same-day duplicates must show a confirmation warning");
+  assert.match(result.confirmations[0], /本次辨識結果重複/);
 }
 
 console.log("AI commit guard tests passed (11 cases).");
