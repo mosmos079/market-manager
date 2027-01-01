@@ -355,3 +355,11 @@ Interpretation and limits:
 - The current compare result is `diverged`: `feature/ai-voice-scheduling` is 184 commits ahead of `main` and 5 behind. The five main-only changes remain concentrated in `index.html`; no merge, rebase, cherry-pick, or overwrite was attempted.
 - The authoritative repository-managed schema/migration baseline and verified isolated Supabase test project remain unavailable in the checked repository context. Database-level slot uniqueness/capacity safeguards and destructive CRUD/sync tests remain blocked until those prerequisites are supplied and reviewed.
 - No Supabase project, production data, deployment, or runtime secrets were accessed or modified during this run.
+
+## GitHub Actions follow-up (2027-01-01, Run #105)
+
+- Verified branch HEAD: `77d2e58f1eb9e8471426913a716e8b8f7247a408` (commit message: `docs: record V3 CI run 104 and current blockers`).
+- GitHub Actions push run #105 (run ID `53040345168`) for that exact HEAD completed with conclusion `success`: [Run #105](https://github.com/mosmos079/market-manager/actions/runs/53040345168).
+- The workflow is `Validate inline JavaScript`. Its success covers only the checks configured in that workflow; it is not evidence of Supabase schema/RLS correctness, Edge Function deployment, live OpenAI API behavior, or mobile/desktop end-to-end synchronization.
+- PR #1 remains open and draft, unmerged; GitHub currently reports `mergeable=false`. The branch comparison with `main` is `diverged` (185 commits ahead, 5 behind) as checked on 2027-01-01.
+- No database schema or credentials were available in this run. No migration, production-data write, deployment, merge, rebase, or force update was performed.
