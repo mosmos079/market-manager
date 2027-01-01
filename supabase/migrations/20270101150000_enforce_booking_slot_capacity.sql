@@ -44,14 +44,14 @@ BEGIN
 
   IF NOT FOUND OR v_active IS DISTINCT FROM true THEN
     RAISE EXCEPTION
-      '此市集場次已停用或不存在，無法新增或轉移排班。';
+      'Booking session is missing or inactive.';
   END IF;
 
   IF NEW.slot_number IS NULL
      OR NEW.slot_number < 1
      OR NEW.slot_number > v_capacity THEN
     RAISE EXCEPTION
-      '攤位編號超出場次容量：有效範圍為 1 到 %。', v_capacity;
+      'Slot number is outside session capacity (1..%).', v_capacity;
   END IF;
 
   RETURN NEW;
