@@ -40,8 +40,9 @@ VALUES ('$sessionId', '$marketId', '__LOCAL_CONCURRENCY_SESSION__', 2, true);
   $outA = Receive-Job $jobA
   $outB = Receive-Job $jobB
   Remove-Job $jobA, $jobB -Force
-  $successes = @($outA, $outB | Where-Object { $_.ExitCode -eq 0 }).Count
-  $failures = @($outA, $outB | Where-Object { $_.ExitCode -ne 0 }).Count
+  $results = @($outA, $outB)
+  $successes = @($results | Where-Object { $_.ExitCode -eq 0 }).Count
+  $failures = @($results | Where-Object { $_.ExitCode -ne 0 }).Count
   if ($successes -ne 1 -or $failures -ne 1) {
     throw "FAIL same-slot race: expected one success and one rejection. A=$($outA | ConvertTo-Json -Compress) B=$($outB | ConvertTo-Json -Compress)"
   }
