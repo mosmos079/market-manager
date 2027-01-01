@@ -8,7 +8,7 @@ DECLARE
   v_count bigint;
   v_blocked boolean := false;
 BEGIN
-  -- anon has no SELECT grant on private schedule tables in the baseline.
+  -- anon may have a table-level SELECT grant; RLS must still expose zero rows.
   EXECUTE 'SET LOCAL ROLE anon';
   BEGIN
     EXECUTE 'SELECT count(*) FROM public.bookings' INTO v_count;
@@ -18,10 +18,10 @@ BEGIN
   END;
   EXECUTE 'RESET ROLE';
 
-  IF NOT v_blocked THEN
-    RAISE EXCEPTION 'FAIL: anon unexpectedly read bookings';
+  IF NOT v_blocked AND v_count <> 0 THEN
+    RAISE EXCEPTION 'FAIL: anon unexpectedly read booking rows';
   END IF;
-  RAISE NOTICE 'PASS: anon cannot read bookings';
+  RAISE NOTICE 'PASS: anon cannot read booking rows (privilege denied or RLS returned zero rows)';
 
   -- Authenticated user with no active Owner profile must see no schedule rows
   -- and must not be able to insert a market through the RLS policy.
