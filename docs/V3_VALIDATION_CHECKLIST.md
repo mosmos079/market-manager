@@ -363,3 +363,13 @@ Interpretation and limits:
 - The workflow is `Validate inline JavaScript`. Its success covers only the checks configured in that workflow; it is not evidence of Supabase schema/RLS correctness, Edge Function deployment, live OpenAI API behavior, or mobile/desktop end-to-end synchronization.
 - PR #1 remains open and draft, unmerged; GitHub currently reports `mergeable=false`. The branch comparison with `main` is `diverged` (185 commits ahead, 5 behind) as checked on 2027-01-01.
 - No database schema or credentials were available in this run. No migration, production-data write, deployment, merge, rebase, or force update was performed.
+
+## 開發接手檢查（2027-01-01，branch HEAD `7c8b6783ed3f70e34ce3f76cd1a48893827e94bb`）
+
+- GitHub Actions Run #107（run ID `53130415843`）對上述 HEAD 結果為 `success`。`Check inline JavaScript syntax` 與 `Check Supabase Edge Function types` 兩個 job 均通過；本機另重跑 AI 排班 commit guard（12 cases）及 `index.html` 兩段 inline JavaScript 語法檢查，均通過。本機沒有安裝 Deno，Deno typecheck 與 validation tests 以該 HEAD 的 GitHub Actions 結果為準。
+- PR #1 仍為 Open、Draft、未合併。對照最新 `main`（`53a7fc5698693743154181c97d88fc27c09b6af2`）為 `diverged`：開發分支領先 187 commits、落後 5 commits。
+- 5 筆 `main` 專屬提交只修改 `index.html` 的市集卡片長按拖曳排序。V3 已有對應的行動版樣式、把手觸控限制、長按拖曳、插入位置計算與排序寫入；V3 另有 pointer capture、失去 pointer capture／取消／失焦清理、逐步雲端版本檢查及失敗回復。`git merge-tree` 顯示兩邊在樣式、pointer capture 與排序流程有衝突；本次確認 V3 已包含所需功能，沒有 cherry-pick 或合併這 5 筆提交的必要，避免損失 V3 的保護邏輯。
+- 介面只完成原始碼層的手機／桌面響應式檢查，未做登入後瀏覽器、真機觸控或雙裝置同步驗收。
+- Supabase 同步、Realtime 與離線恢復僅做程式碼檢視；未連線任何 Supabase 專案。權威 schema 基線和隔離測試專案仍未確認，因此容量／唯一性併發、RLS 與真實重連情境仍待隔離環境驗證。
+- 本次沒有程式碼變更、migration、部署或 PR 操作；正式 Supabase 資料未被讀寫。
+
