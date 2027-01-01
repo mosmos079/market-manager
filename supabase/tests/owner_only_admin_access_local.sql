@@ -10,12 +10,11 @@ BEGIN
     RAISE EXCEPTION 'FAIL: public.is_active_admin() is missing';
   END IF;
 
-  IF position("role = 'owner'" in v_definition) = 0 THEN
+  IF position('role = ''owner''' in v_definition) = 0 THEN
     RAISE EXCEPTION 'FAIL: is_active_admin() does not require owner role';
   END IF;
 
-  IF position("role in ('owner', 'manager')" in v_definition) > 0
-     OR position("role IN ('owner', 'manager')" in v_definition) > 0 THEN
+  IF position('role in (''owner'', ''manager'')' in lower(v_definition)) > 0 THEN
     RAISE EXCEPTION 'FAIL: is_active_admin() still allows manager role';
   END IF;
 
