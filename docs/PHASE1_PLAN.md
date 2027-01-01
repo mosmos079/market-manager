@@ -38,17 +38,20 @@
 - Render 設定前端必要環境變數；前端只使用 anon/publishable key。
 - service_role key 僅能留在受控伺服器端，絕不可放進 HTML、JavaScript、GitHub 或瀏覽器。
 
-### 2. 初始資料表
+### 2. 初始資料表與目前 V3 程式契約
 
-建議建立：
+目前 V3 前端已採用「市集 + 場次」兩層模型，不應再以單一 `venues` 表作為主要排班模型：
 
 - profiles：Owner 個人資料與角色狀態。
-- venues：市集／場次、每日容量、排序、啟用狀態。
-- vendors：攤商基本資料。
-- bookings：日期、市集 ID、攤商 ID／名稱、繳費狀態、備註、租金快照。
-- rates：市集平日／假日預設租金。
+- markets：市集資料，包含名稱、排序及啟用狀態。
+- market_sessions：隸屬市集的實際排班場次，包含名稱、容量、排序及啟用狀態。
+- bookings：以 `session_id` 關聯 `market_sessions`，保存日期、攤位、攤商名稱快照、繳費狀態、備註、租金快照及 version。
+- rates：以 `session_id` 關聯場次，保存平日／假日預設租金。
 - payments：收款紀錄（第一階段可先建表，第二階段接入畫面）。
 - audit_logs：重要新增、修改、刪除紀錄。
+- vendors：可保留作為攤商主檔；目前排班畫面仍使用 booking 的攤商名稱快照，不應假設已完成 vendors 主檔整合。
+
+既有資料庫若仍有 `venues` 或舊版 `venue_id` 欄位，應視為相容／遷移範圍，先盤點資料與外鍵，再另訂遷移步驟；不可直接刪除或以新模型覆蓋舊資料。
 
 所有主要資料表需有 UUID 主鍵、created_at、updated_at；可編輯資料加入 version 或等效的樂觀鎖欄位。
 
