@@ -1662,21 +1662,7 @@ $("voiceClearButton").onclick=()=>{
  $("voiceConfirmButton").disabled=true;
  voiceStatus("已清除，尚未輸入排班內容。");
 };
-$("voiceStartButton").onclick=()=>{
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){voiceStatus("此瀏覽器未提供語音辨識。請使用手機鍵盤上的麥克風輸入，辨識文字會出現在上方文字框。");return}
- if(voiceListening&&voiceRecognition){voiceRecognition.stop();return}
- try{
-  voiceRecognition=new Speech();voiceRecognition.lang="zh-TW";voiceRecognition.continuous=true;voiceRecognition.interimResults=true;
-  const input=$("voiceScheduleText"),baseText=input.value.trim();
-  let finalText="";
-  voiceRecognition.onstart=()=>{voiceListening=true;$("voiceStartButton").textContent="⏹ 停止語音";voiceStatus("正在聆聽；說完這段按停止，之後可再次開始，內容會接續累積。")};
-  voiceRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase}input.value=[baseText,finalText+interim].filter(Boolean).join("\n");input.dispatchEvent(new Event("input",{bubbles:true}))};
-  voiceRecognition.onerror=e=>{voiceStatus("語音辨識未完成："+(e.error==="not-allowed"?"請允許麥克風權限。":e.error==="no-speech"?"沒有聽到語音，請再試一次。":e.error));voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音"};
-  voiceRecognition.onend=()=>{voiceListening=false;$("voiceStartButton").textContent="🎙️ 開始語音";if(input.value.trim())voiceStatus("這段語音已加入排班內容；可以再次開始追加，全部說完再按「整理排班」。")};
-  voiceRecognition.start();
- }catch(err){voiceStatus("無法啟動麥克風："+(err.message||"請檢查瀏覽器權限。"))}
-};
+// 語音按鈕統一由下方 isolated voice controls 綁定，避免重複啟動辨識器。
 $("voiceConfirmButton").onclick=()=>{
  if(location.hostname==="market-manager-voice-test.onrender.com"){voiceStatus("測試站安全鎖定：此測試站連接正式 Supabase，為避免污染正式排班，暫不允許寫入。可測試語音辨識與整理預覽。");return}
  if(!voiceDraft)return;
