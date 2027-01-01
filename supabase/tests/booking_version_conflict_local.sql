@@ -60,7 +60,27 @@ BEGIN
     RAISE EXCEPTION 'FAIL: stale update overwrote the winning manager value';
   END IF;
 
-  RAISE NOTICE 'PASS: version advanced; stale update affected zero rows; winning value preserved.';
+  -- A stale delete using the old version must also affect zero rows.
+  DELETE FROM public.bookings
+   WHERE id = v_booking_id
+     AND version = 1;
+
+  GET DIAGNOSTICS v_stale_update_count = ROW_COUNT;
+
+  IF v_stale_update_count <> 0 THEN
+    RAISE EXCEPTION 'FAIL: stale version delete unexpectedly removed the booking';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.bookings
+     WHERE id = v_booking_id
+       AND version = 2
+       AND vendor_name_snapshot = '__LOCAL_VERSION_CAS_MANAGER_A__'
+  ) THEN
+    RAISE EXCEPTION 'FAIL: stale delete removed or altered the winning booking';
+  END IF;
+
+  RAISE NOTICE 'PASS: version advanced; stale update/delete affected zero rows; winning value preserved.';
 END
 $$;
 
