@@ -42,3 +42,16 @@ docker exec -i supabase_db_market-manager-v3 psql -U postgres -d postgres -v ON_
 ```
 
 The script asserts the nine expected public tables, RLS on all nine, the Auth profile trigger, and the four core Realtime publication members used by the V3 frontend. It also reports whether a unique booking-slot index exists; the current baseline is expected to report `false`. That result is a known concurrency-safety gap, not a passing booking-invariant test. The script is a catalog smoke test only: it does not test real Auth signup, role-specific RLS behavior, concurrent booking inserts, or cross-device synchronization.
+
+## Owner-only RLS runtime verification (2027-01-01)
+
+The following checks were executed against the isolated local Docker database and reported successful:
+
+- Anon cannot read booking rows.
+- An authenticated identity without an active Owner profile cannot read bookings or insert markets.
+- The active-Owner authorization function requires an active profile with role `owner`.
+- All nine public application tables have RLS enabled and an authenticated Owner-gated policy.
+- Anon has no application-table privileges; authenticated table grants exclude `TRUNCATE`, `REFERENCES`, `TRIGGER`, and `MAINTAIN`.
+- A synthetic active Owner could read all nine application tables and perform market create, read, update, and delete.
+
+The positive Owner test used a synthetic Auth identity inside a transaction and ended with `ROLLBACK`; it did not create a persistent user or business row. These local checks do not replace a real Supabase Auth login test, nor do they authorize applying the owner-only migration to production.
