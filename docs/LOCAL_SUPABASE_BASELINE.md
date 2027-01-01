@@ -31,3 +31,14 @@ These checks establish catalog presence and the RLS DDL hook behavior. They do n
 ## Safety boundary
 
 All hands-on DDL after the schema export was executed against the local Docker container `supabase_db_market-manager-v3` at `127.0.0.1:54322`. No production data was copied. No production schema or data was changed, no deployment was performed, and PR #1 remains unmerged.
+
+
+## Catalog smoke test
+
+A read-only SQL assertion script is available at `supabase/tests/schema_baseline_smoke.sql`. Run it only against the local Docker database after applying the baseline migration and local-only event trigger:
+
+```powershell
+docker exec -i supabase_db_market-manager-v3 psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/schema_baseline_smoke.sql
+```
+
+The script asserts the nine expected public tables, RLS on all nine, the Auth profile trigger, and the four core Realtime publication members used by the V3 frontend. It also reports whether a unique booking-slot index exists; the current baseline is expected to report `false`. That result is a known concurrency-safety gap, not a passing booking-invariant test. The script is a catalog smoke test only: it does not test real Auth signup, role-specific RLS behavior, concurrent booking inserts, or cross-device synchronization.
