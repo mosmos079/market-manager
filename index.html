@@ -198,7 +198,7 @@ async function verifySession(session){
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("loginButton");button.disabled=true;button.textContent="登入中…";authMessage("");try{const {data,error}=await sb.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await verifySession(data.session)}catch(err){authMessage(err.message||"登入失敗，請確認帳號與密碼。")}finally{button.disabled=false;button.textContent="登入"}});
 $("backupDataButton").onclick=()=>{
  try{
-  const backup={app:"市集管家",formatVersion:1,createdAt:new Date().toISOString(),bookings:data,markets:V,rates:rates};
+  const backup={app:"市集管家",formatVersion:1,createdAt:new Date().toISOString(),bookings:data,unverifiedLocalBookings:(()=>{try{const rows=JSON.parse(localStorage.getItem("mm_unverified_local_bookings")||"[]");return Array.isArray(rows)?rows:[]}catch(_){return []}})(),markets:V,rates:rates};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="市集管家資料備份_"+new Date().toISOString().slice(0,10)+".json";
@@ -367,7 +367,15 @@ async function loadCloudData(){
     return local.date===remote.booking_date&&local.venue===ses.label&&local.vendor===remote.vendor_name_snapshot;
    });
   });
-  cloudUnverifiedLocalBookingIds=new Set(localOnly.map(item=>String(item.id||"")).filter(Boolean));
+  // Keep unverified device-only rows in a recovery bucket, not in the shared schedule.
+  // They may be stale rows deleted on another device or legitimate unsynced entries;
+  // never upload or discard them automatically.
+  let quarantinedLocalBookings=[];
+  try{quarantinedLocalBookings=JSON.parse(localStorage.getItem("mm_unverified_local_bookings")||"[]");if(!Array.isArray(quarantinedLocalBookings))quarantinedLocalBookings=[]}catch(_){quarantinedLocalBookings=[]}
+  const quarantineById=new Map(quarantinedLocalBookings.filter(item=>item&&item.id!=null).map(item=>[String(item.id),item]));
+  for(const item of localOnly)quarantineById.set(String(item.id||[item.date,item.venue,item.vendor].join("|")),item);
+  quarantinedLocalBookings=[...quarantineById.values()];
+  cloudUnverifiedLocalBookingIds=new Set(quarantinedLocalBookings.map(item=>String(item.id||"")).filter(Boolean));
   cloudBookingBaseline=new Map((bookings||[]).map(row=>[row.id,{date:row.booking_date,venue:sessionById.get(row.session_id)?.label||"",vendor:row.vendor_name_snapshot||"",status:row.payment_status||"unpaid",note:row.notes||"",fee:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,color:row.color_override||null,version:Number(row.version)||1}]));
   const cloudData=(bookings||[]).map(row=>{
    const ses=sessionById.get(row.session_id);
@@ -377,8 +385,9 @@ async function loadCloudData(){
    return {id:row.id,date:row.booking_date,venue:ses.label,vendor:row.vendor_name_snapshot||"",paid:status==="paid",status,note:row.notes||"",fee:ses.label==="唭哩岸晚餐"?850:Number(row.rent_amount||0),slot:Number(row.slot_number)||1,color:row.color_override||null};
   });
   const used=new Set(cloudData.map(x=>x.date+"|"+x.venue+"|"+x.vendor));
-  const retained=localOnly.filter(x=>!used.has(x.date+"|"+x.venue+"|"+x.vendor));
-  data=[...cloudData,...retained];
+  const retained=[];
+  data=cloudData;
+  localStorage.setItem("mm_unverified_local_bookings",JSON.stringify(quarantinedLocalBookings));
   for(const item of data)if(item.venue==="唭哩岸晚餐")item.fee=850;
   V=nextV;
   rates=nextRates;
@@ -396,7 +405,7 @@ async function loadCloudData(){
   subscribeCloudChanges();
   if(pendingCapacityChanges.length||pendingMarketSort||pendingMarketCreates.length||pendingMarketRemovals.length)flushPendingCapacityChanges().then(()=>flushPendingMarketSort()).then(()=>flushPendingMarketCreates()).then(()=>flushPendingMarketRemovals()).then(()=>{if(!pendingCapacityChanges.length&&!pendingMarketSort&&!pendingMarketCreates.length&&!pendingMarketRemovals.length)queueCloudSync()});else queueCloudSync();
   status.textContent="雲端同步完成｜排班 "+cloudData.length+" 筆";
-  if(retained.length)status.textContent+="｜本機另有 "+retained.length+" 筆待確認（保留本機、不自動上傳）";
+  if(quarantinedLocalBookings.length)status.textContent+="｜另有 "+quarantinedLocalBookings.length+" 筆本機待確認資料已隔離保留（不顯示於共用排班、不自動上傳）";
   if(diagnosticEventAt){const finishedAt=Date.now();$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知→讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；雲端讀取 "+Math.max(0,finishedAt-diagnosticStartedAt)+" ms；總計 "+Math.max(0,finishedAt-diagnosticEventAt)+" ms。";cloudLastRealtimeEventAt=0;}
  }catch(err){
   // Keep an already-established cloud session alive after transient query/network
