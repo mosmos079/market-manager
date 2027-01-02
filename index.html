@@ -304,7 +304,7 @@ async function loadCloudData(){
   bookingBaseline:new Map(cloudBookingBaseline),
   rateBaseline:new Map(cloudRateBaseline),
   unverifiedIds:new Set(cloudUnverifiedLocalBookingIds),
-  storage:Object.fromEntries(["mm_bookings","mm_rates","mm_venues"].map(key=>[key,localStorage.getItem(key)]))
+  storage:Object.fromEntries(["mm_bookings","mm_rates","mm_venues","mm_unverified_local_bookings"].map(key=>[key,localStorage.getItem(key)]))
  };
  const diagnosticEventAt=cloudLastRealtimeEventAt,diagnosticKind=cloudLastRealtimeKind,diagnosticStartedAt=Date.now();
  if(diagnosticEventAt){$("cloudTimingDiagnostic").textContent="同步時間診斷："+diagnosticKind+"通知至讀取開始 "+Math.max(0,diagnosticStartedAt-diagnosticEventAt)+" ms；讀取中…";}
@@ -372,7 +372,7 @@ async function loadCloudData(){
   // never upload or discard them automatically.
   let quarantinedLocalBookings=[];
   try{quarantinedLocalBookings=JSON.parse(localStorage.getItem("mm_unverified_local_bookings")||"[]");if(!Array.isArray(quarantinedLocalBookings))quarantinedLocalBookings=[]}catch(_){quarantinedLocalBookings=[]}
-  const quarantineById=new Map(quarantinedLocalBookings.filter(item=>item&&item.id!=null).map(item=>[String(item.id),item]));
+  const quarantineById=new Map(quarantinedLocalBookings.filter(item=>item&&item.id!=null&&!cloudBookingIds.has(String(item.id))).map(item=>[String(item.id),item]));
   for(const item of localOnly)quarantineById.set(String(item.id||[item.date,item.venue,item.vendor].join("|")),item);
   quarantinedLocalBookings=[...quarantineById.values()];
   cloudUnverifiedLocalBookingIds=new Set(quarantinedLocalBookings.map(item=>String(item.id||"")).filter(Boolean));
